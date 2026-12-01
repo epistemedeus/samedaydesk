@@ -61,7 +61,7 @@
  ]}
 ]}
 </script>
-</head>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
 <body>
 <div class="wrap">
   <p class="eyebrow">SameDayDesk · SchemaForge Research · June 2026</p>
@@ -79,7 +79,7 @@
 
   <h2>The data: structured-data prevalence among surfaced med-spa pages</h2>
   <p class="muted">% of the 61 reachable clinic pages carrying each structured-data signal. June 2026 (week 2026-W26).</p>
-  <table>
+  <div class="sdd-scroll-table" role="region" aria-label="Scrollable table" tabindex="0"><table>
     <thead><tr><th>Structured-data signal</th><th>Have it</th><th></th></tr></thead>
     <tbody>
       <tr><td>Any JSON-LD</td><td class="num">77%</td><td><div class="bar"><i style="width:77%"></i></div></td></tr>
@@ -95,7 +95,7 @@
       <tr><td>FAQPage</td><td class="num">8%</td><td><div class="bar rare"><i style="width:8%"></i></div></td></tr>
       <tr><td>Review markup</td><td class="num">2%</td><td><div class="bar rare"><i style="width:2%"></i></div></td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <h2>Why this is the gap that matters</h2>
   <p>When someone asks an AI assistant "what's a good med spa near me for Botox," the assistant assembles an answer from machine-readable facts: which businesses exist, what they offer, what it costs, how they're rated, and the questions people ask. A page with a bare <code>LocalBusiness</code> block is listed. A page that also carries <code>Service</code> + <code>priceRange</code>, <code>FAQPage</code>, and real <code>Review</code>/<code>AggregateRating</code> markup is <em>quotable</em>: it gives the model the exact sentences and numbers to cite.</p>
@@ -113,9 +113,9 @@
   </div>
 
   <div class="cta">
-    <h2>Get the complete, paste-ready bundle for your site: $59</h2>
+    <h2>Get the complete, paste-ready bundle for your site: 59 USD</h2>
     <p>The starter above is the identity block. The full SchemaForge bundle adds the fields almost no clinic has (<strong>Service + priceRange, FAQPage, Review/AggregateRating, geo &amp; opening hours</strong>) generated against your live site, with a gap diff showing exactly what you're missing and a ranked fix list. Paste it once; become eligible to be cited.</p>
-    <a class="btn" href="https://buy.stripe.com/fZuaEYdkm5np611cMGeZ20k?utm_source=report&utm_medium=cta&utm_campaign=schemaforge">Get my bundle · $59</a>
+    <a class="btn" href="/api/checkout/hosted/schemaforge-clinic-bundle?utm_source=report&utm_medium=cta&utm_campaign=schemaforge">Get my bundle · 59 USD</a>
     <a class="btn2" href="https://samedaydesk.com/tools/ai-readiness">Check my site free first →</a>
   </div>
 
@@ -124,7 +124,7 @@
   <p class="muted">Want the raw data? It's open (CC-BY): <a href="https://github.com/epistemedeus/ai-citation-schema-corpus">the full corpus + per-site CSV on GitHub</a> (<a href="https://epistemedeus.github.io/ai-citation-schema-corpus/">summary</a>). Want your industry checked? <a href="https://samedaydesk.com/tools/ai-readiness">Run the free checker</a>, or reproduce the technical parse with <code>npx github:epistemedeus/ai-readiness yoursite.com</code>.</p>
 
   <footer>
-    <p>By <a href="https://samedaydesk.com/">SameDayDesk</a>, a same-day desk for data, code, AI builds and search. See also: <a href="https://samedaydesk.com/reports/ai-search-readiness-leaderboard-2026.html">the AI-search readiness leaderboard</a> and <a href="https://samedaydesk.com/guides/get-cited-by-ai-search.html">how to get cited by AI search</a>.</p>
+    <p>By <a href="https://samedaydesk.com/">SameDayDesk</a>, a desk for data, code, AI builds and search. See also: <a href="https://samedaydesk.com/reports/ai-search-readiness-leaderboard-2026.html">the AI-search readiness leaderboard</a> and <a href="https://samedaydesk.com/guides/get-cited-by-ai-search.html">how to get cited by AI search</a>.</p>
   </footer>
 </div>
 

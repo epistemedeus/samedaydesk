@@ -56,13 +56,15 @@
   h2 { margin:2.4rem 0 .55rem; font-size:1.45rem; line-height:1.2; }
   h3 { margin:0 0 .35rem; font-size:1.05rem; }
   .lead { color:var(--dim); font-size:1.17rem; }
-  .status { display:inline-flex; align-items:center; gap:.55rem; margin:1rem 0; padding:.45rem .7rem; border:1px solid #a7c7a9; border-radius:999px; color:var(--good); background:#edf6ed; font:600 12px/1.2 ui-monospace,monospace; }
+  /* The light status pill retains its own foreground in either theme. */
+  .status { --good:#34723e; display:inline-flex; align-items:center; gap:.55rem; margin:1rem 0; padding:.45rem .7rem; border:1px solid #a7c7a9; border-radius:999px; color:var(--good); background:#edf6ed; font:600 12px/1.2 ui-monospace,monospace; }
   .dot { width:.55rem; height:.55rem; border-radius:50%; background:var(--good); }
   .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); gap:.8rem; margin:1.7rem 0; }
   .fact { padding:1rem; border:1px solid var(--line); border-radius:10px; background:var(--card); }
   .fact b { display:block; font:700 1.35rem/1.1 ui-monospace,monospace; }
   .fact span { color:var(--dim); font-size:.86rem; }
   .step { margin:.8rem 0; padding:1rem 1.1rem; border-left:4px solid var(--oxide); border-radius:0 10px 10px 0; background:var(--card); }
+  h2 + .step { margin-top:1rem; }
   .step p { margin:.25rem 0 0; color:var(--dim); }
   code { padding:.12rem .35rem; border:1px solid var(--line); border-radius:5px; background:var(--card); font-size:.9em; overflow-wrap:anywhere; }
   .artifact { margin:1.5rem 0; padding:1.2rem; border:1px solid var(--line); border-radius:12px; background:var(--card); }
@@ -76,7 +78,7 @@
   .btn.alt { color:var(--lime); background:transparent; border:1px solid #4b4e53; }
   footer { margin-top:2.5rem; padding-top:1.2rem; border-top:1px solid var(--line); color:var(--dim); font-size:.9rem; }
 </style>
-</head>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
 <body>
 <main class="wrap">
   <p class="eyebrow">SameDayDesk · Open-source documentation lab · August 2026</p>
@@ -112,15 +114,15 @@
     <p class="hash">sha256:60d6a28bc1ba91068190eea7bbd41fab66770c7ececcb305b86ee58532a592c6</p>
   </div>
 
-  <h2>Why this is useful—and what it is not</h2>
+  <h2>Why this is useful and what it is not</h2>
   <p>An agent index is useful when a coding assistant needs a fast map of authoritative project context: what the project does, how its architecture fits together, how to test changes, and how to contribute. It is not a shortcut to AI-search rankings. Our <a href="/guides/does-llms-txt-work-2026.html">llms.txt evidence guide</a> explains that distinction and why structured data, indexing, and answer-first content matter more for search citations.</p>
 
   <p class="note"><strong>Transparency:</strong> SameDayDesk is not affiliated with OpenScan. This page is a durable review mirror and case study for an open-source contribution, not OpenScan's canonical documentation. Canonical ownership remains with the project; if the contribution is adopted, this page will point visitors to the project-owned endpoint.</p>
 
-  <section class="cta">
+  <section class="cta" data-theme-surface>
     <h2>Need agent-ready docs on your own domain?</h2>
-    <p>We can turn scattered READMEs, API references, and source comments into a reproducible documentation surface—then wire it into your deployment and prepare the adoption PR.</p>
-    <a class="btn" href="mailto:contact@samedaydesk.com?subject=Agent-ready%20documentation%20for%20my%20project&amp;body=Project%20URL%3A%20">Ask for a flat quote</a>
+    <p>We can turn scattered READMEs, API references, and source comments into a reproducible documentation surface, then wire it into your deployment and prepare the adoption PR.</p>
+    <a class="btn" href="/#task">Tell us the project and get a fixed price</a>
     <a class="btn alt" href="/resources.html">See more work</a>
   </section>
 

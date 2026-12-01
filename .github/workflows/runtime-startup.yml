@@ -4,7 +4,10 @@ on:
   pull_request:
     paths:
       - 'server/**'
-      - 'client/public/llms.txt'
+      - 'client/**'
+      - 'publication/PRESERVED-PUBLICATION.json'
+      - 'scripts/**'
+      - 'tools/browser-smoke/lib.mjs'
       - 'vendor/**'
       - 'package.json'
       - 'package-lock.json'
@@ -13,7 +16,10 @@ on:
     branches: [main, codex/ae25-243001-hosted-export]
     paths:
       - 'server/**'
-      - 'client/public/llms.txt'
+      - 'client/**'
+      - 'publication/PRESERVED-PUBLICATION.json'
+      - 'scripts/**'
+      - 'tools/browser-smoke/lib.mjs'
       - 'vendor/**'
       - 'package.json'
       - 'package-lock.json'
@@ -37,6 +43,13 @@ jobs:
           node-version: '22'
       # Only the root production install may supply runtime dependencies.
       - run: npm ci --omit=dev --ignore-scripts
+      - name: Reproduce the preserved client from source
+        run: |
+          npm run test:publish-preserved-client
+          node server/scripts/publish-preserved-client.mjs --reproduce
+          git diff --exit-code -- client
+          npm run test:spa-route-shells
+          node --test server/scripts/test-skillguard-page.mjs
       - run: npm run test:funnel-evidence
       - run: node --test server/scripts/test-compressed-request-parsing.js
       - run: node --test server/scripts/test-postgres-bin.mjs

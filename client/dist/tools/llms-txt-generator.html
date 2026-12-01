@@ -15,7 +15,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"What is llms.txt?","acceptedAnswer":{"@type":"Answer","text":"llms.txt is a proposed Markdown file at the root of your domain (https://yourdomain.com/llms.txt) that gives AI agents and LLMs a curated, link-based map of your most important pages, so they can find and read your content efficiently rather than crawling everything."}},
-{"@type":"Question","name":"Does llms.txt improve my AI search rankings or citations?","acceptedAnswer":{"@type":"Answer","text":"Honestly, no. There is no strong evidence that llms.txt increases how often AI search engines cite you. Major engines have not confirmed using it for ranking. Treat it as documentation hygiene and a clean index for agents that fetch it, not as a ranking hack. The things that actually move AI citations are crawlability, structured data, and clear answer-shaped content."}},
+{"@type":"Question","name":"Does llms.txt improve my AI search rankings or citations?","acceptedAnswer":{"@type":"Answer","text":"Use it as documentation hygiene and a clean index for agents that fetch it. There is no strong evidence that llms.txt increases how often AI search engines cite you, and major engines have not confirmed using it for ranking. The things that actually move AI citations are crawlability, structured data, and clear answer-shaped content."}},
 {"@type":"Question","name":"Where do I put the llms.txt file?","acceptedAnswer":{"@type":"Answer","text":"Save it as a plain text/Markdown file named llms.txt and host it at the root of your domain so it resolves at https://yourdomain.com/llms.txt."}}
 ]}
 </script>
@@ -44,16 +44,16 @@
   .cta a.btn2 { display:inline-block; margin:.5rem 0 0; color:#ccff00; border:1px solid #444; text-decoration:none; padding:.6rem 1.1rem; border-radius:9px; }
   footer { margin-top:2.5rem; padding-top:1.2rem; border-top:1px solid var(--line); color:var(--dim); font-size:.9rem; }
 </style>
-</head>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
 <body>
 <div class="wrap">
   <p class="eyebrow">SameDayDesk · Free tool</p>
   <h1>llms.txt Generator</h1>
   <p class="lead">Build a clean, spec-compliant <code>llms.txt</code>, a curated Markdown map of your site for AI agents and LLMs. Free, no signup, instant.</p>
 
-  <div class="note"><strong>Straight talk:</strong> <code>llms.txt</code> is documentation hygiene, not a ranking hack. There's no solid evidence it boosts AI citations. Ship it as a clean index for agents that fetch it, and rely on crawlability + structured data + answer-shaped content for actual visibility. (We'd rather tell you the truth than sell you a myth.)</div>
+  <div class="note"><strong>Give agents a clear starting point.</strong> Publish this index alongside readable pages and a sitemap. Use our <a href="/tools/ai-readiness">free readiness check</a> to find the next fix for your site.</div>
 
-  <label>Auto-generate from your URL <span class="hint" style="font-weight:400">(we read your sitemap/homepage and draft it for you)</span></label>
+  <label for="name">Auto-generate from your URL <span class="hint" style="font-weight:400">(we read your sitemap/homepage and draft it for you)</span></label>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap">
     <input id="autoUrl" placeholder="https://yourdomain.com" style="flex:1;min-width:12rem" />
     <button class="act" id="autoBtn" type="button" style="background:#15181d;color:#fff;border:none">Auto-generate</button>
@@ -63,9 +63,9 @@
   <p class="hint" style="border-top:1px solid var(--line);padding-top:1rem">…or build it by hand:</p>
   <label>Site / project name</label>
   <input id="name" placeholder="Acme Inc." />
-  <label>One-line summary (becomes the blockquote)</label>
+  <label for="summary">One-line summary (becomes the blockquote)</label>
   <input id="summary" placeholder="Acme builds project-management software for design teams." />
-  <label>Longer description (optional)</label>
+  <label for="desc">Longer description (optional)</label>
   <textarea id="desc" rows="2" placeholder="Acme helps design teams plan, track, and ship work in one place."></textarea>
 
   <div id="sections"></div>
@@ -79,8 +79,8 @@
 
   <div class="cta">
     <h2>Want the stuff that actually moves AI visibility, done for you?</h2>
-    <p>The <strong>Fix Pack ($39)</strong> ships the things engines really reward: a crawler-welcoming <code>robots.txt</code>, a sitemap, JSON-LD structured data, and clean title/meta/Open Graph tags (plus this <code>llms.txt</code>), installed-ready, today. <a style="color:#ccff00" href="https://samedaydesk.com/tools/ai-readiness">See where your site stands first</a>.</p>
-    <a class="btn" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · $39</a>
+    <p>The <strong>Fix Pack (39 USD)</strong> ships the things engines really reward: a crawler-welcoming <code>robots.txt</code>, a sitemap, JSON-LD structured data, and clean title/meta/Open Graph tags (plus this <code>llms.txt</code>), ready to install. <a style="color:#ccff00" href="https://samedaydesk.com/tools/ai-readiness">See where your site stands first</a>.</p>
+    <a class="btn" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · 39 USD</a>
     <a class="btn2" href="https://samedaydesk.com/tools/ai-readiness">Free AI-readiness check</a>
   </div>
 
@@ -91,7 +91,7 @@
   const $ = (id) => document.getElementById(id);
   function secRow(title="Docs", links="Getting started | https://yourdomain.com/docs | Start here\nAPI reference | https://yourdomain.com/api"){
     const d = document.createElement("div"); d.className="secRow";
-    d.innerHTML = '<label>Section name</label><input class="st"><label>Links, one per line: <code>title | url | optional note</code></label><textarea class="sl" rows="3"></textarea>';
+    d.innerHTML = '<label>Section name<input class="st"></label><label>Links, one per line: <code>title | url | optional note</code><textarea class="sl" rows="3"></textarea></label>';
     d.querySelector(".st").value=title; d.querySelector(".sl").value=links;
     d.querySelectorAll("input,textarea").forEach(el=>el.addEventListener("input", render));
     return d;

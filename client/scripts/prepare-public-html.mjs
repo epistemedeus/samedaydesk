@@ -12,8 +12,10 @@ async function receive(dir) {
     const file = join(dir, entry.name);
     if (entry.isDirectory()) await receive(file);
     else if (entry.name.endsWith(".html")) {
-      const original = await readFile(file, "utf8");
       const pathname = "/" + relative(dist, file).replaceAll("\\", "/");
+      // SkillGuard owns its standalone layout and is published byte for byte.
+      if (pathname === '/skillguard.html') continue;
+      const original = await readFile(file, "utf8");
       let html = applyReferenceSearchContent(original, pathname);
       // The standalone guides predate the responsive React table component.
       // Keep their real table markup inside a native keyboard-scrollable pane.

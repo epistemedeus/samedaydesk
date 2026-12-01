@@ -3,7 +3,7 @@
   "state": "available",
   "callable": true,
   "observedAt": "2026-10-24T23:56:22.400Z",
-  "summary": "Paid gateway available. Read its current inventory and terms before a remote job.",
+  "summary": "Web data for AI agents, priced per call in USDC. Read the current inventory before submitting.",
   "nextAction": "https://agents.samedaydesk.com/.well-known/x402",
   "alternatives": {
     "freeApexMcp": "https://samedaydesk.com/mcp",

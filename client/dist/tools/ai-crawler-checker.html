@@ -20,7 +20,7 @@
 ]}
 </script>
 <style>
-  :root { --bg:#f4f1ea; --card:#f8f5ee; --ink:#1a1a1a; --dim:#55524c; --line:#c9c4b8; --oxide:#9e3b2e; --ok:#1c7c4a; --bad:#9e3b2e; }
+  :root { --bg:#f4f1ea; --card:#f8f5ee; --ink:#1a1a1a; --dim:#55524c; --line:#c9c4b8; --oxide:#9e3b2e; --ok:#186d41; --bad:#9e3b2e; }
   * { box-sizing:border-box; } html { background:var(--bg); }
   body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.6 Inter,system-ui,-apple-system,sans-serif; }
   .wrap { max-width:46rem; margin:0 auto; padding:2.5rem 1.25rem 5rem; }
@@ -50,7 +50,7 @@
   .cta a.btn2 { display:inline-block; margin:.5rem 0 0; color:#ccff00; border:1px solid #444; text-decoration:none; padding:.6rem 1.1rem; border-radius:9px; }
   footer { margin-top:2.5rem; padding-top:1.2rem; border-top:1px solid var(--line); color:var(--dim); font-size:.9rem; }
 </style>
-</head>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
 <body>
 <div class="wrap">
   <p class="eyebrow">SameDayDesk · Free tool</p>
@@ -70,9 +70,9 @@
   </div>
 
   <div class="cta">
-    <h2>Want this fixed on your real site today?</h2>
-    <p>The <strong>Fix Pack ($39)</strong> ships you a corrected <code>robots.txt</code> that welcomes AI crawlers, plus a sitemap, JSON-LD structured data, and clean title/meta/Open Graph tags, installed-ready, delivered today. Want the full picture first? <a style="color:#ccff00" href="https://samedaydesk.com/tools/ai-readiness">Run the free AI-readiness check</a>.</p>
-    <a class="btn" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · $39</a>
+    <h2>Want this fixed on your real site?</h2>
+    <p>The <strong>Fix Pack (39 USD)</strong> ships you a corrected <code>robots.txt</code> that welcomes AI crawlers, plus a sitemap, JSON-LD structured data, and clean title/meta/Open Graph tags, installed-ready. Want the full picture first? <a style="color:#ccff00" href="https://samedaydesk.com/tools/ai-readiness">Run the free AI-readiness check</a>.</p>
+    <a class="btn" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · 39 USD</a>
     <a class="btn2" href="https://samedaydesk.com/tools/ai-readiness">Full free check</a>
   </div>
 
@@ -181,11 +181,11 @@
     } else {
       html += `<p class="scoreline" style="color:var(--bad)">✕ You're blocking ${blocked} of ${total} AI crawlers.</p><p class="hint">Each blocked crawler is an AI engine that cannot quote or cite your site. The recommended <code>robots.txt</code> below fixes this.</p>`;
     }
-    html += `<table><thead><tr><th>AI crawler</th><th>Status</th></tr></thead><tbody>`;
+    html += `<div class="sdd-scroll-table" role="region" aria-label="Scrollable table" tabindex="0"><table><thead><tr><th>AI crawler</th><th>Status</th></tr></thead><tbody>`;
     rows.forEach(r => {
       html += `<tr><td><strong>${r.token}</strong><div class="who">${r.who}</div></td><td><span class="pill ${r.allowed?'ok':'bad'}">${r.allowed?'Allowed':'Blocked'}</span></td></tr>`;
     });
-    html += `</tbody></table>`;
+    html += `</tbody></table></div>`;
     $("results").innerHTML = html;
     $("gen").textContent = recommended();
     $("genWrap").hidden = false;

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- No-FOUC: resolve the theme and paint the right ground BEFORE the React bundle (a
+         deferred module) runs. Must stay inline and synchronous. -->
+    <script>
+      (function () {
+        try {
+          var KEY = "sdd-theme"; // 'dark' | 'drafting' | 'system'
+          var BRAND_DEFAULT = "drafting"; // lead with the Drafting Table (light) look
+          var stored = localStorage.getItem(KEY);
+          var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme;
+          if (stored === "dark" || stored === "drafting") theme = stored;
+          else if (stored === "system") theme = systemDark ? "dark" : "drafting";
+          else theme = BRAND_DEFAULT;
+          var root = document.documentElement;
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme === "drafting" ? "light" : "dark";
+          root.style.background = theme === "drafting" ? "#F4F1EA" : "#0a0b0d";
+          var m = document.createElement("meta");
+          m.setAttribute("name", "theme-color");
+          m.setAttribute("content", theme === "drafting" ? "#F4F1EA" : "#0a0b0d");
+          document.head.appendChild(m);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "drafting");
+          document.documentElement.style.background = "#F4F1EA";
+        }
+      })();
+    </script>
+
+    <!-- Per-theme browser chrome (no-JS / system case). JS updates a non-media tag on toggle. -->
+    <meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="SameDayDesk llms.txt" />
+    <link rel="alternate" type="text/markdown" href="/start.md" title="Start here" />
+
+    <title>Privacy Policy | SameDayDesk</title>
+<link rel="preload" as="font" href="/assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2" type="font/woff2" crossorigin>
+    <meta
+      name="description"
+      content="Read how SameDayDesk handles information associated with its website and services."
+    />
+    <link rel="canonical" href="https://samedaydesk.com/privacy" />
+
+    <!-- Open Graph / social preview (static, works for crawlers without JS) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SameDayDesk" />
+    <meta property="og:title" content="Privacy Policy | SameDayDesk" />
+    <meta
+      property="og:description"
+      content="Read how SameDayDesk handles information associated with its website and services."
+    />
+    <meta property="og:url" content="https://samedaydesk.com/privacy" />
+    <meta property="og:image" content="https://samedaydesk.com/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Privacy Policy | SameDayDesk" />
+    <meta
+      name="twitter:description"
+      content="Read how SameDayDesk handles information associated with its website and services."
+    />
+    <meta name="twitter:image" content="https://samedaydesk.com/og.png" />
+
+    <!-- Fallback ground for no-JS only; the inline script above sets the live value. -->
+    <style>
+      html { background: #F4F1EA; }
+    </style>
+
+    <!-- Structured data: helps AI search engines classify and cite the business + its services. -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://samedaydesk.com/#org",
+      "name": "SameDayDesk",
+      "url": "https://samedaydesk.com/"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://samedaydesk.com/privacy#webpage",
+      "url": "https://samedaydesk.com/privacy",
+      "name": "Privacy Policy | SameDayDesk",
+      "description": "Read how SameDayDesk handles information associated with its website and services.",
+      "isPartOf": {
+        "@id": "https://samedaydesk.com/#site"
+      },
+      "publisher": {
+        "@id": "https://samedaydesk.com/#org"
+      }
+    }
+  ]
+}
+    </script>
+    <script type="module" crossorigin src="/assets/index-Bcw_JGNF.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/preload-helper-zJ_50EbN.js">
+    <link rel="modulepreload" crossorigin href="/assets/auth-DFXG3F-C.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CKg1GdiK.css">
+  <meta name="sdd-public-first-render" content="/privacy">
+<link rel="stylesheet" crossorigin href="/assets/index-CKg1GdiK.css">
+<link rel="stylesheet" crossorigin href="/assets/Legal-_U8yUP1K.css">
+<link rel="modulepreload" crossorigin href="/assets/preload-helper-zJ_50EbN.js">
+<link rel="modulepreload" crossorigin href="/assets/auth-DFXG3F-C.js">
+<link rel="modulepreload" crossorigin href="/assets/index-Bcw_JGNF.js">
+<link rel="modulepreload" crossorigin href="/assets/Legal-BWognVoR.js">
+<noscript><style>#root { display: none }</style></noscript>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
+  <body>
+    <!-- Crawler-visible content for engines that don't execute JS (GPTBot, ClaudeBot,
+         PerplexityBot, CCBot). The React app below replaces #root for real users; this
+         noscript block gives AI search engines real prose + services to read and cite. -->
+    <noscript>
+<h1>Privacy Policy</h1><p>Privacy information for the SameDayDesk website and services.</p>
+    </noscript>
+    <div id="root"><div class="_frame_a9dtm_1" aria-hidden="true"><span class="_mark_a9dtm_8 _tl_a9dtm_24"></span><span class="_mark_a9dtm_8 _tr_a9dtm_25"></span><span class="_mark_a9dtm_8 _bl_a9dtm_26"></span><span class="_mark_a9dtm_8 _br_a9dtm_27"></span></div><header class="_nav_1y6hx_1"><div class="container _inner_1y6hx_16"><a class="_brand_1y6hx_22" aria-label="SameDayDesk home" href="/" data-discover="true"><svg class="_mark_1y6hx_31" viewBox="0 0 100 100" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect class="bm-tile" x="6" y="6" width="88" height="88" rx="20"></rect><path class="bm-chev" d="M33 29 L51 50 L33 71 Z"></path><path class="bm-chev" d="M53 29 L71 50 L53 71 Z"></path></svg><span>SameDayDesk</span></a><nav class="_links_1y6hx_36" aria-label="Primary"><a href="/#services" data-discover="true">Services</a><a href="/#how" data-discover="true">How it works</a><a href="/tools/ai-readiness" data-discover="true">Free tool</a><div class="_desk_oxfkf_4 _inNav_oxfkf_156"><button type="button" class="_trigger_oxfkf_5" popoverTarget="agent-_R_29c_" data-agent-trigger="true" style="anchor-name:--agent-_R_29c_">For AI agents<svg class="_chevron_oxfkf_19" width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M.75.75 4.5 4.5 8.25.75" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></button><div id="agent-_R_29c_" popover="auto" class="_callout_oxfkf_20 " style="position-anchor:--agent-_R_29c_" aria-labelledby="agent-_R_29c_-fig"><span class="_leader_oxfkf_60" aria-hidden="true"></span><p id="agent-_R_29c_-fig" class="_fig_oxfkf_81">Fig. A / Agent access</p><p class="_person_oxfkf_93">Using ChatGPT, Claude or another assistant? Give it one of these.</p><ol class="_rows_oxfkf_95"><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Tell your assistant</span><span class="_prompt_oxfkf_110" aria-hidden="true">›</span><code class="_value_oxfkf_111">Read https://samedaydesk.com/start.md, then run the free route check on my service and tell me which build fits.</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Command line</span><span class="_prompt_oxfkf_110" aria-hidden="true">$</span><code class="_value_oxfkf_111">npx -y github:epistemedeus/ai-readiness yoursite.com</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Connect as a tool</span><span class="_prompt_oxfkf_110" aria-hidden="true">mcp://</span><code class="_value_oxfkf_111">https://samedaydesk.com/mcp</code><button type="button" class="_chip_oxfkf_112">Copy</button></li></ol><span class="_status_oxfkf_130" role="status" aria-live="polite"></span><a class="_more_oxfkf_131" href="/for-agents" data-discover="true">Everything for AI agents <span aria-hidden="true">→</span></a></div></div></nav><div class="_actions_1y6hx_46"><a class="_x402_1y6hx_47" aria-label="Agent payments and x402 data gateway" href="/x402" data-discover="true"><span class="_x402Code_1y6hx_67">x402</span><span class="_x402Label_1y6hx_72">Agent payments</span></a><button type="button" class="_toggle_18byn_1" aria-pressed="true" aria-label="Switch to Engineered Speed (dark) theme" title="Switch to Engineered Speed (dark) theme"><span class="_icon_18byn_18"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.4A8.2 8.2 0 0 1 9.6 4 8.3 8.3 0 1 0 20 14.4Z"></path></svg></span></button><button type="button" class="_menuButton_1y6hx_84" popoverTarget="sdd-menu" data-menu-toggle="true"><span class="_menuGlyph_1y6hx_97" aria-hidden="true"></span>Menu</button><a class="_signin_1y6hx_73" href="/login" data-discover="true">Sign in</a><a class="_btn_1b0s4_1 _primary_1b0s4_21 _cta_1y6hx_81" href="/signup" data-discover="true"><span class="_inner_1b0s4_12">Get started</span></a></div></div><div id="sdd-menu" popover="auto" class="_sheet_1y6hx_106"><nav class="_sheetLinks_1y6hx_121" aria-label="Menu"><a href="/#services" data-discover="true">Services</a><a href="/#how" data-discover="true">How it works</a><a href="/tools/ai-readiness" data-discover="true">Free tool</a><a href="/x402" data-discover="true">Agent payments <span class="_x402Code_1y6hx_67">x402</span></a><a href="/receipts" data-discover="true">Receipts</a></nav><section class="_inline_oxfkf_144" aria-labelledby="agent-_R_ac_-title"><h2 id="agent-_R_ac_-title" class="_inlineTitle_oxfkf_145">For AI agents</h2><p class="_person_oxfkf_93">Using ChatGPT, Claude or another assistant? Give it one of these.</p><ol class="_rows_oxfkf_95"><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Tell your assistant</span><span class="_prompt_oxfkf_110" aria-hidden="true">›</span><code class="_value_oxfkf_111">Read https://samedaydesk.com/start.md, then run the free route check on my service and tell me which build fits.</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Command line</span><span class="_prompt_oxfkf_110" aria-hidden="true">$</span><code class="_value_oxfkf_111">npx -y github:epistemedeus/ai-readiness yoursite.com</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Connect as a tool</span><span class="_prompt_oxfkf_110" aria-hidden="true">mcp://</span><code class="_value_oxfkf_111">https://samedaydesk.com/mcp</code><button type="button" class="_chip_oxfkf_112">Copy</button></li></ol><span class="_status_oxfkf_130" role="status" aria-live="polite"></span><a class="_more_oxfkf_131" href="/for-agents" data-discover="true">Everything for AI agents <span aria-hidden="true">→</span></a></section><div class="_sheetActions_1y6hx_131"><a class="_sheetSecondary_1y6hx_132" href="/login" data-discover="true">Sign in</a><a class="_sheetPrimary_1y6hx_132" href="/signup" data-discover="true">Get started</a></div></div></header><main id="main" class="_wrap_1crz1_1"><p class="eyebrow">Legal · privacy</p><h1 class="_h1_1crz1_7">Privacy Policy</h1><p class="_updated_1crz1_14">Updated <!-- -->17 November 2026</p><div class="_body_1crz1_22"><section><h2>1. Who we are</h2><p>This notice covers the information used to run SameDayDesk. Write to us at<!-- --> <a href="mailto:contact@samedaydesk.com">contact@samedaydesk.com</a>.</p></section><section><h2>2. What we collect</h2><ul><li>Your email address and account details when you sign up or order.</li><li>What you send us about your project: addresses, repositories, descriptions.</li><li>The public address you enter into a free checker, and its result.</li><li>Payment records. Card details go to Stripe and never reach us.</li><li>Page and journey analytics using a first-party session cookie: page path without query or fragment, coarse client class, script presence, first interaction and country when supplied by a trusted CDN. We do not retain IP addresses or full browser identifiers in these journey records.</li></ul></section><section><h2>3. Why</h2><p>To deliver what you ordered, answer you, run the checks you ask for, keep accurate payment records and see which pages help visitors. For Keep it working, we use the workflow and release details you supply to run the checks and send your reports. We do not sell your information.</p></section><section><h2>4. Who processes it</h2><ul><li>Supabase, for accounts and sign-in.</li><li>Stripe, for card payments.</li><li>PostHog, for cookieless page analytics.</li><li>Resend, for email we send you.</li><li>The Base network, for USDC payments, which are public on-chain records.</li></ul></section><section><h2>5. How long</h2><p>Account and project information is kept while your account is open and for as long as tax and accounting rules require for orders. Ask us and we delete the rest.</p></section><section><h2>6. Your choices</h2><p>You can ask for a copy of your information, its correction or its deletion by writing to<!-- --> <a href="mailto:contact@samedaydesk.com">contact@samedaydesk.com</a>. We answer within 30 days.</p></section></div></main><footer class="_footer_1h7r3_1"><div class="container _inner_1h7r3_7"><div><a class="_brand_1h7r3_13" aria-label="SameDayDesk home" href="/" data-discover="true"><svg class="_mark_1h7r3_22" viewBox="0 0 100 100" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect class="bm-tile" x="6" y="6" width="88" height="88" rx="20"></rect><path class="bm-chev" d="M33 29 L51 50 L33 71 Z"></path><path class="bm-chev" d="M53 29 L71 50 L53 71 Z"></path></svg> SameDayDesk</a><p class="_tag_1h7r3_23">Agent commerce, built and shipped.</p><a class="_contact_1h7r3_24" href="mailto:contact@samedaydesk.com">contact@samedaydesk.com</a><div class="_tag_1h7r3_23"><div class="_desk_oxfkf_4 _inFooter_oxfkf_158"><button type="button" class="_trigger_oxfkf_5" popoverTarget="agent-_R_25s_" data-agent-trigger="true" style="anchor-name:--agent-_R_25s_">For AI agents<svg class="_chevron_oxfkf_19" width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M.75.75 4.5 4.5 8.25.75" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></button><div id="agent-_R_25s_" popover="auto" class="_callout_oxfkf_20 _up_oxfkf_78" style="position-anchor:--agent-_R_25s_" aria-labelledby="agent-_R_25s_-fig"><span class="_leader_oxfkf_60" aria-hidden="true"></span><p id="agent-_R_25s_-fig" class="_fig_oxfkf_81">Fig. A / Agent access</p><p class="_person_oxfkf_93">Using ChatGPT, Claude or another assistant? Give it one of these.</p><ol class="_rows_oxfkf_95"><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Tell your assistant</span><span class="_prompt_oxfkf_110" aria-hidden="true">›</span><code class="_value_oxfkf_111">Read https://samedaydesk.com/start.md, then run the free route check on my service and tell me which build fits.</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Command line</span><span class="_prompt_oxfkf_110" aria-hidden="true">$</span><code class="_value_oxfkf_111">npx -y github:epistemedeus/ai-readiness yoursite.com</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Connect as a tool</span><span class="_prompt_oxfkf_110" aria-hidden="true">mcp://</span><code class="_value_oxfkf_111">https://samedaydesk.com/mcp</code><button type="button" class="_chip_oxfkf_112">Copy</button></li></ol><span class="_status_oxfkf_130" role="status" aria-live="polite"></span><a class="_more_oxfkf_131" href="/for-agents" data-discover="true">Everything for AI agents <span aria-hidden="true">→</span></a></div></div></div></div><nav class="_col_1h7r3_34" aria-label="Services"><h3 class="_colhead_1h7r3_35">Services</h3><a href="/#services" data-discover="true">Agent workflows</a><a href="/#services" data-discover="true">MCP servers</a><a href="/#services" data-discover="true">Machine payments</a><a href="/#services" data-discover="true">Custom work</a></nav><nav class="_col_1h7r3_34" aria-label="Free tools &amp; resources"><h3 class="_colhead_1h7r3_35">Free tools</h3><a href="/tools/ai-readiness" data-discover="true">AI visibility checker</a><a href="/x402" data-discover="true">x402 data gateway</a><a href="/tools/free-seo-ai-tools.html">All free tools</a><a href="/resources.html">Guides &amp; reports</a><a href="/receipts" data-discover="true">Receipts</a><a href="/#how" data-discover="true">How it works</a><a href="/#guarantee" data-discover="true">Guarantee</a><a href="/terms" data-discover="true">Terms</a><a href="/privacy" data-discover="true">Privacy</a></nav></div><div class="container _base_1h7r3_46"><span class="mono">© <!-- -->2026<!-- --> SameDayDesk</span></div></footer></div>
+  </body>
+</html>

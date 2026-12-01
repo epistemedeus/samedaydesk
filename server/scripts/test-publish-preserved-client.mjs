@@ -1,89 +1,99 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import {spawnSync} from "node:child_process";
-import {linkSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync} from "node:fs";
-import {readFileSync} from "node:fs";
-import {tmpdir} from "node:os";
-import path from "node:path";
-import {fileURLToPath} from "node:url";
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, linkSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BUILD_SOURCE } from './publish-preserved-client.mjs';
 
-const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
-const publisher = path.join(repoRoot, "server/scripts/publish-preserved-client.mjs");
-const receipt = path.join(repoRoot, "publication/PRESERVED-PUBLICATION.json");
-const dist = path.join(repoRoot, "client/dist");
-const EXPECTED_COMMAND =
-  "node server/scripts/publish-preserved-client.mjs && npm run foundry:runtime -- --deployable && npm run foundry:managed-probe";
-const EXPECTED_PROOF = {
-  ok: true,
-  viteInvoked: false,
-  files: 353,
-  bytes: 59965585,
-  inventorySha256: "46a41b4afd082862b6d014dbca07c279962827eb4da8d7f7dea3328fde99dfe6",
-};
+const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
+const publisher = path.join(repoRoot, 'server/scripts/publish-preserved-client.mjs');
+const receiptFile = 'publication/PRESERVED-PUBLICATION.json';
+const dist = 'client/dist';
+const expectedCommand =
+  'node server/scripts/publish-preserved-client.mjs && npm run foundry:runtime -- --deployable && npm run foundry:managed-probe';
 
-function runPublisher(cwd) {
-  return spawnSync(process.execPath, [publisher], {cwd, encoding: "utf8"});
+function runPublisher(cwd, ...args) {
+  return spawnSync(process.execPath, [publisher, ...args], { cwd, encoding: 'utf8' });
 }
 
-function hardlinkTree(source, destination) {
-  mkdirSync(destination, {recursive: true});
-  for (const name of readdirSync(source)) {
-    const from = path.join(source, name);
-    const to = path.join(destination, name);
-    const stat = statSync(from);
-    if (stat.isDirectory()) {
-      hardlinkTree(from, to);
-    } else if (stat.isFile()) {
-      linkSync(from, to);
-    } else {
-      throw new Error(`unexpected_member:${from}`);
+function linkMembers(source, destination) {
+  if (statSync(source).isDirectory()) {
+    mkdirSync(destination, { recursive: true });
+    for (const name of readdirSync(source)) {
+      linkMembers(path.join(source, name), path.join(destination, name));
     }
+  } else {
+    mkdirSync(path.dirname(destination), { recursive: true });
+    linkSync(source, destination);
   }
 }
 
-function makeSandbox() {
-  const roots = [tmpdir(), repoRoot];
+function makeSandbox(t) {
   let lastError;
-  for (const root of roots) {
-    const sandbox = mkdtempSync(path.join(root, "sds-preserved-publish-"));
+  for (const root of [tmpdir(), repoRoot]) {
+    const sandbox = mkdtempSync(path.join(root, 'sds-preserved-publish-'));
     try {
-      mkdirSync(path.join(sandbox, "publication"), {recursive: true});
-      linkSync(receipt, path.join(sandbox, "publication/PRESERVED-PUBLICATION.json"));
-      hardlinkTree(dist, path.join(sandbox, "client/dist"));
+      for (const file of [...BUILD_SOURCE, dist, receiptFile]) {
+        linkMembers(path.join(repoRoot, file), path.join(sandbox, file));
+      }
+      t.after(() => rmSync(sandbox, { recursive: true, force: true }));
       return sandbox;
     } catch (error) {
       lastError = error;
-      rmSync(sandbox, {recursive: true, force: true});
+      rmSync(sandbox, { recursive: true, force: true });
     }
   }
   throw lastError;
 }
 
-test("package.json build:managed-foundry is the preserved publisher, not Vite", () => {
-  const pkg = JSON.parse(readFileSync(path.join(repoRoot, "package.json"), "utf8"));
-  const command = pkg.scripts["build:managed-foundry"];
-  assert.equal(command, EXPECTED_COMMAND);
-  assert.equal(command.includes("client run build"), false);
-  assert.equal(command.includes("vite"), false);
+test('build:managed-foundry enters the preserved publisher before the runtime probe', () => {
+  const pkg = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+  assert.equal(pkg.scripts['build:managed-foundry'], expectedCommand);
 });
 
-test("normal consumed dist is accepted without Vite", () => {
-  const result = runPublisher(repoRoot);
+test('the exact source and built output are accepted in a Gitless tree', t => {
+  const sandbox = makeSandbox(t);
+  const receipt = JSON.parse(readFileSync(path.join(sandbox, receiptFile), 'utf8'));
+  const result = runPublisher(sandbox, '--verify');
   assert.equal(result.status, 0, result.stderr);
-  const proof = JSON.parse(result.stdout.trim());
-  assert.deepEqual(proof, EXPECTED_PROOF);
-  assert.equal(result.stderr, "");
+  assert.deepEqual(JSON.parse(result.stdout), {
+    ok: true,
+    viteInvoked: false,
+    ...receipt.expected,
+    sealedInventorySha256: receipt.expected.inventorySha256,
+    sourceInventorySha256: receipt.source.inventorySha256,
+  });
+  assert.equal(result.stderr, '');
 });
 
-test("wrong membership is refused", () => {
-  const sandbox = makeSandbox();
-  try {
-    writeFileSync(path.join(sandbox, "client/dist/wrong-membership-extra.txt"), "extra\n");
-    const result = runPublisher(sandbox);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /extra_member_refused/);
-    assert.equal(result.stdout, "");
-  } finally {
-    rmSync(sandbox, {recursive: true, force: true});
-  }
+test('the managed publisher refuses a source-only copy edit before compilation', t => {
+  const sandbox = makeSandbox(t);
+  const name = 'client/public/skillguard.html';
+  const edited = path.join(sandbox, name);
+  const original = readFileSync(edited, 'utf8');
+  const changed = original.replace('Show equivalent command', 'Show the equivalent command');
+  assert.notEqual(changed, original);
+  rmSync(edited);
+  writeFileSync(edited, changed);
+
+  const result = runPublisher(sandbox);
+  assert.notEqual(result.status, 0);
+  assert.equal(result.stderr.trim(), 'publication_source_drift');
+  assert.equal(result.stdout, '');
+
+  copyFileSync(path.join(repoRoot, name), edited);
+  const recovered = runPublisher(sandbox, '--verify');
+  assert.equal(recovered.status, 0, recovered.stderr);
+});
+
+test('the managed publisher refuses a file outside the sealed output membership', t => {
+  const sandbox = makeSandbox(t);
+  writeFileSync(path.join(sandbox, dist, 'wrong-membership-extra.txt'), 'extra\n');
+  const result = runPublisher(sandbox);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /extra_member_refused/);
+  assert.equal(result.stdout, '');
 });

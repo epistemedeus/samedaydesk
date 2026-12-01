@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Free XML Sitemap Generator: paste your URLs, get sitemap.xml. SameDayDesk</title>
-<meta name="description" content="Paste a list of page URLs and instantly get a valid sitemap.xml (with optional lastmod, changefreq, priority) so Google, Bing, and AI search engines can find all your pages. Free, no signup." />
+<title>Free Sitemap Generator from Page URLs | SameDayDesk</title>
+<meta name="description" content="Generate an XML sitemap from your page URLs for free. Paste one URL per line, add optional dates and change frequency, then copy your sitemap.xml. No signup." />
 <link rel="canonical" href="https://samedaydesk.com/tools/sitemap-generator.html" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Free XML Sitemap Generator" />
-<meta property="og:description" content="Paste your URLs, get a valid sitemap.xml. Free, no signup, instant." />
+<meta property="og:title" content="Free Sitemap Generator from Page URLs | SameDayDesk" />
+<meta property="og:description" content="Paste one page URL per line and generate your sitemap.xml. Optional dates and change frequency, free, with no signup." />
 <meta property="og:url" content="https://samedaydesk.com/tools/sitemap-generator.html" />
 <meta property="og:image" content="https://samedaydesk.com/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -32,6 +32,7 @@
   textarea, input, select { width:100%; padding:.6rem .7rem; font:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; }
   textarea { font:13px/1.5 ui-monospace,monospace; }
   textarea:focus, input:focus { outline:none; border-color:var(--oxide); }
+  input[type="checkbox"]:focus-visible { outline:2px solid var(--oxide); outline-offset:3px; }
   .row { display:flex; gap:1rem; flex-wrap:wrap; } .row > div { flex:1; min-width:9rem; }
   .opts { display:flex; align-items:center; gap:.5rem; margin:.8rem 0; font-size:.9rem; color:var(--dim); }
   button.act { font:inherit; font-weight:700; cursor:pointer; border-radius:8px; border:none; padding:.65rem 1.2rem; background:#15181d; color:#fff; margin-top:.6rem; }
@@ -45,23 +46,23 @@
   .cta a.btn2 { display:inline-block; margin:.5rem 0 0; color:#ccff00; border:1px solid #444; text-decoration:none; padding:.6rem 1.1rem; border-radius:9px; }
   footer { margin-top:2.5rem; padding-top:1.2rem; border-top:1px solid var(--line); color:var(--dim); font-size:.9rem; }
 </style>
-</head>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
 <body>
 <div class="wrap">
   <p class="eyebrow">SameDayDesk · Free tool</p>
-  <h1>XML Sitemap Generator</h1>
-  <p class="lead">Paste your page URLs and get a valid <code>sitemap.xml</code>, so Google, Bing (which feeds ChatGPT Search), and AI crawlers can find every page. Free, no signup.</p>
+  <h1>Free XML sitemap generator</h1>
+  <p class="lead">Paste one page URL per line to generate your <code>sitemap.xml</code>. Add optional dates and change frequency, then copy the XML to your site. Free, with no signup.</p>
 
-  <label>Your page URLs (one per line)</label>
+  <label for="urls">Your page URLs (one per line)</label>
   <textarea id="urls" rows="8" placeholder="https://yourdomain.com/&#10;https://yourdomain.com/about&#10;https://yourdomain.com/pricing&#10;https://yourdomain.com/blog/post-1"></textarea>
 
   <div class="row">
     <div>
-      <label>Default change frequency</label>
+      <label for="freq">Default change frequency</label>
       <select id="freq"><option value="">(none)</option><option>daily</option><option selected>weekly</option><option>monthly</option><option>yearly</option></select>
     </div>
     <div>
-      <label>Last modified date</label>
+      <label for="lastmod">Last modified date</label>
       <input id="lastmod" type="date" />
     </div>
   </div>
@@ -76,8 +77,8 @@
 
   <div class="cta">
     <h2>Want the whole AI-search foundation done for you?</h2>
-    <p>The <strong>Fix Pack ($39)</strong> ships your real <code>sitemap.xml</code> <em>and</em> a crawler-welcoming <code>robots.txt</code>, JSON-LD structured data, and clean title/meta/Open Graph tags, installed-ready, today. <a style="color:#ccff00" href="https://samedaydesk.com/tools/ai-readiness">Run the free AI-readiness check first</a>.</p>
-    <a class="btn" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · $39</a>
+    <p>The <strong>Fix Pack (39 USD)</strong> ships your real <code>sitemap.xml</code> <em>and</em> a crawler-welcoming <code>robots.txt</code>, JSON-LD structured data, and clean title/meta/Open Graph tags, ready to install. <a style="color:#ccff00" href="https://samedaydesk.com/tools/ai-readiness">Run the free AI-readiness check first</a>.</p>
+    <a class="btn" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · 39 USD</a>
     <a class="btn2" href="https://samedaydesk.com/tools/ai-readiness">Free check first</a>
   </div>
 
