@@ -2,7 +2,6 @@
 // Loopback and TEST-NET only. No live host, paid API, or production database.
 import assert from "node:assert/strict";
 import http from "node:http";
-import dnsCb from "node:dns";
 import dnsPromises from "node:dns/promises";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -34,7 +33,7 @@ const { default: pulseRouter } = await import("../routes/pulse.js");
 
 __pulseTestInternals().stopScheduledFlush();
 
-const FIXTURE_IP = "203.0.113.10";
+const FIXTURE_IP = "1.1.1.1";
 const HOST = "h145010-loop.example";
 const SECRET_PATH = "/h145010-secret-path";
 const TARGET = `http://${HOST}${SECRET_PATH}`;
@@ -98,37 +97,15 @@ function assertNoCheckedTarget(value) {
 }
 
 function installLookup(resolve) {
-  const prevPromise = dnsPromises.lookup;
-  const prevCb = dnsCb.lookup;
-  const answer = (hostname, all) => {
+  const prototype = dnsPromises.Resolver.prototype;
+  const originals = { resolve4: prototype.resolve4, resolve6: prototype.resolve6 };
+  prototype.resolve4 = async (hostname) => {
     const found = resolve(String(hostname));
-    if (found.error) return { error: found.error };
-    return all ? { addresses: [{ address: found.address, family: 4 }] } : { address: found.address, family: 4 };
-  };
-  dnsPromises.lookup = async (hostname) => {
-    const found = answer(hostname, true);
     if (found.error) throw found.error;
-    return found.addresses;
+    return [found.address];
   };
-  dnsCb.lookup = (hostname, options, callback) => {
-    let cb = callback;
-    let opts = options;
-    if (typeof options === "function") {
-      cb = options;
-      opts = {};
-    }
-    if (typeof opts === "number") opts = { family: opts };
-    const found = answer(hostname, Boolean(opts?.all));
-    if (found.error) cb(found.error);
-    else if (opts?.all) cb(null, found.addresses);
-    else cb(null, found.address, found.family);
-  };
-  return {
-    restore() {
-      dnsPromises.lookup = prevPromise;
-      dnsCb.lookup = prevCb;
-    },
-  };
+  prototype.resolve6 = async () => { throw Object.assign(new Error("No IPv6 fixture"), { code: "ENODATA" }); };
+  return { restore() { Object.assign(prototype, originals); } };
 }
 
 function publicLookup() {

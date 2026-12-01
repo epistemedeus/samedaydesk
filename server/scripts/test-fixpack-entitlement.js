@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import test, { after, before, beforeEach } from "node:test";
 import express from "express";
+import { setTransportForTests } from "../lib/agent-readiness/bounded-fetch.js";
 
 import {
   FIXPACK_AMOUNT_CENTS,
@@ -79,26 +80,19 @@ function fakeStripe(sessionsById, linksById = {}) {
 
 let server;
 let mcpUrl;
-let originalFetch;
 let originalDeps;
 
 before(async () => {
-  originalFetch = globalThis.fetch;
   originalDeps = {
     getStripe: fixPackLicenseDeps.getStripe,
     isConfigured: fixPackLicenseDeps.isConfigured,
     now: fixPackLicenseDeps.now,
   };
-  globalThis.fetch = async (url, init) => {
-    const href = typeof url === "string" ? url : String(url?.url || url);
-    if (href.includes("example.com")) {
-      return new Response(SAMPLE_HTML, {
-        status: 200,
-        headers: { "content-type": "text/html" },
-      });
-    }
-    return originalFetch(url, init);
-  };
+  setTransportForTests(async url => {
+    assert.equal(url.hostname, "1.1.1.1");
+    if (url.pathname === "/robots.txt") return { status: 404, headers: {}, body: "" };
+    return { status: 200, headers: { "content-type": "text/html" }, body: SAMPLE_HTML };
+  });
 
   const app = express();
   app.use(express.json({ limit: "1mb" }));
@@ -117,7 +111,7 @@ beforeEach(() => {
 });
 
 after(async () => {
-  globalThis.fetch = originalFetch;
+  setTransportForTests();
   fixPackLicenseDeps.getStripe = originalDeps.getStripe;
   fixPackLicenseDeps.isConfigured = originalDeps.isConfigured;
   fixPackLicenseDeps.now = originalDeps.now;
@@ -126,7 +120,7 @@ after(async () => {
   await new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
 });
 
-async function callFixPack({ license, url = "https://example.com" } = {}) {
+async function callFixPack({ license, url = "https://1.1.1.1/" } = {}) {
   const response = await fetch(mcpUrl, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json" },
@@ -251,8 +245,8 @@ test("validateFixPackLicense uses checkout.sessions.retrieve on the real export 
 });
 
 test("starter artifact is narrower than the complete paid pack", async () => {
-  const starter = await generateStarterFixPack("https://example.com");
-  const complete = await generateCompleteFixPack("https://example.com");
+  const starter = await generateStarterFixPack("https://1.1.1.1/");
+  const complete = await generateCompleteFixPack("https://1.1.1.1/");
   assert.equal(starterContainsOnlyAdvertisedSections(starter), true);
   assert.equal(completeContainsFullSections(complete), true);
   assert.equal(starter.includes('"@type": "FAQPage"'), false);

@@ -1,6 +1,6 @@
 import { networkInfo } from "./helpers/taskmarket-fixtures.js";
 import assert from "node:assert/strict";
-import dns from "node:dns/promises";
+import { setTransportForTests } from "../lib/agent-readiness/bounded-fetch.js";
 import http from "node:http";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -10,6 +10,7 @@ import test, { before, after } from "node:test";
 const dir = mkdtempSync(join(tmpdir(), "sds-mcp-boundary-"));
 process.env.PULSE_FILE = join(dir, "pulse.json");
 process.env.PULSE_FALLBACK_FILE = join(dir, "wal.json");
+process.env.SDS_FREE_CHECK_REPORT_DIR = join(dir, "reports");
 const savedStripeKey = process.env.STRIPE_SECRET_KEY;
 process.env.STRIPE_SECRET_KEY = "sk_test_boundary_fixture_only";
 const { createSdsApp } = await import("../app.js");
@@ -20,12 +21,17 @@ const { SUPPORTED_PROTOCOL_VERSIONS, admitMcpBody, mcpAdmissionForRequest } = aw
 const { planToolArguments } = await import("../lib/apex-declarations.js");
 const { stripe } = await import("../lib/stripe.js");
 
-const saved = { fetch: globalThis.fetch, lookup: dns.lookup, ...fixPackLicenseDeps };
+const saved = { fetch: globalThis.fetch, ...fixPackLicenseDeps };
 let server, port;
 let licenseReads = 0, siteFetches = 0, linkReads = 0;
 let failLicense = false;
+let siteStatus = 200;
+let robotsStatus = 200;
+let searchBlocked = false;
+const trainingOptOut = "User-agent: GPTBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n";
+const fixtureUrl = "https://1.1.1.1/";
 const validLicense = "cs_test_boundary_paid";
-const paidCall = (overrides = {}) => ({ jsonrpc: "2.0", id: "paid", method: "tools/call", params: { name: "generate_complete_fix_pack", arguments: { url: "https://fixture.example", license: validLicense } }, ...overrides });
+const paidCall = (overrides = {}) => ({ jsonrpc: "2.0", id: "paid", method: "tools/call", params: { name: "generate_complete_fix_pack", arguments: { url: fixtureUrl, license: validLicense } }, ...overrides });
 const ping = { jsonrpc: "2.0", id: 1, method: "ping" };
 
 function request({ body, path = "/mcp", method = "POST", headers = {} } = {}) {
@@ -67,12 +73,21 @@ async function rejected(body, code, status = 400, headers = {}) {
 }
 
 before(async () => {
-  dns.lookup = async () => [{ address: "8.8.8.8", family: 4 }];
   globalThis.fetch = async (url) => {
     if (url === "https://api.taskmarket.dev/trpc/network.info") return Response.json(networkInfo());
-    siteFetches++;
-    return new Response('<title>Fixture</title><meta name="description" content="A controlled local fixture for paid delivery and free checks."><h1>Fixture</h1>', { status: 200 });
+    throw Error("Unexpected external fetch");
   };
+  setTransportForTests(async url => {
+    assert.equal(url.origin, new URL(fixtureUrl).origin);
+    siteFetches++;
+    if (url.pathname === "/robots.txt") {
+      return { status: robotsStatus, headers: { "content-type": "text/plain" },
+        body: trainingOptOut + (searchBlocked ? "\nUser-agent: OAI-SearchBot\nDisallow: /\n" : "") };
+    }
+    if (url.pathname !== "/") return { status: 404, headers: {}, body: "" };
+    return { status: siteStatus, headers: { "content-type": "text/html" },
+      body: '<title>Fixture</title><meta property="og:site_name" content="Fixture Commerce"><h1>Fixture Commerce</h1>' };
+  });
   fixPackLicenseDeps.isConfigured = () => true;
   fixPackLicenseDeps.getStripe = () => ({
     checkout: { sessions: { retrieve: async (id) => {
@@ -90,7 +105,7 @@ before(async () => {
 after(async () => {
   await new Promise(resolve => server.close(resolve));
   globalThis.fetch = saved.fetch;
-  dns.lookup = saved.lookup;
+  setTransportForTests();
   fixPackLicenseDeps.getStripe = saved.getStripe;
   fixPackLicenseDeps.isConfigured = saved.isConfigured;
   fixPackLicenseDeps.now = saved.now;
@@ -123,7 +138,7 @@ test("invalid params and supplied argument types are rejected before paid valida
   for (const params of [null, true, 42, "bad", [], {}, { name: 42 }, { name: "" },
     ...[null, [], true, "bad"].map(argumentsValue => ({ name: "generate_complete_fix_pack", arguments: argumentsValue })),
     { name: "generate_complete_fix_pack", arguments: { url: ["https://fixture.example"], license: validLicense } },
-    { name: "generate_complete_fix_pack", arguments: { url: "https://fixture.example", license: [validLicense] } },
+    { name: "generate_complete_fix_pack", arguments: { url: fixtureUrl, license: [validLicense] } },
   ]) {
     const result = await rejected(paidCall({ params }), -32602, 200);
     assert.equal(result.json.id, "paid");
@@ -252,7 +267,7 @@ test("normal no-key planning, free check, paid and invalid-license fixtures reta
   assert.equal(planned.status, 200);
   assert.equal(planned.json.result.structuredContent.request.executed, false);
   assert.equal(planned.json.result.structuredContent.authorization.state, "approval_required");
-  const free = await request({ body: { jsonrpc: "2.0", id: "free", method: "tools/call", params: { name: "check_ai_readiness", arguments: { url: "https://fixture.example" } } } });
+  const free = await request({ body: { jsonrpc: "2.0", id: "free", method: "tools/call", params: { name: "check_ai_readiness", arguments: { url: fixtureUrl } } } });
   assert.equal(free.json.result.isError, undefined);
   assert.equal(typeof free.json.result.structuredContent.score, "number");
   const paid = await request({ body: paidCall() });
@@ -264,6 +279,64 @@ test("normal no-key planning, free check, paid and invalid-license fixtures reta
   assert.equal(denied.json.result.isError, true);
   assert.match(denied.json.result.content[0].text, /free starter/);
   assert.doesNotMatch(denied.json.result.content[0].text, /Verified/);
+});
+
+test("mounted MCP, v1, v2 and Fix Pack use the approved public search policy", async () => {
+  const run = (version, url = fixtureUrl) => request({ method: "GET",
+    path: "/api/tools/ai-readiness?url=" + encodeURIComponent(url) + (version ? "&version=" + version : "") });
+  const mcp = async () => (await request({ body: { jsonrpc: "2.0", id: "policy", method: "tools/call",
+    params: { name: "check_ai_readiness", arguments: { url: fixtureUrl } } } })).json.result;
+  const check = (result, id) => result.checks.find(item => item.id === id);
+  try {
+    const v1 = await run(1);
+    const v2 = await run();
+    const tool = (await mcp()).structuredContent;
+    assert.equal(v1.status, 200);
+    assert.equal(v2.status, 200);
+    assert.equal(v1.json.version, 1);
+    assert.equal(v2.json.version, 2);
+    assert.equal(v1.json.scoreRuleVersion, "2.1.2");
+    assert.equal(tool.score, v1.json.score);
+    assert.equal(tool.name, "Fixture Commerce");
+    assert.deepEqual(tool.checks, v1.json.checks);
+    assert.equal(check(tool, "crawlers").status, "pass");
+    assert.equal(check(v2.json, "robots").status, "pass");
+    assert.doesNotMatch(check(tool, "schema").fix, /FAQPage|quot/i);
+    const pack = (await request({ body: paidCall() })).json.result.content[0].text;
+    assert.match(pack, /"name": "Fixture Commerce"/);
+    assert.match(pack, /OAI-SearchBot: allowed/);
+    assert.match(pack, /only questions and answers visible/);
+    assert.doesNotMatch(pack, /User-agent:|logo\.png|Bing Webmaster/);
+
+    searchBlocked = true;
+    assert.equal(check((await run(1)).json, "crawlers").status, "fail");
+    const blocked = (await run()).json;
+    assert.match(check(blocked, "robots").detail, /OAI-SearchBot/);
+    assert.equal(check(blocked, "robots").status, "problem");
+    assert.equal(v2.json.scoring.earned - blocked.scoring.earned, 3);
+    assert.match((await request({ body: paidCall() })).json.result.content[0].text, /OAI-SearchBot: disallowed/);
+
+    searchBlocked = false;
+    robotsStatus = 503;
+    assert.equal(check((await mcp()).structuredContent, "crawlers").status, "warn");
+    assert.equal(check((await run()).json, "robots").status, "unknown");
+    assert.match((await request({ body: paidCall() })).json.result.content[0].text, /OAI-SearchBot: unverified/);
+    const before = siteFetches;
+    assert.equal((await run(undefined, "http://127.0.0.1/")).status, 400);
+    assert.equal(siteFetches, before);
+    siteStatus = 403;
+    assert.equal((await mcp()).isError, true);
+    assert.equal((await run(1)).status, 502);
+    assert.equal((await request({ body: paidCall() })).json.result.isError, true);
+    siteStatus = 200;
+    robotsStatus = 200;
+    assert.equal(check((await run()).json, "robots").status, "pass");
+    assert.equal(check((await mcp()).structuredContent, "crawlers").status, "pass");
+    assert.match((await request({ body: paidCall() })).json.result.content[0].text, /OAI-SearchBot: allowed/);
+  } finally {
+    siteStatus = robotsStatus = 200;
+    searchBlocked = false;
+  }
 });
 
 test("other API parser behavior and the signed raw-webhook bytes remain intact", async () => {

@@ -49,7 +49,7 @@ async function pool(jobs, count = 6) {
 }
 // A complete CF config prefers its Quick Action; otherwise the qualified worker remains
 // optional. Public-address/redirect admission stays above either renderer.
-export async function collectObservation(raw, { signal, onProgress = () => {}, fetcher = fetchPublicBounded, lookup, renderer = createRemoteRenderer(), cruxKey = process.env.SDS_FREE_CHECK_CRUX_API_KEY } = {}) {
+export async function collectObservation(raw, { signal, onProgress = () => {}, fetcher = fetchPublicBounded, lookup, scope = "full", renderer = createRemoteRenderer(), cruxKey = process.env.SDS_FREE_CHECK_CRUX_API_KEY } = {}) {
   const url = normalizeInput(raw);
   const budget = createRequestBudget(TOTAL_MS, signal);
   const observation = { url: url.href, probes: {}, bots: [], requests: [], policies: [], robotsUrl: new URL('/robots.txt', url).href };
@@ -73,7 +73,9 @@ export async function collectObservation(raw, { signal, onProgress = () => {}, f
       }
       result.challenge = looksLikeChallenge(result);
     } catch (error) {
-      result = { status: 0, ok: false, body: '', finalUrl: clean, failure: ['private_address', 'invalid_host'].includes(error.code) ? 'public-address-refused' : error.code === 'off_origin_redirect' ? 'redirected-off-site' : budget.exhausted ? 'deadline' : 'unreachable' };
+      result = { status: 0, ok: false, body: '', finalUrl: clean, failure: error.code === 'ssrf' ? (error.message === 'Could not resolve that host' ? 'unresolved-host' : 'public-address-refused')
+        : error.code === 'off_origin_redirect' ? 'redirected-off-site'
+        : budget.exhausted || (error.code === 'connection_failed' && /deadline|timeout/.test(error.message)) ? 'deadline' : 'unreachable' };
     }
     observation.requests.push({ url: clean, method: options.method || 'GET', status: result.status, ms: Date.now() - begin, failure: result.failure || null, userAgent: options.userAgent || 'SameDayDeskAgentReadiness/1.0' });
     onProgress({ kind: 'fetch', url: clean, status: result.status, ms: Date.now() - begin });
@@ -81,7 +83,7 @@ export async function collectObservation(raw, { signal, onProgress = () => {}, f
   };
   try {
     onProgress({ kind: 'start', url: url.href, budgetMs: TOTAL_MS });
-    observation.page = await read(url.href, { maxBytes: 2_500_000, timeoutMs: 6000 });
+    observation.page = await read(url.href, { maxBytes: 2_500_000, timeoutMs: scope === "legacy" ? 10_000 : 6000 });
     observation.timingMs = Date.now() - started;
     const page = observation.page;
     if (page.status === 402 && page.headers?.['payment-required']) {
@@ -98,7 +100,8 @@ export async function collectObservation(raw, { signal, onProgress = () => {}, f
     const doc = observation.document;
     onProgress({ kind: 'finding', label: 'Text without JavaScript', detail: `${doc.words} words in initial HTML.`, url: page.finalUrl });
     const fixed = { robots: '/robots.txt', sitemap: '/sitemap.xml', llms: '/llms.txt', mcp: '/.well-known/mcp/server.json', a2a: '/.well-known/agent-card.json', openapi: '/openapi.json', feeds: '/.well-known/ucp' };
-    await pool(Object.entries(fixed).map(([key, path]) => async () => {
+    await pool(Object.entries(scope === "policy" ? { robots: fixed.robots }
+      : scope === "legacy" ? { robots: fixed.robots, sitemap: fixed.sitemap, llms: fixed.llms } : fixed).map(([key, path]) => async () => {
       observation.probes[key] = key === 'robots'
         ? await read(new URL(path, origin).href, { allowedOrigin: origin, maxBytes: 512_000, crossOrigin: true })
         : await read(new URL(path, origin).href, { allowedOrigin: origin, maxBytes: 250_000 });
@@ -111,6 +114,7 @@ export async function collectObservation(raw, { signal, onProgress = () => {}, f
       allowed: robot ? robot.isAllowed(page.finalUrl, item.agent) ?? true : robots?.status === 404 || robots?.status === 410 ? true : null,
       note: item.requestAgent ? `${item.agent} is a control token, not a distinct HTTP user agent. ${item.requestAgent} is requested separately.` : item.purpose === 'user-request' ? 'User-triggered fetch behavior may differ from robots policy.' : item.purpose === 'training' ? 'Training opt-outs are not treated as AI search failures.' : null,
     }));
+    if (scope !== "full") return observation;
     for (const key of ['mcp', 'a2a', 'openapi', 'feeds']) observation.probes[key].valid = protocolValidity(key, observation.probes[key]);
     // An MCP endpoint the site names in its own guide or agent card (https://ein.llc/mcp) is not
     // absent just because /.well-known/mcp/server.json is. It is not called from here.
