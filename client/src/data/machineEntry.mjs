@@ -152,7 +152,7 @@ export const X402_CANONICAL = `${SITE_ORIGIN}${X402_PATH}`;
 const X402_HEADING_PREFIX = "x402 or MPP: your agent";
 const X402_HEADING_HIGHLIGHT = "pays per call";
 const X402_COMPARISON = "x402 and MPP both use HTTP 402 to return payment terms before a paid response. In x402 v2, the server sends PAYMENT-REQUIRED and the client replies with PAYMENT-SIGNATURE. MPP sends its challenge in WWW-Authenticate and accepts a payment credential in Authorization. Use the protocol your client supports.";
-const X402_MCP_EXPLANATION = "MCP is the tool connection, not a payment protocol. Connect your assistant through MCP, or use HTTP directly, then follow the payment terms returned by the gateway. Start with the unpaid quote and inspect its amount and recipient before approving anything.";
+const X402_MCP_EXPLANATION = "Connect your assistant through MCP, or use HTTP directly, then follow the payment terms returned by the gateway: MCP is the tool connection, and the gateway sets the payment. Start with the unpaid quote and inspect its amount and recipient before approving anything.";
 
 
 // Client-side navigation must update the same metadata as a direct route-shell load.

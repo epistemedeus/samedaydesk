@@ -86,7 +86,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
       padding: 0.75rem 1.25rem;
       border-bottom: 1px solid var(--line-2);
       background: var(--bg);
@@ -102,7 +103,7 @@
     .mark { width: 28px; height: 28px; display: block; }
     .bm-tile { fill: var(--lime); }
     .bm-chev { fill: var(--bg); }
-    .nav-links { display: flex; gap: 1rem; align-items: center; font-size: 0.92rem; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; font-size: 0.92rem; }
     .nav-links a { color: var(--ink); text-decoration: none; }
     .nav-links a:hover { color: var(--lime); }
     button.theme {
@@ -248,7 +249,7 @@
     <p class="muted">A local folder works too: <code>npx github:epistemedeus/skillguard ./my-skill</code>. Hooks are disabled on clone. The command never runs <code>npm install</code> or the target code.</p>
 
     <h2>Paste a repository link</h2>
-    <p>Paste a public Git HTTPS URL to show the equivalent SkillGuard command. This page does not clone, fetch, or scan a repository.</p>
+    <p>Paste a public Git HTTPS URL to show the equivalent SkillGuard command, then run it on your own machine, where the scan happens.</p>
     <form class="paste" id="paste-form">
       <label for="repo">Public Git repository URL</label>
       <input id="repo" name="repo" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repo" />
@@ -273,7 +274,7 @@
         <tr><td><code>install-hook</code></td><td>preinstall or postinstall scripts that run on install</td></tr>
       </tbody>
     </table>
-    <p class="muted">Exit codes: 0 clean, 2 suspicious, 3 dangerous, so CI can gate on the result. Heuristics catch known patterns. A novel attack can evade a static scan. This is a first check, not a guarantee.</p>
+    <p class="muted">Exit codes: 0 clean, 2 suspicious, 3 dangerous, so CI can gate on the result. Heuristics catch known patterns. A novel attack can evade a static scan, so run it as the first check before you grant access.</p>
 
     <h2>Offers and prices</h2>
     <p>The free CLI stays free. A one-time deep audit is listed at 29 USD, and Watch is listed at 12 USD a month. Paste a public Git HTTPS URL above to show the equivalent command, then run it locally.</p>

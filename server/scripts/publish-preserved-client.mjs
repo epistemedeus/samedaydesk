@@ -1,17 +1,27 @@
-// Hostinger runs this as the body of the allowlisted build:managed-foundry script.
-// It checks the already consumed client/dist. It does not run Vite or write dist.
-import {createHash} from 'node:crypto';
-import {lstatSync, readdirSync, readFileSync} from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const RECEIPT = 'publication/PRESERVED-PUBLICATION.json';
 const DIST = 'client/dist';
+const SCHEMA = 'pilot.root22900.preserved-publication.v2';
 const FILE_CAP = 16 * 1024 * 1024;
 const ROOT_CAP = 80_000_000;
+const CLIENT_SOURCE = ['client/index.html', 'client/package.json', 'client/package-lock.json',
+  'client/public', 'client/scripts', 'client/src', 'client/tsconfig.app.json',
+  'client/tsconfig.json', 'client/tsconfig.node.json', 'client/vite.config.ts'];
+export const BUILD_SOURCE = [...CLIENT_SOURCE,
+  'package.json', 'package-lock.json',
+  'server/config/paid-gateway-availability.json',
+  'server/lib/paid-gateway-availability.js', 'server/lib/spa-route-shells.js',
+  'server/scripts/generate-route-shells.js', 'server/scripts/project-gateway-availability.js',
+  'server/scripts/publish-preserved-client.mjs', 'tools/browser-smoke/lib.mjs'];
+const PUBLIC_BUILD_ENV = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY',
+  'VITE_STRIPE_PUBLISHABLE_KEY', 'VITE_POSTHOG_KEY', 'VITE_POSTHOG_HOST'];
 
-function fail(reason) {
-  process.stderr.write(`${reason}\n`);
-  process.exitCode = 1;
+function refuse(reason) {
+  throw new Error(reason);
 }
 
 function safeRelative(name) {
@@ -24,136 +34,169 @@ function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-function walk(dir) {
-  const out = new Map();
+function inventory(root, paths, missing) {
+  const rows = [];
   let total = 0;
-  function rec(prefix) {
-    let names;
+  function visit(relative) {
+    if (relative && !safeRelative(relative)) refuse('path_refused');
+    const absolute = path.join(root, relative);
+    let stat;
     try {
-      names = readdirSync(prefix ? path.join(dir, prefix) : dir);
+      stat = lstatSync(absolute);
     } catch {
-      fail('dist_required');
+      refuse(missing);
+    }
+    if (stat.isSymbolicLink()) refuse('link_refused');
+    if (stat.isDirectory()) {
+      for (const name of readdirSync(absolute)) visit(relative ? `${relative}/${name}` : name);
       return;
     }
-    for (const name of names) {
-      if (process.exitCode) return;
-      const relative = prefix ? `${prefix}/${name}` : name;
-      if (!safeRelative(relative)) {
-        fail('path_refused');
-        return;
-      }
-      const absolute = path.join(dir, relative);
-      const stat = lstatSync(absolute);
-      if (stat.isSymbolicLink()) {
-        fail('link_refused');
-        return;
-      }
-      if (stat.isDirectory()) {
-        rec(relative);
-        if (process.exitCode) return;
-      } else if (!stat.isFile()) {
-        fail('special_refused');
-        return;
-      } else if (stat.size > FILE_CAP) {
-        fail('member_too_large');
-        return;
-      } else {
-        const body = readFileSync(absolute);
-        if (body.length !== stat.size) {
-          fail('member_changed');
-          return;
-        }
-        total += body.length;
-        if (total > ROOT_CAP) {
-          fail('root_too_large');
-          return;
-        }
-        out.set(relative, {bytes: body.length, sha256: sha256(body)});
-      }
+    if (!stat.isFile()) refuse('special_refused');
+    if (stat.size > FILE_CAP) refuse('member_too_large');
+    const contents = readFileSync(absolute);
+    if (contents.length !== stat.size) refuse('member_changed');
+    total += contents.length;
+    if (total > ROOT_CAP) refuse('root_too_large');
+    rows.push([relative, contents.length, sha256(contents)]);
+  }
+  for (const name of paths) visit(name);
+  rows.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  const digest = sha256(JSON.stringify(rows.map(([name, , hash]) => [name, hash])));
+  return { rows, files: rows.length, bytes: total, inventorySha256: digest };
+}
+
+function distInventory() {
+  if (!lstatSync(DIST, { throwIfNoEntry: false })?.isDirectory()) refuse('dist_required');
+  return inventory(DIST, [''], 'dist_required');
+}
+
+function sourceInventory() {
+  return inventory('.', BUILD_SOURCE, 'publication_source_required');
+}
+
+function expected({ files, bytes, inventorySha256 }) {
+  return { files, bytes, inventorySha256 };
+}
+
+function verifyReceipt() {
+  if (!lstatSync(RECEIPT, { throwIfNoEntry: false })?.isFile()) refuse('publication_receipt_required');
+  let receipt;
+  try {
+    receipt = JSON.parse(readFileSync(RECEIPT, 'utf8'));
+  } catch {
+    refuse('publication_receipt_refused');
+  }
+  if (receipt?.schema !== SCHEMA || receipt.consumedBeforeServe !== true) refuse('publication_unconsumed');
+  if (receipt.completeRoot !== true || !Array.isArray(receipt.members) || !receipt.members.length) {
+    refuse('subset_receipt_refused');
+  }
+
+  const source = sourceInventory();
+  if (receipt.source?.files !== source.files || receipt.source?.inventorySha256 !== source.inventorySha256) {
+    refuse('publication_source_drift');
+  }
+
+  const dist = distInventory();
+  const members = new Map();
+  for (const row of receipt.members) {
+    if (!Array.isArray(row) || row.length !== 3 || !safeRelative(row[0]) || members.has(row[0])) {
+      refuse('subset_receipt_refused');
     }
+    if (!Number.isSafeInteger(row[1]) || row[1] < 0 || !/^[a-f0-9]{64}$/.test(row[2])) {
+      refuse('publication_receipt_refused');
+    }
+    members.set(row[0], row);
   }
-  rec('');
-  return process.exitCode ? null : {out, total};
+  if (dist.files !== members.size) refuse(dist.files < members.size ? 'full_root_required' : 'extra_member_refused');
+  for (const [name, bytes, hash] of dist.rows) {
+    const row = members.get(name);
+    if (!row) refuse('full_root_required');
+    if (row[1] !== bytes || row[2] !== hash) refuse(`baseline_mismatch: ${name}`);
+  }
+  if (receipt.expected?.files !== dist.files || receipt.expected?.bytes !== dist.bytes ||
+      receipt.expected?.inventorySha256 !== dist.inventorySha256) refuse('whole_inventory_digest_refused');
+  return { source, dist };
 }
 
-function inventorySha256(rows) {
-  const pairs = rows.map(([file, digest]) => [file, digest]);
-  pairs.sort((left, right) => (left[0] < right[0] ? -1 : left[0] > right[0] ? 1 : 0));
-  return sha256(Buffer.from(JSON.stringify(pairs)));
+function runNpm(args, env) {
+  execFileSync('npm', args, { env, stdio: ['ignore', 2, 2] });
 }
 
-const receiptPath = path.resolve(RECEIPT);
-let receiptStat;
-try {
-  receiptStat = lstatSync(receiptPath);
-} catch {
-  fail('publication_receipt_required');
-}
-if (process.exitCode) process.exit(process.exitCode);
-if (receiptStat.isSymbolicLink() || !receiptStat.isFile()) {
-  fail('publication_receipt_required');
-  process.exit(process.exitCode);
-}
-let receipt;
-try {
-  receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
-} catch {
-  fail('publication_receipt_refused');
-  process.exit(process.exitCode);
-}
-if (receipt?.schema !== 'pilot.root22900.preserved-publication.v1' || receipt.consumedBeforeServe !== true) {
-  fail('publication_unconsumed');
-  process.exit(process.exitCode);
-}
-if (!Array.isArray(receipt.members) || receipt.members.length === 0 || receipt.completeRoot !== true) {
-  fail('subset_receipt_refused');
-  process.exit(process.exitCode);
-}
-let distStat;
-try {
-  distStat = lstatSync(path.resolve(DIST));
-} catch {
-  fail('dist_required');
-  process.exit(process.exitCode);
-}
-if (distStat.isSymbolicLink() || !distStat.isDirectory()) {
-  fail('dist_required');
-  process.exit(process.exitCode);
-}
-const walked = walk(path.resolve(DIST));
-if (!walked) process.exit(process.exitCode);
-const expected = new Map();
-for (const row of receipt.members) {
-  if (!Array.isArray(row) || row.length < 3 || !safeRelative(row[0]) || expected.has(row[0])) {
-    fail('subset_receipt_refused');
-    process.exit(process.exitCode);
+async function buildPreservingArt(build) {
+  const { CARDS } = await import('../../client/scripts/gen-og.mjs');
+  const names = [...CARDS.map(card => card.file), 'favicon.svg', 'favicon.ico',
+    'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
+  const art = names.map(name => [name, readFileSync(path.join('client/public', name))]);
+  try {
+    build();
+  } finally {
+    for (const [name, bytes] of art) writeFileSync(path.join('client/public', name), bytes);
   }
-  if (!Number.isSafeInteger(row[1]) || row[1] < 0 || !/^[a-f0-9]{64}$/.test(row[2])) {
-    fail('publication_receipt_refused');
-    process.exit(process.exitCode);
+  for (const [name, bytes] of art) writeFileSync(path.join(DIST, name), bytes);
+}
+
+function buildForReceipt() {
+  const env = { ...process.env };
+  for (const name of PUBLIC_BUILD_ENV) env[name] = '';
+  return buildPreservingArt(() => runNpm(['run', 'build'], env));
+}
+
+async function recordPublication() {
+  await buildForReceipt();
+  const source = sourceInventory();
+  const dist = distInventory();
+  writeFileSync(RECEIPT, JSON.stringify({
+    schema: SCHEMA,
+    consumedBeforeServe: true,
+    completeRoot: true,
+    site: 'sds',
+    source: expected(source),
+    members: dist.rows,
+    expected: expected(dist),
+  }, null, 2) + '\n');
+}
+
+async function buildManagedClient(sealed) {
+  await buildPreservingArt(() => {
+    runNpm(['--prefix', 'client', 'ci', '--include=dev', '--no-audit', '--no-fund'], process.env);
+    runNpm(['--prefix', 'client', 'run', 'build'], process.env);
+  });
+  if (sourceInventory().inventorySha256 !== sealed.source.inventorySha256) refuse('publication_source_drift');
+
+  // Vite hashes the configured browser bundles and their dependent HTML anew.
+  // The static corpus must still be exactly the one checked in normal CI.
+  const isStatic = ([name]) => name !== 'index.html' &&
+    !['.vite/', 'assets/', 'route-shells/'].some(prefix => name.startsWith(prefix));
+  const dist = distInventory();
+  if (JSON.stringify(dist.rows.filter(isStatic)) !== JSON.stringify(sealed.dist.rows.filter(isStatic))) {
+    refuse('managed_static_output_drift');
   }
-  expected.set(row[0], {bytes: row[1], sha256: row[2]});
+  return dist;
 }
-if (walked.out.size !== expected.size) {
-  fail(walked.out.size < expected.size ? 'full_root_required' : 'extra_member_refused');
-  process.exit(process.exitCode);
-}
-for (const [file, row] of expected) {
-  const got = walked.out.get(file);
-  if (!got) {
-    fail('full_root_required');
-    process.exit(process.exitCode);
+
+if (import.meta.main) {
+  try {
+    const [mode, ...extra] = process.argv.slice(2);
+    if (extra.length || (mode && !['--record', '--reproduce', '--verify'].includes(mode))) {
+      refuse('publication_mode_refused');
+    }
+    if (mode === '--record') await recordPublication();
+    if (mode === '--reproduce') {
+      verifyReceipt();
+      await buildForReceipt();
+    }
+    const sealed = verifyReceipt();
+    const dist = mode ? sealed.dist : await buildManagedClient(sealed);
+    const viteInvoked = mode !== '--verify';
+    console.log(JSON.stringify({
+      ok: true,
+      viteInvoked,
+      ...expected(dist),
+      sealedInventorySha256: sealed.dist.inventorySha256,
+      sourceInventorySha256: sealed.source.inventorySha256,
+    }));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
   }
-  if (got.bytes !== row.bytes || got.sha256 !== row.sha256) {
-    fail('baseline_mismatch');
-    process.exit(process.exitCode);
-  }
 }
-const pairs = [...walked.out].map(([file, row]) => [file, row.sha256]);
-const digest = inventorySha256(pairs);
-if (receipt.expected?.files !== walked.out.size || receipt.expected?.bytes !== walked.total ||
-    receipt.expected?.inventorySha256 !== digest) {
-  fail('whole_inventory_digest_refused');
-  process.exit(process.exitCode);
-}
-process.stdout.write(`${JSON.stringify({ok: true, viteInvoked: false, files: walked.out.size, bytes: walked.total, inventorySha256: digest})}\n`);

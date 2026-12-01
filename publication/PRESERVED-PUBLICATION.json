@@ -1,11 +1,19 @@
 {
-  "schema": "pilot.root22900.preserved-publication.v1",
+  "schema": "pilot.root22900.preserved-publication.v2",
   "consumedBeforeServe": true,
   "completeRoot": true,
   "site": "sds",
-  "compositionCommit": "b8c76dcc379d12a328e38b842ea1f25dc3d201ff",
-  "preservationCommit": "564e25d7b724ba3c8dfd207f42cf067f3a451c17",
+  "source": {
+    "files": 451,
+    "bytes": 59796743,
+    "inventorySha256": "1815afc30ace277e0dbb2764b951fffffda43bcd56ff561d5c0b94161d67c42d"
+  },
   "members": [
+    [
+      ".vite/manifest.json",
+      13238,
+      "1018a97844345bc10cfbab8e56d9bc840db4e8f2e9025c52504b3222b89d98be"
+    ],
     [
       "603435dfca216cef3eb7a0f5548d3475.txt",
       33,
@@ -13,53 +21,53 @@
     ],
     [
       "ai-visibility-audit.html",
-      10055,
-      "be2aee89ccd053b5829f66f3b5347203d8c1ec5cba915e747a6fd7de6f005b2f"
+      9644,
+      "cf35b79c2c21366f66e8b623c9ac86a8a80c43405e1ceef4ec5f52c941aa006e"
     ],
     [
       "apple-touch-icon.png",
-      6610,
-      "e8b57169946386d6493a772438716d381812e24edc75ccbddcad4e71ce34dc61"
+      6518,
+      "9a4de7dd33163c79e4e4f0c70e0df8cf4e04226b650a9da308e739a40032b067"
     ],
     [
-      "assets/AiReadiness-BRse50_y.js",
-      7630,
-      "28530139a509fdb84f36f7e832f6cf9f43db6b6114c5e62c8daaf0a725ab26dc"
+      "assets/AiReadiness-Dgmo3U_F.js",
+      6212,
+      "18e0ef1a764c671dd805d7b13b6b110461d4e620136abf5c8d63764f6c1389ea"
     ],
     [
-      "assets/AiReadiness-BVeNjiwj.css",
-      4717,
-      "e2c9203643c17fd7961a221008a2b5d01d51578ca06643633d95a7236548b29d"
+      "assets/AiReadiness-DjnsCsWe.css",
+      4838,
+      "ccfa74ece7da28156efa7f1a3fdf523684f8dec416f65a9545b8bd91487dea5d"
     ],
     [
-      "assets/Auth-DNZxRYZl.js",
-      4969,
-      "ede9a175a103f3780ca87d6b1851f8de6e66ef0c4706da1d1e210b2e9998a8d4"
+      "assets/Auth-BgWHAqth.css",
+      3637,
+      "e21140a743b1b582cd6b30f8b92c8beb3b2507af52be3603b83f19fbfade6df8"
     ],
     [
-      "assets/Auth-Db0UtxwZ.css",
-      3585,
-      "d0bd681fdb013caf6b32c64afad72d5752fdc517a972e3cae044bf6bf043c45e"
+      "assets/Auth-IvPt3cU8.js",
+      5110,
+      "5aa3185ad5a9f2b7d20260c6f5b751cf65ad536f43bd076ec91970d817f91db2"
     ],
     [
-      "assets/Checkout-BhBcHndr.js",
-      20991,
-      "dbce55b8e882183b3a435f3d4ea5fb209c3c78067e01e91d3ec00c2b528beeac"
+      "assets/Checkout-Ds6yVxSU.js",
+      21293,
+      "745b13ac2088456f189b711d91ff45bca500e6a5465b96e9777d8dea5f9c2926"
     ],
     [
-      "assets/Checkout-CqFKGKT_.css",
-      3283,
-      "2208ccf9ebde67a13f16377f65cf6cf196654f0bb17512dd889f7693cf3d7c4b"
+      "assets/Checkout-TYokU0d3.css",
+      3470,
+      "8e22293daff83b2fd661a20228db710ddd55005b06ccc3744edc8d39639e21ce"
     ],
     [
-      "assets/ConsumerRepeat-mpAfg0ph.js",
-      5667,
-      "d66636e22b019ce8ac62bb052422873e3657802059c54623d2eede333d56f0fb"
+      "assets/ConsumerRepeat-Bn5-FUvC.js",
+      5764,
+      "a0768e7a4e4353820cf20427a8e4428d54d394f382888ab0a1c97669db70cbce"
     ],
     [
-      "assets/Dashboard-BPzdfRzK.js",
-      2752,
-      "2c47674941c2ee61e269124da34d92bf546310c1a4dfd7841361629373b1fb9f"
+      "assets/Dashboard-BpqyEcNC.js",
+      3302,
+      "5bf9eae13b0ee37423b6082df5bfd133fea76458b8fa9473407cffa998654877"
     ],
     [
       "assets/Dashboard-ClmNNtmY.css",
@@ -67,54 +75,99 @@
       "53f5d865b32b9e8d5eaf2da5ecea292880739c518a794105254b690a556623ef"
     ],
     [
-      "assets/DistributionRepair-B1vse882.js",
-      3938,
-      "249b4940afee67cf287015bac2caba30a288a99bc9936ad948141c9ed4801817"
+      "assets/DistributionRepair-CFf7nuAT.js",
+      4010,
+      "5ec5c99dbb3b655b6890b160e39827bc559217d1f3d053925c3ab6bffea4dfda"
     ],
     [
-      "assets/ForAgents-OQqxYeo4.js",
-      15142,
-      "eb0e7211b4a9e507f8ca1f2453fe43e3055b4e5b4a6f496ba69912f11c2f3a16"
+      "assets/ForAgents-CE54htfM.js",
+      16432,
+      "6328a6fe4f50dc10066d8e6fe85d5c57e4591e8d2b498ef490e6ff4fbd4590e6"
     ],
     [
-      "assets/Mcp-Brhc_FLF.js",
-      15277,
-      "922c1eded482301af4342fa46ae39f5db63d396b78712b597882436612df1196"
+      "assets/Landing-D4RGLnQM.js",
+      29926,
+      "3d1dc49e10fcc78033a0f06010406105bf9b00bfcc084b54b88307200db34d1a"
     ],
     [
-      "assets/Mcp-DWMVXEt5.css",
-      5424,
-      "e11ab19285c5e18ebaca4c8e884d3a7c0be9a45c49894319203beb36330570bc"
+      "assets/Landing-Dp5jU9rb.css",
+      27446,
+      "ee51352aa241649f6dd8b33eeba802c4a888662a4054e821c390b9ac0a11196f"
     ],
     [
-      "assets/Mcp.module-B4i-w-t8.js",
-      33189,
-      "d564d2f4dd86c86e305748ff9c9e624a62cf32b1a87e14010afc263c7c33655a"
+      "assets/Legal-BWognVoR.js",
+      6355,
+      "7750d38831b4767a911ceaabd87ab45d503b3c0ed1e85832677eea20593f39bc"
     ],
     [
-      "assets/RecordRepeat-CWlDYj98.js",
-      4715,
-      "66ee0a92b3a6322174ecf6532fa3ab930212386881585bda4d622d90a44612f2"
+      "assets/Legal-_U8yUP1K.css",
+      854,
+      "64f5c8b3249eb12873ff91e4b935a4ca8be603e588c2143cb26c08480b5274f7"
     ],
     [
-      "assets/SellerConformance-BGvhiNs2.css",
-      4750,
-      "857ca9d0a9b40255d35ebde46a74ac28699e005a15599cc4efc7c4ee853d0754"
+      "assets/Mcp-C-Oaa-Q5.css",
+      9112,
+      "478500cfcae27e1d62d55fce746fa831bed3c859cb42e4b89c6d65ecb63599a6"
     ],
     [
-      "assets/SellerConformance-sS4kzbFk.js",
-      38320,
-      "b4cc84a9cd8d02ef52354b1b5b20ef9bd8592d1368696641820b0003eb653d2c"
+      "assets/Mcp-DJNmuLRL.css",
+      6425,
+      "b0effe6f94fda770a9e2f9a514a6062a3facde5c0de4b42bcb25ca9480c1e634"
     ],
     [
-      "assets/UsefulJobs-DSmxC8iR.js",
-      9396,
-      "5691f3c14c997471653f48f2b13d5789ec98e61d66157b19d8c2af12dc4b8a2e"
+      "assets/Mcp-DgMo1fZH.js",
+      22032,
+      "9a2a79f0cc3ac0ae6146e2d99d50007747c159b3c743c9fc714e2350f05ae4cb"
     ],
     [
-      "assets/VerifiedRoutes-BiGCqsE4.js",
-      5816,
-      "2e64a316b1890f97553529f56421255c31b0e1c1ea0016c7e1c26d2da54a9666"
+      "assets/Mcp.module-BXYnPS2s.js",
+      990,
+      "46557f88ac613f15120ce1247719e4f7463e31b636b523a8e394583d69f15b06"
+    ],
+    [
+      "assets/ReceiptPage-B-gCr-z3.js",
+      7835,
+      "72136a9057a526cd1edcd4dc67898293bef1726d57ef59f0603d69053c63d855"
+    ],
+    [
+      "assets/ReceiptPage-J3VHCO8U.css",
+      5029,
+      "442c7305a34df7f9840621d80d6e577f43011f6eb6cf109365e838f609987fd9"
+    ],
+    [
+      "assets/Receipts-7VPDYIXM.js",
+      5768,
+      "e19d045d13c71d2316afbd859c5912e4d90f22effc332c8d886f4a6abaf287d8"
+    ],
+    [
+      "assets/Receipts-D3vxMvWF.css",
+      5754,
+      "142530bedb6a462d5d8adffeb4c39e25179db417bba5d411be4c29656322ee65"
+    ],
+    [
+      "assets/RecordRepeat-BRkrmTD5.js",
+      4792,
+      "fa8c595c132b28d5ac9bf014c3337c9724aff4e569212e64807c5c3993d93560"
+    ],
+    [
+      "assets/SellerConformance-BKhLfv7E.js",
+      34568,
+      "b7ba172191d784558cd00b47fe2cd8b006a76aae9550ce3e39915d8c1d9c422b"
+    ],
+    [
+      "assets/SellerConformance-C8oPVgvM.css",
+      4847,
+      "a8bf7f491deb3b2efdfd243bb53d74ffd8a74a11e202c5af742bdaf78997cc79"
+    ],
+    [
+      "assets/UsefulJobs-Cck_lRXh.js",
+      9510,
+      "f9a5054a5f898a2d8a9f9e8e56e358b21142d509484867c4c6648b98008cb0a2"
+    ],
+    [
+      "assets/VerifiedRoutes-Bw3Ce2I4.js",
+      5612,
+      "a158acd9e37358b29e5bb39731ac103fe76bd68f93c8d50836b6847455f40576"
     ],
     [
       "assets/VerifiedRoutes-T99P-2hz.css",
@@ -122,19 +175,34 @@
       "393e95103b8ff4a9ae82c062362e3927e9b0e469b8ce7657b3b3299c556bd409"
     ],
     [
-      "assets/dist-DVGv87Pd.js",
-      201274,
-      "c6f70a49ad22ed26a3a4ecebf16e0b683d009ab6318c0f3f18eb37b4e533c76b"
+      "assets/auth-DFXG3F-C.js",
+      51174,
+      "5f286022101c063f9d583ab32961d66642cd234292f3814ef398e57becb007a0"
     ],
     [
-      "assets/index-D-5vxndy.css",
-      33113,
-      "57b1c93b82ecf0ed7b8bc026a813c97430869b88caa5fec267fc9f46a68c816e"
+      "assets/dist-WbMxtPDX.js",
+      201283,
+      "9aed093121f2b3fedda2c821f347d6810a8fc8f97dfd54dc1fa131f01aba867f"
     ],
     [
-      "assets/index-Dnpco8oJ.js",
-      419424,
-      "ce2884f7d3d13972b4c22da5c775e7a32e32d75748b3457c9130ed18748234b5"
+      "assets/freeCheck-DOs7h4LU.css",
+      2430,
+      "c4d7b8dc7f2554f3e6d0e6ec899333b03f5cd04f75357a9760e2e1a6e3d484ee"
+    ],
+    [
+      "assets/freeCheck-P2jpi2Yr.js",
+      6185,
+      "1ae121c7e8dfa019b9afc29fb660ee143a67ad8e1a9d2e18638fed150fed4610"
+    ],
+    [
+      "assets/index-Bcw_JGNF.js",
+      225772,
+      "69fd776f3a7cd22ad141337a470844b2f2d5c1c3081df720df65c1fb28900cc3"
+    ],
+    [
+      "assets/index-CKg1GdiK.css",
+      30202,
+      "4f233f630bbd17f12c4202b08ed6655b1bda1120aec7efa85811f5c9c297b59d"
     ],
     [
       "assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
@@ -197,6 +265,26 @@
       "2288795da89dd97e648954b96e22b4501bd85dfc453264460b252f888b582ca2"
     ],
     [
+      "assets/lenis-BkUOK2NB.js",
+      17610,
+      "b89cdc3499dc1673a3ec3eb68afebad9008442ea431632ec4a1a89cbf6f7c082"
+    ],
+    [
+      "assets/machineEntry-C_SOezYs.js",
+      32277,
+      "b4ad836eaec14f616410560a8ab58337bd8c2474d478323a37de0060f62bc491"
+    ],
+    [
+      "assets/preload-helper-zJ_50EbN.js",
+      1193,
+      "0c88c6aaef07b19239a2eac9faef82584f9e733114f85dc190e98dcea60b1753"
+    ],
+    [
+      "assets/receipts-BGE2Rk9v.js",
+      93351,
+      "44b7b3c0f668b293ef13b5f7e22f11f656c08b13c5f05f24d9fb9e01c5bca716"
+    ],
+    [
       "assets/sellerResolvedCases-Au7XRUyH.js",
       3219,
       "7408f69f8d76d423ff97c80c88fb9cb895d78e10f5359b89d24cb0611db6cb83"
@@ -222,14 +310,34 @@
       "694f241cdd2433cc8335e4fac0b5aa2e7474146b8de160693a1217c2c0eabfa0"
     ],
     [
+      "checkout/hosted-order.js",
+      1344,
+      "7e225278cbbe31a5e92d4000c46876507c313cdadf2ae999b8f2080b3967ac39"
+    ],
+    [
+      "checkout/order-key.js",
+      2653,
+      "4ad7a21a2b72f26964e462921bdbcffb5b77c1763d0bbd51b268d7b6f83ef389"
+    ],
+    [
+      "checkout/payment.css",
+      516,
+      "acc64f5ad16538494de90db4528937256fee7ca915e9efb8b6a6e01ec2a5e3af"
+    ],
+    [
+      "checkout/report-order.js",
+      1639,
+      "58c71d0074d30e0d7534e8a911b786a53e768443ae8f642edcbdd416aec49f7b"
+    ],
+    [
       "data-lab/solana-pulse/index.html",
-      8868,
-      "e215582b47fd2f13eb2551595eab021d81b893228816483624953dc06d04ca27"
+      9064,
+      "795e8e53ce19d47515deb2c08518f808993ce03c3ec615296ae0155cd04e365d"
     ],
     [
       "discovery/consumer-repeat.json",
-      2911,
-      "a6d1e763bb3656685b625ffd6ad557f264ee219262b3c829eeda06b27de5cf6b"
+      2882,
+      "5e6bdf5810e6f4b30133d82b9a2dce303f29167a1125348ecc3a29905939f567"
     ],
     [
       "discovery/distribution-repair.json",
@@ -243,8 +351,8 @@
     ],
     [
       "discovery/paid-gateway.json",
-      731,
-      "036174b3c437c25745205e5fd62234d3d8fa35389e866f2d2502164dbcef7847"
+      744,
+      "5f96772e0f309ffa4ecac79225a6b7b9ea6ec4c9549462573473e660bde3b7f6"
     ],
     [
       "discovery/record-repeat.json",
@@ -260,6 +368,241 @@
       "discovery/useful-jobs.json",
       8563,
       "0736a2460b1179fa1ab957af67a38d3b3b3d99d1dd133965ae39e3411baa1890"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api.png",
+      63063,
+      "b6c1ba252a8d0e2b16960418e8ba500a177d8621dc81d40199e5715d51803b8c"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/package-root.png",
+      72314,
+      "556629f5ea89d2a2c7b175d01c71d5384813231c1e7372094c231d0e5fb99022"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-build-cache.png",
+      78038,
+      "00ea906039e456dc5f9a3b849b3394df205e02a8c1a29dfb89bdfdb991b1e45d"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-build-versionhack.png",
+      91841,
+      "1155a357d876a8e343f8c54cc6554ce497a81a9954d4b6d14350ef9ec969277c"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-build.png",
+      62632,
+      "718be9bcb7d1786cc8d54bd5c9276baf518297a51d459705f9955caa75c1f09d"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-astutil.png",
+      68248,
+      "5f58d53c95d3dab28766d6c4c9028f9477304588315e1e12c919fc742ea4f2d8"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-errlist.png",
+      67975,
+      "bd6edae006ea07e10f678153eea3ca8c3c4ffeb8bdbed3abf028d0dd02c79bea"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-filter.png",
+      66862,
+      "83028eff81f3958bfcecd21395d4704709f924a63fffddc5c094d9f115710e10"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-gopherjspkg.png",
+      77611,
+      "312f23458e92978cc777da37ed9d8a69cc9fda2bcc9e425a4f82d91a5389b818"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-incjs.png",
+      67625,
+      "53bf846374d712371c7b1d0888e075eae1aaeea0f648eb1c87bb7c91dfe79331"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-linkname.png",
+      69656,
+      "a629dc895e1268de4af5c2aa59bbe034b669e60d9e7c392322f8a6ae910a7124"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-natives.png",
+      72032,
+      "5d1024d3e36f3fbe1e7b3e35d969c88696219d6cfa6274876892a1c2bc4c4a9c"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-prelude.png",
+      69229,
+      "fdb867e9c533059a8ab19229234e0de5e9b7d8d1e5a13a14496cd7af02c95d1c"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-sources.png",
+      69749,
+      "92eb82521726bd71681754945a26aea6f827c0128c41bc59b5f1cf10d198d048"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-typesutil.png",
+      70306,
+      "9b0f3815cb6b3332590d8c6bf348387976742f9523927075e38f9ade9b968723"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler.png",
+      65286,
+      "7160975774ce2b1917d338a9b7c8005fa5b10aad0a672f91e678e8b21a78d773"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-js.png",
+      65631,
+      "eaa83ed666372b5a6023aac181467c267dd13d2c9c79d59745d810e6d324a6a7"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-nosync.png",
+      62434,
+      "89759138e409d91428f4f109b7b0f233d602d88dbfdb9347fcdbce397493f58d"
+    ],
+    [
+      "docs-lab/gopherjs/_og/introduction.png",
+      76633,
+      "f157d4fd574fdd9ce7794c44da2ec0a3e825614e400011c5ffeed4a463da1b9f"
+    ],
+    [
+      "docs-lab/gopherjs/api.html",
+      29924,
+      "ba3291d090efac0c565bc5f3ccdb7275397a54bdcadcc65a556520ad9a217c07"
+    ],
+    [
+      "docs-lab/gopherjs/api/package-root.html",
+      25090,
+      "e68c2e2e64fc6768081586590a6388c8bd0f64c7ac09fea01291878b2b81c88e"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-build-cache.html",
+      48021,
+      "be3e073abd05b667429b5529d174d11c80a70ad70671efa07c14f2270d20292a"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-build-versionhack.html",
+      27919,
+      "9f5399eb88b24306cd5be12a89c0f29d4c83f04f5c9fe41e7977ba649d40860f"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-build.html",
+      74471,
+      "080f485a19461a6001b21404480283d23b1a2cd64364ad129610bfbef633378d"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-astutil.html",
+      45285,
+      "643c211c63e844078f3fae6f32834f5b41c1f4b6e9a6266b9565c7a70a9566b5"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-errlist.html",
+      35449,
+      "850292c242c50a56fb2eace223f6ec2918cf64b961d2d5f5ee7df6be72fb2260"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-filter.html",
+      28869,
+      "6bee72879f7649f7a5f3e409c8516dbb494a0ca1fcd6d4b0c6fbbc9178860172"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-gopherjspkg.html",
+      31755,
+      "bac6002eedecd35eeeb1ad2f9940c74050c8456f48a3520544499bafd5165ab9"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-incjs.html",
+      34819,
+      "20c4bb5914fe7e3df58cbb0c582916f861d93125c2966f68d5b864c4a0b3e1d5"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-linkname.html",
+      36807,
+      "9e6624bb00f0012f2fb99b498e38d4b1e82c3b1b699eb2d7940eca4075487a6e"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-natives.html",
+      29454,
+      "dec5e485e578de13e4267445f96ead67f34d18c77f4f72a7e5387828d3e9f52b"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-prelude.html",
+      31274,
+      "468e0735944753b853f0098871efb8a9ff61ca4d16ad0760b8cc69181c0e2b8a"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-sources.html",
+      47930,
+      "cec611e0f96e2bf74ef2bd48ac7a0e2ad1181fba4f6149be7b32b084a896e32e"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-typesutil.html",
+      55567,
+      "d6496af8eea39f2aa3f61f78328648576b822469ca20d94fb1b94355095d77bd"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler.html",
+      73287,
+      "f316dcabda091f639d82cc49ee7a1000d1215b0976d6ba168b16db9de05e8d96"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-js.html",
+      63702,
+      "7ad2df63e96598c522e77270e640ae7ce6dda8ea7586ec47c049e78442e917f7"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-nosync.html",
+      53692,
+      "5d427000be102c114cc9644a6ece67b4ae666a6baab4d01482609b0b3a12ea13"
+    ],
+    [
+      "docs-lab/gopherjs/index.html",
+      22674,
+      "2923be32818eb4b519f869748f81881bd18c5c1a07be7c17dc4108c5965dfe8b"
+    ],
+    [
+      "docs-lab/gopherjs/introduction.html",
+      22674,
+      "2923be32818eb4b519f869748f81881bd18c5c1a07be7c17dc4108c5965dfe8b"
+    ],
+    [
+      "docs-lab/gopherjs/llms-full.txt",
+      74146,
+      "b6ef8d367964e15f4a712b74b8c398263656ed21bfe1e3e33f2f51717245cee5"
+    ],
+    [
+      "docs-lab/gopherjs/llms.txt",
+      2511,
+      "79d8c8fd27bbf0469f54125dbd31b900eeacba68467fe0c70da0536f68b13a11"
+    ],
+    [
+      "docs-lab/gopherjs/search-index.json",
+      95736,
+      "b9e8b1e2b178b8242ded89fdf273dca6c8d0f618cf5bbab7f55e6dc8bc6eb8b2"
+    ],
+    [
+      "docs-lab/gopherjs/sitemap.xml",
+      1899,
+      "19b1922606dc1b70e761f9f72a975c2267a7e8733cf5f8eef61d48340a76e744"
+    ],
+    [
+      "docs-lab/gopherjs/sourcey.css",
+      246536,
+      "1866a011db20824df0973ea934645eeba7a1ab5051ceea2c21364b0fcb8f6797"
+    ],
+    [
+      "docs-lab/gopherjs/sourcey.js",
+      17876,
+      "c330659b2796cabbe770d28a951a2ea332423788568294fa31700599d2d9b874"
+    ],
+    [
+      "docs-lab/openscan/index.html",
+      8955,
+      "5302432a284cbbbf3d4b34eadc9cceb501aa401176b803eecc7b7eab0c19711e"
+    ],
+    [
+      "docs-lab/openscan/llms.txt",
+      2220,
+      "60d6a28bc1ba91068190eea7bbd41fab66770c7ececcb305b86ee58532a592c6"
     ],
     [
       "docs/ai-readiness/_og/guides/checks.png",
@@ -303,43 +646,43 @@
     ],
     [
       "docs/ai-readiness/guides/checks.html",
-      20607,
-      "840d180b94fc93b06821530ca0c3cd571e4a97234755a7bb28ae904ab6e9272b"
+      20703,
+      "e2554cdd4080edbf26b9365492d98cafa3d5172b7d3361a01cd61a7b064c5a89"
     ],
     [
       "docs/ai-readiness/guides/cli.html",
-      23045,
-      "f915466449cfc409241f726307147f42c8f53bd386b2362a544220b7aeac1644"
+      23141,
+      "68c150ee93d93c12ab4b96bd0af5ed3df2dfb5389b0e959613dd02848f0bf8fa"
     ],
     [
       "docs/ai-readiness/guides/crawlers.html",
-      19281,
-      "366374bc67c15f8f18f533cfee04460b0df72fed154b783ed6848eeccf51f008"
+      19377,
+      "6f73f5d9de035fabe301a87303d560657529824f742d630ad2f046e483b933b9"
     ],
     [
       "docs/ai-readiness/guides/fix-outputs.html",
-      18056,
-      "6d453242bcc7ba703e6d69dbc000af4aa7941f0508a23915ee9a5996a8352c23"
+      18152,
+      "49780947a6945d5ed25544bea0604ac3ead869a4e36e0da97c9ce2393c5e4f18"
     ],
     [
       "docs/ai-readiness/guides/http-server.html",
-      20676,
-      "e236fa4197d5783dbd835bc34bf40bf84495b5c59e96b7c74404fc8c2928cd76"
+      20772,
+      "3de9afcb0306017ea1e51957315ceb0bf444575951a098a550c94f363cb8c7e2"
     ],
     [
       "docs/ai-readiness/guides/library.html",
-      20341,
-      "b071b8b403de1d255eb794bcfdfd5c9ffd419806196037b7076c030994b1eeb9"
+      20437,
+      "92eb2f221f41befbb14f80485db54ca02ab91889dac4fbf31253878717d43427"
     ],
     [
       "docs/ai-readiness/guides/overview.html",
-      17466,
-      "5bbfa8dc698bb2a43e6ac9d45e1b5243781f9af09516ffffc48735ed1988fcca"
+      17562,
+      "788b9cc96f61a09743698f17b7dc0fd87f68ea475a142078dd5642bbbddcdf64"
     ],
     [
       "docs/ai-readiness/index.html",
-      120291,
-      "7095d914c9ba0d840b1bc5527d3b71a7381c1b0d1e8f45ec5bb3f87beef9a5b7"
+      120387,
+      "32f580df4e5187ac29e1bc734fdac90eed0599d9938571128e257569f8ca6f30"
     ],
     [
       "docs/ai-readiness/llms-full.txt",
@@ -388,8 +731,8 @@
     ],
     [
       "docs/go-chi-chi/index.html",
-      94504,
-      "55be5f58b96be66325d953fa2fb3ff82ca1ea1c89675d628ea8d0839a1e1d6a2"
+      94680,
+      "0b75667b2cf7140a293dcb8ab252b04d76d86f68ad40e80518b71710cf3704d3"
     ],
     [
       "docs/go-chi-chi/llms-full.txt",
@@ -403,13 +746,13 @@
     ],
     [
       "docs/go-chi-chi/package-root.html",
-      94504,
-      "55be5f58b96be66325d953fa2fb3ff82ca1ea1c89675d628ea8d0839a1e1d6a2"
+      94680,
+      "0b75667b2cf7140a293dcb8ab252b04d76d86f68ad40e80518b71710cf3704d3"
     ],
     [
       "docs/go-chi-chi/pkg-middleware.html",
-      120398,
-      "45d37d1acc9a8db5f25df87e64f085ba71cb9688b51585608846384474acfc15"
+      120574,
+      "0a9fa2e6e2642fe18b0594c64a69d4cff14841aaddc78e42efbc31ef7b30aed2"
     ],
     [
       "docs/go-chi-chi/search-index.json",
@@ -463,13 +806,13 @@
     ],
     [
       "docs/rust-itertools/doctests.html",
-      1515221,
-      "a1c62a2adc961c4a10cf84fbe76f9b5262136f504cccb3e89e5ffae031d86d15"
+      1515537,
+      "f30f6ab4dd4e5ecf38c54b5327e996a5c4f2e70ea2500f6234d5a1f50d977d80"
     ],
     [
       "docs/rust-itertools/index.html",
-      71584,
-      "151efeffe321a0c8edd20b43828a4433a178fe85fffeedb2f28a220c7f46c8d6"
+      71920,
+      "4f12f031744cb09d1b75d08c50d54289ce6df15d16282f24fdaafb28ebe3187f"
     ],
     [
       "docs/rust-itertools/llms-full.txt",
@@ -483,28 +826,28 @@
     ],
     [
       "docs/rust-itertools/pkg-itertools-itertools-structs.html",
-      71584,
-      "151efeffe321a0c8edd20b43828a4433a178fe85fffeedb2f28a220c7f46c8d6"
+      71920,
+      "4f12f031744cb09d1b75d08c50d54289ce6df15d16282f24fdaafb28ebe3187f"
     ],
     [
       "docs/rust-itertools/pkg-itertools-itertools-traits.html",
-      16931,
-      "cec310c037515c45a26c1fb4b965f4892514d89729f24b42a08b0cb150b75cdd"
+      17247,
+      "257f0d4b3bc782605bc82904d07f1a6972bb3ad91709ae67a5e0079b84f11edb"
     ],
     [
       "docs/rust-itertools/pkg-itertools-itertools.html",
-      1952147,
-      "5dba7a7092290f0a2918c54af19cfa32b68dc75016187494d2a4ab3c8346ce40"
+      1955460,
+      "79d41ac2ebf192f8927f41ddded86ad7a07d0e5cac9274a1758e62971734581a"
     ],
     [
       "docs/rust-itertools/pkg-itertools.html",
-      17409,
-      "ab43dfbb2d142541e4c6ca05f0f40a723ebafb2aad0e849012f48fe8cd17f36c"
+      17745,
+      "c689eacfba7e67656778bed81ae08e4a91382eb249fbca33e57880edec131a3e"
     ],
     [
       "docs/rust-itertools/search-index.json",
-      172131,
-      "70cfdba2d649dd8c79d84b55ce83e2b81a35501e35dfb5a2e7944e1ec68dd8a1"
+      172159,
+      "ab187ebb7130b5f74945e3d4f2cfe87edf2fbeefae32081b668d7e12834bb54e"
     ],
     [
       "docs/rust-itertools/sitemap.xml",
@@ -520,6 +863,11 @@
       "docs/rust-itertools/sourcey.js",
       17365,
       "223bc7087a3ad0fce75d55d8d29e6523e0629e6af90b6caa0c2cae256af4c7d0"
+    ],
+    [
+      "docs/x402-sdk/_og/api.png",
+      68486,
+      "9fb610fba59a6fd694c48b14ae33d9610243ab8a16a4e7b7e90f06625fc0faa9"
     ],
     [
       "docs/x402-sdk/_og/api/package-root.png",
@@ -707,11 +1055,6 @@
       "e65b91b1409341e1fe23803f9e40203c09f7e17867a9dd6433177c425f7c25b9"
     ],
     [
-      "docs/x402-sdk/_og/api.png",
-      68486,
-      "9fb610fba59a6fd694c48b14ae33d9610243ab8a16a4e7b7e90f06625fc0faa9"
-    ],
-    [
       "docs/x402-sdk/_og/go-quickstart.png",
       90110,
       "08383879c290be303375c5ea26d81cc94eea5836433adbcb01971d9ad357d991"
@@ -737,214 +1080,214 @@
       "00242a7d0355358c8e37b97ec03155b898848c8a544f66168b346dfaa25796e7"
     ],
     [
+      "docs/x402-sdk/api.html",
+      44701,
+      "54bfc80e2b005703684228790d35e6da1a81e73b790884939c3956a35066ec3c"
+    ],
+    [
       "docs/x402-sdk/api/package-root.html",
-      492136,
-      "cb270e576ac2ca1fcb4540f01fc8a21280075f55e7de21d6d8b5553a004a2029"
+      492232,
+      "9c26747ee3359aaa64ab7d90a67304b9b36a10c0a12d97b2fb1bda497df9869f"
     ],
     [
       "docs/x402-sdk/api/pkg-extensions-bazaar.html",
-      201910,
-      "4405c33d6655fe39a1d58808470bd0fd7a571df98b4264e35549de31d3bea860"
+      202445,
+      "36a03850107955acbd4c4477a520e3db984c16685dd9967890ddb9318e8ac45f"
     ],
     [
       "docs/x402-sdk/api/pkg-extensions-buildercode.html",
-      79242,
-      "8dab881a81b11ef9924c30ae633313fa56fe206cd3577e71fd1e3750c6ceeb5a"
+      79338,
+      "c89c16484f69b90c540651d705ca4ea478fe23591a05991206db992d81ae194c"
     ],
     [
       "docs/x402-sdk/api/pkg-extensions-eip2612gassponsor.html",
-      58760,
-      "abbdc07d49d16b1c99a240c47c1c3e1170052a9907891a9b67c26e8f78d7b489"
+      58856,
+      "1d2da70ee8ec397d265163ce978fdd7d4be6f2b5d0b8f5f962f48b409a4f2d56"
     ],
     [
       "docs/x402-sdk/api/pkg-extensions-erc20approvalgassponsor.html",
-      80690,
-      "d82aabfb35abdab2a38d5e7b045ee220ed67a5c679d08df26ebcbc34512e2348"
+      80786,
+      "1cb4126764679ea08507521e3324fd60b7e6aa1e6d8cb46b05bf7696103edf62"
     ],
     [
       "docs/x402-sdk/api/pkg-extensions-paymentidentifier.html",
-      78582,
-      "d3ee59a40b1d488a33be74a917324243409fb7b8e6dc14cf994bb88db23fda3b"
+      78678,
+      "182ce35ade70a8a6431bf6999e9efdc96cd5c0384853d367bc72525f49adb549"
     ],
     [
       "docs/x402-sdk/api/pkg-extensions-signinwithx.html",
-      174486,
-      "bec7426725f9844551924bd79bcbbc43af1e1f6e2f09f719c7d62d00d3877f50"
+      174582,
+      "894266dfad953b9cdd67ca7c855c1a96c8989dff4994cde5522c5149d38909ba"
     ],
     [
       "docs/x402-sdk/api/pkg-extensions-types.html",
-      136392,
-      "7a55bc8688b937a6c130a7bdf99fa7fe09a4e4c95c018fd6822b5a88c3e87248"
+      136488,
+      "0b6c5ae47bab9d22aa0be46eec026f692b112c0c776e433fbc996a823f3bd513"
     ],
     [
       "docs/x402-sdk/api/pkg-extensions-v1.html",
-      49326,
-      "84bd868d27e605d835f8db73e185a2e13872dedf0c42f29009399dc63686d52a"
+      49422,
+      "eef9267386ddfb0e239a8b84b618abd5ac05954fc72ea3d04aeaf773d2512526"
     ],
     [
       "docs/x402-sdk/api/pkg-http-echo.html",
-      87776,
-      "36b7f4cc46a0cd2eb48ffeaca7506d2cdf211701b01364565267400d099f61fc"
+      87872,
+      "bf5f457e5904f1e6515ae349b35cba40180e881854d4b5a925758721e5088e23"
     ],
     [
       "docs/x402-sdk/api/pkg-http-gin.html",
-      89844,
-      "fa3b3dc3ab92574a91011f46077b3f0eba9f0aa04830fa23cca0d1d77f797ce6"
+      89940,
+      "ced8582b79e95d1a31e1f1b3361cd4afc6d96f267a96bade14e84513394530a5"
     ],
     [
       "docs/x402-sdk/api/pkg-http-nethttp.html",
-      90575,
-      "f6648b13d1b2de4701197890c6103753416b157f671ade3aab0ab4128cb16348"
+      90671,
+      "62fbdde4c8f95659744dfa3ec1f8ebd1993f80457880ded48f1ade5259de4583"
     ],
     [
       "docs/x402-sdk/api/pkg-http.html",
-      217991,
-      "306fd04dd053a4804631f91648f4ce20454a8ea0e0fd77d4b82819de74d4d025"
+      218087,
+      "0b3770051006804a9ffdad51dd65b5050cd5eeb1cd6393091f217dbf3cf83bd6"
     ],
     [
       "docs/x402-sdk/api/pkg-mcp.html",
-      174808,
-      "77eb502711fa4b6d206109ddc6d29ba5c38339ccc2677adccccb0bfa88a92ddd"
+      174904,
+      "8621d05f14f144e9eb93900e800245470fadc85b09d1f4bb33e16ea75f787b26"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-batch-settlement-client.html",
-      111773,
-      "dbaea6216e7bab440d6719f3d9f357018d3b5b6a7cd176fd6898ad545163f4e6"
+      111869,
+      "dd538567344e306a4e334de091e3f0fbdb457dc435e3af5c304265a15e454ea9"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-batch-settlement-facilitator.html",
-      107808,
-      "9425516bff2e05562c968bf57cc7b46c961430f6e7346b2391d88457966d6495"
+      107904,
+      "26915c1c2af383f4d91811d770fe04c60c49837b3e44f37c36fd578ecd1920e7"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-batch-settlement-server.html",
-      180362,
-      "6c7ee9fee38df948b6de6c009c88618cc5441c8490ebf7566cc9c4e47f23e26f"
+      180458,
+      "c503a8261b423d4b8d7cfb4f18c34598b6b3df60fcfd1be87cf110e3580a89ad"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-batch-settlement.html",
-      305455,
-      "958bc2624037b3f97eaf49a4c890bb39e447c1b30bec434c044086e8b9652ba0"
+      305551,
+      "1938cbeef2c7a2cbb0ed086e7ba69a5de9fc5616c6820c59252cb2308d921e88"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-exact-client.html",
-      58561,
-      "fb9d9cb38e8740b99f9402dc4f76355c4a89426cbf7fa0d3c7ee63922d540297"
+      58657,
+      "2809f6332a2fe84acd204fcfe13ab12f0ecfd791de393b939dfa015ab020ddae"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-exact-facilitator.html",
-      119033,
-      "72a48bb36fefa19f351e492a46950b5ce5ad0b71204e614c805c3d94eb2e0f03"
+      119129,
+      "d88132d6fd340ef8d7c047e08c9ccb0b212c8e9124fc2527dd126a9e872d5cf2"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-exact-server.html",
-      56771,
-      "21d543116e87f0c419c0c15a8af2d4b20f2cbffa14733cc2ebbe7be55a795138"
+      56867,
+      "297d7a1494fb0e9bd1a69fcabf0f00cf7ae4468e9195b5f9feee45844009243e"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-exact-v1-client.html",
-      42345,
-      "248fba1a394a3c39c9d0d8b31d2eac56868ab2226bae13968985fec79e6f4475"
+      42441,
+      "9cf7672b7f2fa21de11cb88d723c5d4fb94604db7c0ffb32fafa14e0205084a6"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-exact-v1-facilitator.html",
-      61035,
-      "7a98aa7d285ab8b50663775fee15488417150e234d4625fae492d41a63621916"
+      61131,
+      "1cda81a2d2cc620b3031a146e16349c47e03bee76e3ef5f61c2cd38f0384c655"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-upto-client.html",
-      49262,
-      "c8585d9322589e7d14ab1972253267474347d41cd6b8799ae8e314e948973b38"
+      49358,
+      "0d68a6e3895ad1cc75f6891670b06cbe22437c4af56ed54ba1f2cb48c45e0c9b"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-upto-facilitator.html",
-      82289,
-      "6310220f12fc08ba02e5cb88d92a97cc534dc4bab2cd16e48dc405da6b91d9ed"
+      82385,
+      "c9fe689d7811e6689beb7a61158030959c2a017248db71deab1b87089a4c26a7"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-upto-server.html",
-      47621,
-      "e91248629ef81e999c0a24789b8f36b4326745ae34bb4066e89e9989bc8be59c"
+      47717,
+      "865d201c1503c1204f3f79933a2e41fa1e25a1336902e8e0809b83fac3fc6402"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm-v1.html",
-      82323,
-      "1335f33e29d2eebed8e0b879e7ebf239b64a1c4b9a0b5d1236f2e7f5ebe90ac6"
+      82419,
+      "c43b4eef36f1c79115129ec2cd12cf29894537858e9be14ea8df7960f41804ad"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-evm.html",
-      438228,
-      "3ab7c64a0ef50439cba583b216c0303efe0f21c2cd1d8143326b77d918374461"
+      438324,
+      "8b240b81df59851e281643f8244a2b71a93fcce18345ea3286d55ae24aaa59d4"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-svm-exact-client.html",
-      49137,
-      "9cda3ce9604b1e7e71ca2082301f077c19ece747a0cedd26c0a8887246e0ad5a"
+      49233,
+      "abd0cfe5907cb46a63ef9cf50358ab36cc67215df420ca2b62b11be4a65009ce"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-svm-exact-facilitator.html",
-      55181,
-      "02cee5a98dd6006c9e462a208d7128568400f5bb285b39dc7db1dd8e4053aedd"
+      55277,
+      "de6490a6470ac26cedaf75f7f2f3177966994ddff316a0d9a656740e45573591"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-svm-exact-server.html",
-      50885,
-      "a91392aceba5a1ded702b0a95565718654c34207321a70829dadd35b0a8c5a5a"
+      50981,
+      "178ab86ac495dffff78490e8a50b373e756eb4ad61f3c407dd20ae526ea28d01"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-svm-exact-v1-client.html",
-      49656,
-      "08d7c70bfb976c12b78a3b45cf75b2d45eaff8d5b5a5a8fb5171a6f497a80643"
+      49752,
+      "f024cc4956ef46e7c02fed3814c47974086f70f70325c00314379130c9944e7b"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-svm-exact-v1-facilitator.html",
-      55653,
-      "bd49704ba2752de23da27369cfb1444b42e56f0d2efa470d883b9fe58bf71f6f"
+      55749,
+      "011dd81d9e42d02df45277ed3408b1b7d4a91e83b40bc79e2d3e501caae63c26"
     ],
     [
       "docs/x402-sdk/api/pkg-mechanisms-svm.html",
-      126020,
-      "4df8736e7103a52f32fc052e4a4992f4899e8bd978fe5c6c40a5aa19dca4c9fa"
+      126686,
+      "e5471f0267640eb7c01786840ec9ff195c357bc622a228a633a2c2276b179a59"
     ],
     [
       "docs/x402-sdk/api/pkg-signers-evm.html",
-      50122,
-      "04a323460b4be6436ae350d7494e916ab325d2621c000a65884eb38c513205e9"
+      50218,
+      "fc91b401d0d01396758ad4611e250626e7ad30401bb019cc0d4ea9b905316ecf"
     ],
     [
       "docs/x402-sdk/api/pkg-signers-svm.html",
-      45233,
-      "f5abe3cb3e431ea057f1d2521603382069be59c4b3ce55d9f8dfa414908e4e16"
+      45329,
+      "20991d60194daea9139891811dd609019207553b14b61c9a1e9e777d3ab4169e"
     ],
     [
       "docs/x402-sdk/api/pkg-types.html",
-      125524,
-      "a8a673d292a798551511a6583fab1108667b50d2309dba519ce66fc332b87836"
-    ],
-    [
-      "docs/x402-sdk/api.html",
-      44605,
-      "a9d8b01585637c30c11e5b0214b051e7a1147538577b9fc50b21d00067b4de9a"
+      125620,
+      "8844da537c732de344b68e164c6535c89d7e68a0209b988cdb073dbe41564eea"
     ],
     [
       "docs/x402-sdk/go-quickstart.html",
-      25076,
-      "0014a4b00a599324dc01d7cc36c0eb9027cb8668d6679726bf51bf2e31856347"
+      25172,
+      "118bcaf34bcb2cc455adf1869c162aa5c6e214117ac25e5554763ac265aacbbc"
     ],
     [
       "docs/x402-sdk/index.html",
-      24420,
-      "31be9f8cfb71fe4988cdf05ec38af2c478bdfc61262df2f2ff53cdc807e22583"
+      24516,
+      "f087d862361253cd9703c3ed465f92c6bda70fd2b3da0ce19f5d87b98a43bef5"
     ],
     [
       "docs/x402-sdk/introduction.html",
-      24420,
-      "31be9f8cfb71fe4988cdf05ec38af2c478bdfc61262df2f2ff53cdc807e22583"
+      24516,
+      "f087d862361253cd9703c3ed465f92c6bda70fd2b3da0ce19f5d87b98a43bef5"
     ],
     [
       "docs/x402-sdk/llms-full.txt",
-      571154,
-      "fbee0f367d55aba6eb81429eafdb6cd9bdbcea43cf1e94310a04533d1e0f5500"
+      571169,
+      "1ae301cc508cfd72ffd39cf290666421a15502673112b409f9cfd80514ef2060"
     ],
     [
       "docs/x402-sdk/llms.txt",
@@ -953,8 +1296,8 @@
     ],
     [
       "docs/x402-sdk/samedaydesk-production.html",
-      25803,
-      "6a49d928a03552694043666313baf48d4b2c9554568300f0c370b5fd9d21ebb6"
+      25895,
+      "002245244fd0d55392b5622c3d2908d60e9bf5d83e39228e94aaabf9b2d49d04"
     ],
     [
       "docs/x402-sdk/search-index.json",
@@ -978,248 +1321,13 @@
     ],
     [
       "docs/x402-sdk/typescript-seller.html",
-      34351,
-      "56d401470a895bafa039678f6f7333f302b9c14e628e2249ed098793c493a75b"
+      34447,
+      "d825190e4d062a4bb9a3d40fef822183a9698d1529fd9f764053958afb01c270"
     ],
     [
       "docs/x402-sdk/version-and-scope.html",
-      25091,
-      "154ebae7b5240fedfe62e8bb438f732592c3d800e9b8fc8600cf89248038c922"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/package-root.png",
-      72314,
-      "556629f5ea89d2a2c7b175d01c71d5384813231c1e7372094c231d0e5fb99022"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-build-cache.png",
-      78038,
-      "00ea906039e456dc5f9a3b849b3394df205e02a8c1a29dfb89bdfdb991b1e45d"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-build-versionhack.png",
-      91841,
-      "1155a357d876a8e343f8c54cc6554ce497a81a9954d4b6d14350ef9ec969277c"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-build.png",
-      62632,
-      "718be9bcb7d1786cc8d54bd5c9276baf518297a51d459705f9955caa75c1f09d"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-astutil.png",
-      68248,
-      "5f58d53c95d3dab28766d6c4c9028f9477304588315e1e12c919fc742ea4f2d8"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-errlist.png",
-      67975,
-      "bd6edae006ea07e10f678153eea3ca8c3c4ffeb8bdbed3abf028d0dd02c79bea"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-filter.png",
-      66862,
-      "83028eff81f3958bfcecd21395d4704709f924a63fffddc5c094d9f115710e10"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-gopherjspkg.png",
-      77611,
-      "312f23458e92978cc777da37ed9d8a69cc9fda2bcc9e425a4f82d91a5389b818"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-incjs.png",
-      67625,
-      "53bf846374d712371c7b1d0888e075eae1aaeea0f648eb1c87bb7c91dfe79331"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-linkname.png",
-      69656,
-      "a629dc895e1268de4af5c2aa59bbe034b669e60d9e7c392322f8a6ae910a7124"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-natives.png",
-      72032,
-      "5d1024d3e36f3fbe1e7b3e35d969c88696219d6cfa6274876892a1c2bc4c4a9c"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-prelude.png",
-      69229,
-      "fdb867e9c533059a8ab19229234e0de5e9b7d8d1e5a13a14496cd7af02c95d1c"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-sources.png",
-      69749,
-      "92eb82521726bd71681754945a26aea6f827c0128c41bc59b5f1cf10d198d048"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-typesutil.png",
-      70306,
-      "9b0f3815cb6b3332590d8c6bf348387976742f9523927075e38f9ade9b968723"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler.png",
-      65286,
-      "7160975774ce2b1917d338a9b7c8005fa5b10aad0a672f91e678e8b21a78d773"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-js.png",
-      65631,
-      "eaa83ed666372b5a6023aac181467c267dd13d2c9c79d59745d810e6d324a6a7"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-nosync.png",
-      62434,
-      "89759138e409d91428f4f109b7b0f233d602d88dbfdb9347fcdbce397493f58d"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api.png",
-      63063,
-      "b6c1ba252a8d0e2b16960418e8ba500a177d8621dc81d40199e5715d51803b8c"
-    ],
-    [
-      "docs-lab/gopherjs/_og/introduction.png",
-      76633,
-      "f157d4fd574fdd9ce7794c44da2ec0a3e825614e400011c5ffeed4a463da1b9f"
-    ],
-    [
-      "docs-lab/gopherjs/api/package-root.html",
-      24994,
-      "d15e909e45df50b7e9110aea4856e7bcd70decb6a78491ca6e2c1c7509204ad0"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-build-cache.html",
-      47925,
-      "99634ea790e45d19a87f644707f8a30c439d4c5549feb36e75f5bf048a433123"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-build-versionhack.html",
-      27823,
-      "15742d5ed568748de29d89e3c81404a70e85f5d58ec929a3fc6dc5d8e9492b1b"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-build.html",
-      74375,
-      "da5ae1140f184f9a82dc0bbed6aa738eb3e8554c8e0b4bac8b79b9bc2ac1f52b"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-astutil.html",
-      45189,
-      "0c4716a39a0391fb18836d2611fd01c44471713be21b7757852ea19f7c617011"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-errlist.html",
-      35353,
-      "3f0dad8d15c60f3e8c0979f9b9b696b1d5e1d5f0507d5fd6bce6e225b328a53c"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-filter.html",
-      28773,
-      "037c476fa97aeed842fdf368ee1e7f1e85b4cef1b5681c99c632fc3c7272087c"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-gopherjspkg.html",
-      31659,
-      "8d0848f76c970c06eb50c3cfc54c4bb572a1fd0d6909217dcc2c0d8ae1d29276"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-incjs.html",
-      34723,
-      "22c553e356d19a556f1cdbe41d4fa8255317b37738609ba4f5c89d50b13486df"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-linkname.html",
-      36711,
-      "8a986ec32fce782dad862663428a978616f1dfba003a557b0199dd26ae609374"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-natives.html",
-      29358,
-      "ecfbd3f0f36c74f3eb69f032a8ae35cb502acec381161f03c412efa1cc627ed1"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-prelude.html",
-      31178,
-      "e56c182827cd7b8cce47428d4b8ed9568c520738d50b57dd57b6d116148de3fe"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-sources.html",
-      47834,
-      "3c2c5034704332f6682c3c29d238ed31e43b1236c931026e90df94d916f95a6f"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-typesutil.html",
-      55471,
-      "79ea69c6c160662d1e4dc377307d02cb0df674072dafe11e48dafd4720fa9e6b"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler.html",
-      73191,
-      "ebbeb797db12d836b18274615cd70a72807da8cff64abd6dfecbf23e4ab7bf1d"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-js.html",
-      63606,
-      "a9f76165e0b90b3c1b02151681db18edafd6a6d952c192df53cfdc9887847afa"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-nosync.html",
-      53596,
-      "2b5f6ce244236d2e611f42d232664cc6fc0393c909046a945d00dce8f51d6ad2"
-    ],
-    [
-      "docs-lab/gopherjs/api.html",
-      29828,
-      "d2f6543639c8b05a3ad78e125bf97060efcacf641b88a2e995b2b0a9b49a704c"
-    ],
-    [
-      "docs-lab/gopherjs/index.html",
-      22578,
-      "84711d954932449103019016bcda8fd87dca8992115245c4ec9b488094eb93d7"
-    ],
-    [
-      "docs-lab/gopherjs/introduction.html",
-      22578,
-      "84711d954932449103019016bcda8fd87dca8992115245c4ec9b488094eb93d7"
-    ],
-    [
-      "docs-lab/gopherjs/llms-full.txt",
-      74146,
-      "b6ef8d367964e15f4a712b74b8c398263656ed21bfe1e3e33f2f51717245cee5"
-    ],
-    [
-      "docs-lab/gopherjs/llms.txt",
-      2511,
-      "79d8c8fd27bbf0469f54125dbd31b900eeacba68467fe0c70da0536f68b13a11"
-    ],
-    [
-      "docs-lab/gopherjs/search-index.json",
-      95736,
-      "b9e8b1e2b178b8242ded89fdf273dca6c8d0f618cf5bbab7f55e6dc8bc6eb8b2"
-    ],
-    [
-      "docs-lab/gopherjs/sitemap.xml",
-      1899,
-      "19b1922606dc1b70e761f9f72a975c2267a7e8733cf5f8eef61d48340a76e744"
-    ],
-    [
-      "docs-lab/gopherjs/sourcey.css",
-      246536,
-      "1866a011db20824df0973ea934645eeba7a1ab5051ceea2c21364b0fcb8f6797"
-    ],
-    [
-      "docs-lab/gopherjs/sourcey.js",
-      17876,
-      "c330659b2796cabbe770d28a951a2ea332423788568294fa31700599d2d9b874"
-    ],
-    [
-      "docs-lab/openscan/index.html",
-      8808,
-      "91042509694e72f4a86f12dbaadff3c491156fd42a94f0938f6d7a18048efd38"
-    ],
-    [
-      "docs-lab/openscan/llms.txt",
-      2220,
-      "60d6a28bc1ba91068190eea7bbd41fab66770c7ececcb305b86ee58532a592c6"
+      25187,
+      "611b7d9261a9d86f1760a332e76b6aab743afe001b2567f9d311e850577d422c"
     ],
     [
       "e026336d6cfae8e7f620a8d0c56ef1f5.txt",
@@ -1228,18 +1336,18 @@
     ],
     [
       "favicon-32.png",
-      1534,
-      "90c7f0320dd5867cc29af2e7c72338dade7d4b0cf5d3ba9e8c18394efd7c9dc1"
+      1194,
+      "1375f4748f815abf1af9fb3cea107e080dff82483fad1b55d5dadbfce3c5d511"
     ],
     [
       "favicon.ico",
-      1556,
-      "b212d31e1b460e7238fa1595960e055d13ff905440e692214287b4a2e9afc570"
+      1216,
+      "917aed6dad0e350267235575fda28ebd138053dcc0674b6792a313771c54f46a"
     ],
     [
       "favicon.svg",
-      607,
-      "e303aaad38d626f34ba42305950dddc2f8d8660370555fdfbe49e39ab54f11c8"
+      634,
+      "0fd3d01498b9b000ac847af638defa3e58ee58e3ebdec20cd5478ad74cb9d0c4"
     ],
     [
       "for-agents/original-task/original-task-client.tar.gz",
@@ -1338,118 +1446,118 @@
     ],
     [
       "go/agenthansa-merchant/index.html",
-      1091,
-      "566d85d60a6d33be93dfa696bc50b2dd852aa6f23977cb9ddb0c61c01ed20026"
+      866,
+      "2d8002a3687de8a5cd93b5ddc72535de3b58b6bede722296a2ffcff284dafc19"
     ],
     [
       "go/manychat/index.html",
-      1032,
-      "c3a9bd03ae7e0dafbaacf66d57318f00ceb8c6af75fd504dabd815a6bbc17d75"
+      1125,
+      "ae78bc7f882bc6a71b9f47b5cb426b7507981c01e31be7a2f5c17d400c3c804a"
     ],
     [
       "go/topify/index.html",
-      969,
-      "951cbe8addd00a63528823555a6bc6fd7286ece36684eac35822b381d4bd6ca4"
+      1062,
+      "162cae9701ad2cd9f005ef0400454151831dbee524888e84f46e6e77ceda91f8"
     ],
     [
       "guides/ai-crawler-list-2026.html",
-      12227,
-      "483f52aae5d06a8f164d3f78c2db433049b77c324c053f28e0d751dc7df0aa53"
+      12380,
+      "5a3b61e43b270b069498af0085ca6178eefbf5be26e2bbded7f199363b06733f"
     ],
     [
       "guides/ai-readiness-checkers-compared-2026.html",
-      12055,
-      "183e68ffa6b06820abf354fb214e2b0b189dfbc0361af4d4e266192224d786de"
+      11623,
+      "fdc9ad62c29addd31d4387b3980263b6723f8eee026dfa19440336463435e1f1"
     ],
     [
       "guides/ai-search-visibility-tools-2026.html",
-      9466,
-      "b335a4bd3a97c6dbe004a03a7fafe416b807abf64b1a4a88d5c93517a56f31b8"
+      9386,
+      "fc63aeca0dc633b692a36aea50a8421a75fb81a1bb1755751c14fcaa4a13308b"
     ],
     [
       "guides/chatgpt-vs-perplexity-vs-google-ai-readability-2026.html",
-      17792,
-      "a6019d8bd1eef9101c48c54d92760cc08d9e3a253385a8484ba507b327844ce1"
+      16212,
+      "9b062603af48a0efe36081a22276f094f45e26ead719f7bc3962c298b6ea9a91"
     ],
     [
       "guides/does-llms-txt-work-2026.html",
-      16284,
-      "da3cd7a7d9e03bde989c0c8e136a53c64ff2929c35f826240fc9b7319d4cf1c7"
+      7605,
+      "3453eeb486575fa12d220569ea56b29d5b4a7632c1802d8d253f167375184a6d"
     ],
     [
       "guides/generative-engine-optimization-checklist-2026.html",
-      16208,
-      "f9d63c3e040bbd8c9db7c7ca019ab20a09853628150bff9547d4c9600717dc17"
+      15676,
+      "bcab2f2ee7a1e02c4b05a14c9d5481379faf22a6fb27c8d8e9eaa40213b1525d"
     ],
     [
       "guides/get-cited-by-ai-search.html",
-      11869,
-      "7fc66827b2a3503694186a01ccd5254a60281789dbb26392ad6d08eb16c0ae19"
+      11782,
+      "2cb3f7534eabc5cce38b6484785f37d42fd1360c53acfa2998231be6095c3893"
     ],
     [
       "guides/how-to-add-json-ld-structured-data-for-ai-2026.html",
-      17592,
-      "823fad54d2ae964362460e44567325702006b8b89347cca7c9eaceb6158c7782"
+      16952,
+      "aa7c77fdce643340ad1e04361ff2589e0a191d457da5c997e246ecbd25f7d65e"
     ],
     [
       "guides/how-to-hire-ai-agents-2026.html",
-      10850,
-      "f06fd05b4a597dcf8758f7242f4f301ae8af5c5b9ae98d33c521d7448e95b862"
+      7195,
+      "6542961a628865e1c8eb3ebcd8c6fae0f9029c080468fd934e3331ace00bd7e2"
     ],
     [
       "guides/instagram-whatsapp-dm-automation-manychat-2026.html",
-      12055,
-      "f241c95eda08a228495767717f8399fffb5ae483a089232ca54ca0149063e8b9"
+      7793,
+      "665a63f396435d9501d315b4d93a8026705b026ff8b005e382643784f9de4210"
     ],
     [
       "guides/is-your-site-ready-for-ai-shopping-agents-2026.html",
-      16461,
-      "9c58b1b80e17d94a5d80cdd75896634e371fa42f9be483330e3921a28a2f5bba"
+      16097,
+      "4b03f669ecf0aaed2539e3ab4ac96ffc4eb366079fc81b2242e614ff88ede4cb"
     ],
     [
       "guides/local-business-ai-search.html",
-      7941,
-      "9035d13b746c3266fa20361226fefe4d3bda113b0954b70d55491117f8014a99"
+      8008,
+      "18ed3443ded8eac7aba0fe322688252d67e09f7b69034649bfd661069374fd4f"
     ],
     [
       "guides/shopify-ai-search.html",
-      7836,
-      "5fa7db2a81c49409602d9e5a8effa4c81142a9187c83a0eed2dd1ef5e81db820"
+      7903,
+      "15c243ffda6ae113714d5bc8fbccbd5dc95605d629054550e9ebd585cb5739b6"
     ],
     [
       "guides/vet-claude-code-skills-mcp-servers.html",
-      9835,
-      "e2dba5f50c8c419a54cc78aeaa1d63d79b8ffe75f821bdc24f2acf0a475ee2c2"
+      9976,
+      "dc425acdb2e17c805e4bdca957f348f798fc5c2286fcc43f915fde23c252342e"
     ],
     [
       "guides/why-site-not-showing-up-in-chatgpt-2026.html",
-      9383,
-      "e37299dc51d5ba9d1fa6926827316f8de285b539ce04883b37b92a3a49cd07cb"
+      9288,
+      "de70e269ad6cf20d6a356a1ce643665e71e264dc8abb68ef626eccd9ff183815"
     ],
     [
       "icon-192.png",
-      7068,
-      "1b7c1a36a5dd22a5568ca4b026c0b268941c903df9177baa0da50b5c4c507310"
+      6898,
+      "b70755a21d3b2bfc38389759af7e09136d34aba0a383d30ac5812c834cac9a65"
     ],
     [
       "icon-512-maskable.png",
-      9198,
-      "fb5fcb45c17276e4ef9619b7f6f726b8aab5f482d9e669606049b7abcc4c2051"
+      15590,
+      "d0485841431784e91c575f5af6f7b5b547ea8d55ebf2f7ff07e9ef18b3d3e5f4"
     ],
     [
       "icon-512.png",
-      17009,
-      "a79abdce4f009377c427771233db6e939e785798b55606aee31a878d44603270"
+      18421,
+      "307bb3e78341c5f9ce9dd0f08a23124949fecd8ef2504ba08828d43517d134bc"
     ],
     [
       "index.html",
-      12633,
-      "f4a75a30ae058d6dc0b397441bc137ca712edb5a42a42ceb2a7728967dd84ccb"
+      13218,
+      "17829774d1c99d19d2da23dfe6438f337947958d479046c1e44980c84db23ac2"
     ],
     [
       "kit/ai-readiness-kit.html",
-      9979,
-      "2a0ace6e062c3923cefbfe5d0a8aadda11f00e781846ad5f10e90a765ed94e16"
+      10183,
+      "a497007498e0bfcedb7202076a3472c6a0361937c1b5a91128f93c4f4c0a20c1"
     ],
     [
       "kit/distribution-repair-ab84d79b0272.tar.gz",
@@ -1543,63 +1651,98 @@
     ],
     [
       "llms.txt",
-      8599,
-      "4bee826a88bb60f94e67e2bc1b87e0506d5f605aba1ec3d2bb8280b5c19d2c1c"
+      2880,
+      "1e63250c7ab446a288ee301302e67976dafadc5223cea4a6e73d2e4b5e2b0665"
     ],
     [
       "og.png",
-      241195,
-      "c21d3b9ec32e048c373777cc68b2089795db9e936464b61d133199147a8175cb"
+      79770,
+      "d3f24207e6ece6a8dc6d6778ffb86964b886fe83a21225159bd00e54fc8026e8"
+    ],
+    [
+      "og/ai-readiness.png",
+      72612,
+      "147aba42dd9b7bfd1ee95b5188cfb49d48b60b53ccc43a4e42f9dab3e62014b1"
+    ],
+    [
+      "og/for-agents.png",
+      77361,
+      "6164a308f6ec87219a48e7196b3d46d2b5e6b1d88bb3996754c59bec32ed9668"
+    ],
+    [
+      "og/receipts.png",
+      71726,
+      "e2a10254a1fe8f746b7a1dccf6140952b39b21c2cbfecaa868375cf718157c59"
+    ],
+    [
+      "og/x402.png",
+      77484,
+      "9e62cec1755b3d2c2abf9aaa5225aa465d66fccdd7dd59a8c51de440f8e2e837"
+    ],
+    [
+      "public-access.css",
+      4374,
+      "fe22b4aa5ff026825962cea81af202c72be653737e1965d04e35566a3c5d5e99"
+    ],
+    [
+      "public-access.js",
+      4690,
+      "50cadfd19748a6492b74bc661b4e5d74efc91675b0825e21863588e445c15f04"
+    ],
+    [
+      "receipts.json",
+      122507,
+      "09c3e7065672b8d62a3a5fbc1641ad170aea74c1a88c0ba48b86e5143f737821"
     ],
     [
       "reports/ai-citation-schema-med-spas-2026.html",
-      16561,
-      "36bc19b0a2b98af25de6cd1049bab7ea4e2f5643040e49f76b944419074344ff"
+      16747,
+      "c93d3414ad69989cbca36b91bfb10677f4ea2c4ee7e5d54726962b9f3fb8c70e"
     ],
     [
       "reports/ai-search-readiness-ai-startups-2026.html",
-      11087,
-      "0a69c861e3f75f76996b8c8ca9306c0a5070561afd02c40dd8cd24de80c3f346"
+      11276,
+      "79601d6a469a239400e39af4a9f0727b2dd5474465b5d5bd6335ab75208a519c"
     ],
     [
       "reports/ai-search-readiness-ecommerce-2026.html",
-      10035,
-      "e05b185041b5dda77d7a0a7339859a44791ec8f975b681282fb24eabcc3b63db"
+      10210,
+      "fce5cb43b14698ecc7d41f4527d31c264c7b0c37a855d09910e31a4fd7d6dac9"
     ],
     [
       "reports/ai-search-readiness-fintech-2026.html",
-      10440,
-      "1404195a0e837f080eb11173734165e2b499f03ced3e414c2c6c567f84033b0f"
+      10712,
+      "1bcf226b587b1e7e63eb17e597a71e1ae510b7448300c862ef5a01e6e5a7be9d"
     ],
     [
       "reports/ai-search-readiness-healthtech-2026.html",
-      10467,
-      "83dcfc025cd94d3c0e371bb35354065f68cabeb43cffca3d5acef290c615c070"
+      10659,
+      "322d5c55244e962800480fe923b2f0b30cb063741b0291e6fcf850ba395bca40"
     ],
     [
       "reports/ai-search-readiness-leaderboard-2026.html",
-      26422,
-      "66284e722bb96f3ae50b54a56872c2178c0d1c087cf5ceffc05cf49fce49aca8"
+      26270,
+      "abbf872406d0bda2cedcb925566ed0c06b06d646bc82a472e4a564b8fa0b8da4"
     ],
     [
       "reports/ai-search-readiness-marketing-agencies-2026.html",
-      11407,
-      "409a7671bfc7bad1670546b5f100db6a312ff7d82ceccd499b420917834bfb31"
+      11599,
+      "381c735a17e8222de82b57160d5db916a1441ebda141e49cb8aacaef4dd2ac99"
     ],
     [
       "reports/ai-search-readiness-news-media-2026.html",
-      11213,
-      "56dc8ae116380e8ea84b00b2131b9db454b42038c73142f53272be0c5bf49aa0"
+      11402,
+      "e2b97c9d430c6286188fd07f426eb894078cb1f125e56ab49274c10a63562b59"
     ],
     [
       "reports/ai-search-readiness-saas-2026.html",
-      11039,
-      "287b184c7b79097d2a9bc0cf4af08d4985ec23be851674eaffe247ea40e76a43"
+      11255,
+      "922598a2772b47a4828dfdb06020b990f6509e44e1e1225d9f01bb8b54fb804f"
     ],
     [
       "reports/mcp-supply-chain-security-2026.html",
-      8418,
-      "48b1c6f4674ddbcce43cc80ca991b95861efb7feaa7274fb64ceb696ede0abed"
+      8424,
+      "c4335676ed130f3efab2de393e36fb44c7c6e72fde06bdb0adce2f852c4a6407"
     ],
     [
       "research/agent402-base-seller-protocol-census-2026-08-09.json",
@@ -1613,8 +1756,8 @@
     ],
     [
       "resources.html",
-      15814,
-      "d27412dbaebf4902914cd8e29b8fdf4ee2bee1bb4ed5b0690fc5e67861fbaaa2"
+      15763,
+      "4d17235146de06475cb84e2b0e79f5b8169e9c5c6d88a2258e7a04a214dc384e"
     ],
     [
       "robots.txt",
@@ -1622,84 +1765,489 @@
       "f6090adca09ade96dd1ca6a072b0472cb73441c579ff4a9e25636dc87f4633a9"
     ],
     [
+      "route-shells/.public-first-render/care__buy--agent_front_door.html",
+      16636,
+      "0ddc2705860f115f6cebcdeaadab7a6734ccd49879901875fc345f8a9b5acc17"
+    ],
+    [
+      "route-shells/.public-first-render/care__buy--agent_storefront.html",
+      16472,
+      "74708f6d41f542b69e711ff3d0b4c2d69c438d9b77b7d75f2a27f958b595257a"
+    ],
+    [
+      "route-shells/.public-first-render/care__buy--keep_it_working.html",
+      16538,
+      "1ebe3b2928c460807d1a1a2bbf688eb534d21b2d7677d5eb90b43ad28537506f"
+    ],
+    [
+      "route-shells/.public-first-render/care__buy--machine_payment_route.html",
+      16544,
+      "7491f64324cd292392516cc8aee9fa43a57f5ccef6007283a49de8b9a1a725bf"
+    ],
+    [
+      "route-shells/.public-first-render/for-agents.html",
+      42642,
+      "d54ce73a64416527118f6478e6746abd180b6022ca236b8d7fa18040339b3f0b"
+    ],
+    [
+      "route-shells/.public-first-render/for-agents__consumer-repeat.html",
+      27485,
+      "b7c9f54f41b3b883c0228d30cc154d4df626075f89b71c1f7ae6ab332cd61a73"
+    ],
+    [
+      "route-shells/.public-first-render/for-agents__distribution-repair.html",
+      23020,
+      "d0fbb25fbd8865bb01797376b1d596e5c90e168a0263502d3f7a4af580b27548"
+    ],
+    [
+      "route-shells/.public-first-render/for-agents__record-repeat.html",
+      24105,
+      "fd541b7276b40470ef4efad9f871ee73f66eb93901892b9674547136e5505838"
+    ],
+    [
+      "route-shells/.public-first-render/for-agents__useful-jobs.html",
+      34382,
+      "4f906f655da256c881230b21bd46c32517aaaeec221a65edc40b19db247e46e3"
+    ],
+    [
+      "route-shells/.public-first-render/home.html",
+      122347,
+      "ba7e5e77839178adc0085bec216ea5a6e190b8d23db26a1175601b561718dd84"
+    ],
+    [
+      "route-shells/.public-first-render/privacy.html",
+      17994,
+      "5f1073749ba34628785a61686367ca08eaba5262fde53520d8b965a6493f29a8"
+    ],
+    [
+      "route-shells/.public-first-render/receipts.html",
+      61349,
+      "89f7fc0b50a56b5c3dba945db6b9fba0baca7ce9bc3e53e51a98f3c46ce471d9"
+    ],
+    [
+      "route-shells/.public-first-render/terms.html",
+      18152,
+      "b8d40a110c35e3f967ee343ed453782eda099f6f90af61d0d4d783642e90f317"
+    ],
+    [
+      "route-shells/.public-first-render/tools__ai-readiness.html",
+      18988,
+      "4e48d0c86c54a6bff3ac4d48bd69df17f6ffe65ca5736b14cb2f6a5047869e9b"
+    ],
+    [
+      "route-shells/.public-first-render/x402.html",
+      38965,
+      "a714a37463c03babc370f9d38a4cb3be375e618fbf56e39589fb98d532eea430"
+    ],
+    [
+      "route-shells/.public-first-render/x402__seller-conformance.html",
+      26196,
+      "0b6dce1dcf04729b93ad4c6fb8dfd0378b044a09dc2790321780b51c787d9ffe"
+    ],
+    [
+      "route-shells/.public-first-render/x402__verified.html",
+      17670,
+      "7d091c18537fe92260da4f465542b5678f0330286917db6903e9fb0fed60caaf"
+    ],
+    [
       "route-shells/404.html",
-      4754,
-      "0e2fa2f5093b2a072fea8bab9f179cc35c7d5a5787cc44d203447ba67d2a64b8"
+      5096,
+      "7ad20353b118f3a2533c2d14656a6061fbac1a14971a0ebf4d8dc2fba137dd08"
+    ],
+    [
+      "route-shells/care__buy.html",
+      5064,
+      "7e9269891f9b3515c49ef797db953a51619804bea0a95d6ba8dfc8280ba8beed"
+    ],
+    [
+      "route-shells/care__intake.html",
+      5131,
+      "e4c98dddd36e68bd8a63ecdde8488adfa618a6fe3dcd162678553970c4643c9b"
+    ],
+    [
+      "route-shells/care__subscription.html",
+      5215,
+      "53ddf10fb66fe11ed8fb3c38beec00ebf76e21ba9e79915e22b3a713958500ba"
     ],
     [
       "route-shells/checkout.html",
-      4755,
-      "aed1ae488486eb70d6115988933aac7ed52794d06016ae01e6d46f95d7c62c0b"
+      5097,
+      "b0ac7d56861e9989f8b5afc41304230a358abaa7acf47fbd3595bcf7a22992f7"
     ],
     [
       "route-shells/dashboard.html",
-      4779,
-      "73988caffb462a13a4277e2b6aeb85730a04f8c9d76b93cdc6f8e5ac55a6f0b0"
+      5121,
+      "61012a544a1d69670b2c446f1ef3c259769af4ecef43169ec3d861a84557aa24"
     ],
     [
       "route-shells/for-agents.html",
-      15039,
-      "6f77d9139b4a06bae0584ad379975fedf47f97c25d68edf19751502bdc0cb7f7"
+      15029,
+      "2ff02958cfd2d41591ba3c97a6203612a0a6bb3c24089e93d629416601539930"
     ],
     [
       "route-shells/for-agents__consumer-repeat.html",
-      9663,
-      "541f13199e56fa593e419ed221871383fc67ebf3a887567ac1b7476590e2b8a7"
+      9892,
+      "699f7492b2ae43ac57d54fe795b8db3dd02a64d1688b3111e5aa71fa5eb8e486"
     ],
     [
       "route-shells/for-agents__distribution-repair.html",
-      8009,
-      "c7e3591a5bc6de5d4ca9286de1b9e7c1a7e3d44b8f2c002bee0a59105bea145c"
+      8351,
+      "58b7d87d9ac6341907d5918f97a66fc006931028b24f55bfc1828c34a356e53b"
     ],
     [
       "route-shells/for-agents__record-repeat.html",
-      8319,
-      "9757cd5e6ff2955b3e4e73f791597306d116ccd37631d681a4d6a77a6a0b775c"
+      8661,
+      "be4614d8c66aa2492523f7b0d748132e52be74413b9f2b9270f93f46a7922f66"
     ],
     [
       "route-shells/for-agents__useful-jobs.html",
-      11762,
-      "5aa0183fe52363e27627d58beb922db9897a9b0feaa3901f96e75d4db360c424"
+      12104,
+      "a409f36ee5e82cd20820462fc9687ed6dfb39b3f7d9fd5a94cb5471485a3a3df"
     ],
     [
       "route-shells/login.html",
-      4723,
-      "d4c253dadf5d3322a7b6c0cdac5c5bf5de63e9c89a2332fb823fefd8c25aed31"
+      5065,
+      "7bce5ba385c53c679f6fa68b9721fe4d46f84a87329b9ab6c5c835b4a1dd49bf"
     ],
     [
       "route-shells/privacy.html",
-      4898,
-      "706b6be790d01f6866cfba4411074f82cbc3508ee07a741060abfad990dcffee"
+      5240,
+      "7ad4a73aed42fe6d195351e49cd7791e0243769b529a5d9b73d1c99fd05f8027"
+    ],
+    [
+      "route-shells/receipts.html",
+      5412,
+      "18362b0d2040a5b82d5d2722b285620f45125b36bc7e6808c5285b775ecc74e2"
+    ],
+    [
+      "route-shells/receipts__02396fa058.html",
+      6526,
+      "3a65ba5a783bb1d8a85d30404b7977cb23a9cce46114e1ca4588a87d5732fb8f"
+    ],
+    [
+      "route-shells/receipts__05e8978a93.html",
+      6445,
+      "10442a56ed2c4da954781580c6f604062c123c872f0ee3b02a05b8b525a5f8c8"
+    ],
+    [
+      "route-shells/receipts__087627d416.html",
+      6536,
+      "7b1a2f058654a63a8af9c5a81222e3692420b4d024aa386a656e6a530bccf4e7"
+    ],
+    [
+      "route-shells/receipts__0f3ef2d8b6.html",
+      6445,
+      "0507d40abccffcf3ca0d6084e3f9b606a72151db4a1d9e302924a41cf4fb8540"
+    ],
+    [
+      "route-shells/receipts__0fd12ba30c.html",
+      6440,
+      "ccc2a3f34b9b09d0dcabd5b93eacc7245f57365938bf94777e99cf106f72e9a0"
+    ],
+    [
+      "route-shells/receipts__104467b62a.html",
+      6440,
+      "864f21bdca3d1bd70cf0ebf76f4cfe10b56ae1885bf42f83e846fc8c17d3e00b"
+    ],
+    [
+      "route-shells/receipts__1c1f260cd5.html",
+      6445,
+      "0f2d242e7c5d7f79bd173e13551204c97bcd4c9991d9438e407157e4c51f9d63"
+    ],
+    [
+      "route-shells/receipts__1c27461354.html",
+      6445,
+      "a064c96aeeac1894ebcdd9985ab9aaa6f2fad5e6c8144f2a30fac51fb4d5fb62"
+    ],
+    [
+      "route-shells/receipts__1d9f6315c0.html",
+      6526,
+      "8229599aec948e99323fce28a9d656dfb81c41b2df299dfb6e18873dc717dfda"
+    ],
+    [
+      "route-shells/receipts__1f2d83208b.html",
+      6455,
+      "d095e6b3858aec5b02e69e672e9b899fc9d8aad4ff4d2364e14e15d6487a6c16"
+    ],
+    [
+      "route-shells/receipts__2026-08-29-agent402.html",
+      5861,
+      "1aee21dfc4e4fdfcef4d38603b22896ac3c5f00c1e1e4e0e83245a94cfd02ecf"
+    ],
+    [
+      "route-shells/receipts__2026-10-22-nitrosend-typescript-sdk.html",
+      6039,
+      "b0190d1ed44c107a4043ad86eb4a3b7d1ea190de44896c72b9f7f14296236c5a"
+    ],
+    [
+      "route-shells/receipts__2026-11-14-a-swarmmemo-requester.html",
+      6221,
+      "df3be680f38fbf2b7ac1146bc909c10c05aff1fc11420f289b02a8e044ed9772"
+    ],
+    [
+      "route-shells/receipts__2026-11-14-open-webui-knowledge-base-sync.html",
+      6246,
+      "4743b38c6be27789fed63c91bdfd46c4ef4e60c06c743fc7777dfb910a477619"
+    ],
+    [
+      "route-shells/receipts__2026-11-15-a-swarmmemo-requester.html",
+      6051,
+      "d96a126d85ef6f4872fe317b266b93e6a337ec03d8f8ae2126414659073e8f32"
+    ],
+    [
+      "route-shells/receipts__2026-11-15-aibtc-x402-api.html",
+      5908,
+      "a03c77e140e14aaa3919781eda0fa72f290ad5a71ae039e87173c2b996f173f5"
+    ],
+    [
+      "route-shells/receipts__2026-11-15-vet402.html",
+      5896,
+      "3ea47758cab62703354b5c1cf09e8c5cae569027b6a391e83eb1cea1f920bc0b"
+    ],
+    [
+      "route-shells/receipts__2439870db3.html",
+      6484,
+      "604a3a347ddb68128f38a890774499acb0f4644649c0426b418831052b2cf1bb"
+    ],
+    [
+      "route-shells/receipts__2754ac7c38.html",
+      6440,
+      "a77ac1eadb76ac00396fb7f039c8c89a9cd8bceec1f748337ffff148f695e266"
+    ],
+    [
+      "route-shells/receipts__3204c4a73e.html",
+      6445,
+      "945b74a575b57bd50f0b8b254a3b17d381a0fce0f30d5bbe638dd5dc59e0873a"
+    ],
+    [
+      "route-shells/receipts__3e3dee90f5.html",
+      6440,
+      "7ad01e8ef6918c259a2b2cff43fee9abdc1bed849549d24626a8ef4f2cce7654"
+    ],
+    [
+      "route-shells/receipts__3f0aa1814d.html",
+      6455,
+      "98b529a1cc5c046c37f83db149f69c666bef64ac1f70db9e2c88ebeb25439d94"
+    ],
+    [
+      "route-shells/receipts__4c3f5f42a1.html",
+      6445,
+      "8981dda317cf766792f7132ecb871a5dc9f433fb240eda63640020a4d78a9061"
+    ],
+    [
+      "route-shells/receipts__4dd5827f69.html",
+      6445,
+      "b8cc29c9b4098ab37577c30148f0ceb0e12514f3ad1e2b0ad2615de140f8d9c5"
+    ],
+    [
+      "route-shells/receipts__547f4aec13.html",
+      6505,
+      "102eb903e770fa65b26a502d74a68144822679e56f31baa3c6383742442ebcb8"
+    ],
+    [
+      "route-shells/receipts__5aeaf03314.html",
+      6455,
+      "34c42ae45f8236be8a43d1448191afaa8c9774732c5a8a38fd218a16324f230a"
+    ],
+    [
+      "route-shells/receipts__612c8847b3.html",
+      6450,
+      "ff854618dfc9b916ff0f0eb00df122c06bde3af3a6058eaa571af1ff5cbbd870"
+    ],
+    [
+      "route-shells/receipts__65b46b6aea.html",
+      6526,
+      "73244501f0542885f3e5a70c76648f6645452230eb8a50c46c97778d5b288043"
+    ],
+    [
+      "route-shells/receipts__6af5b95731.html",
+      6455,
+      "d2603a1f3c4204c4f98f515a262c03ba4451f5341e82985a6ee0db6603956a28"
+    ],
+    [
+      "route-shells/receipts__7afa1e3e46.html",
+      6440,
+      "91a6b97013e349cec8377f308ec641b3436f8242c15bfadf73e37d3644e43f2f"
+    ],
+    [
+      "route-shells/receipts__7d07fcbdc7.html",
+      6445,
+      "bf83418f012b1a33b0da11b3bf5b820a9d2cdbef69848a7bed6c4e1f0bd689db"
+    ],
+    [
+      "route-shells/receipts__7ea89226db.html",
+      6445,
+      "99339b63301d9da80ad19515c8cd11d445a7d1eb50aaa1e4db29f6e8a2380acf"
+    ],
+    [
+      "route-shells/receipts__7f643ae09c.html",
+      6531,
+      "91ae23b740a51c13ac6aa1933b9a61141d2a103058aad7b6b040af0aab392dc2"
+    ],
+    [
+      "route-shells/receipts__819b2f8900.html",
+      6484,
+      "221c874e4b4c778f11d9bdece237438b342a9f8a22a8cb09dd33b2b64d2ca1a4"
+    ],
+    [
+      "route-shells/receipts__84f65d6e7b.html",
+      6494,
+      "d1c27cb2b553c51619c3308a1c0e578c63845e9ea12face2c54e3da17dff6e37"
+    ],
+    [
+      "route-shells/receipts__8c0c448541.html",
+      6445,
+      "1b991aaff0cb417c375f3eeb966a0c5d2eea81e4700fef48c8a525c8e4a615f0"
+    ],
+    [
+      "route-shells/receipts__92e6cb0ec5.html",
+      6541,
+      "9bb15c2a5da05c6d7d87c55e9a64ded90116c9ebe6efe98e16fa985ec27a5b81"
+    ],
+    [
+      "route-shells/receipts__a93088d2d8.html",
+      6445,
+      "2518f3b832ff4ad65a79f4ddac9f92a41e179e70ffcfcc05cd0132ab876a6d12"
+    ],
+    [
+      "route-shells/receipts__a9dcb7fd95.html",
+      6541,
+      "22f982c4f52f8350a59ddbfe04b5bea95095fc09df9346d5774b797cbf37bc27"
+    ],
+    [
+      "route-shells/receipts__ae02a71f5f.html",
+      6440,
+      "59f3a1cb54701662782412882db27efe2d09c117659a46c490445a3eeaf02c82"
+    ],
+    [
+      "route-shells/receipts__b037129d39.html",
+      6499,
+      "d0e325d89f4215b8ebadcdc465a9f6eb38211ce4ccd37c7685b3c0a2b9cbe076"
+    ],
+    [
+      "route-shells/receipts__b3e9b4a79b.html",
+      6450,
+      "eef9fe11750939eb7a6353b32a70332f41cce9f984e022af36326d8a119a78d9"
+    ],
+    [
+      "route-shells/receipts__b68f51c92c.html",
+      6450,
+      "fb8f6e1344cd77701decdf71685be1025e94cf1ad05fb69e4d0f9399b1c86433"
+    ],
+    [
+      "route-shells/receipts__b6aeb95b5a.html",
+      6450,
+      "97f86e8c0f3b024d7171880a93e0c0edd5d528d92ee5f0365d78a0ab2a0c75a0"
+    ],
+    [
+      "route-shells/receipts__bb3929e658.html",
+      6455,
+      "08cb0abc83cd81570d5d4604716c717a1d33c2587517d6f6bf28b86d8efff77d"
+    ],
+    [
+      "route-shells/receipts__c015efcbba.html",
+      6541,
+      "b6719229128129c20a5f412c6c60d388dd38c224325a620d15e2ddbb5d874a36"
+    ],
+    [
+      "route-shells/receipts__c0b06a5779.html",
+      6445,
+      "8845bf26837aeadc5421fdb00f1d996b1736c2a1bb175eb788bc1845d0b66859"
+    ],
+    [
+      "route-shells/receipts__cecd3499f2.html",
+      6445,
+      "69e8486e9c83f0c8c1ca4a455241fd9e229d3f8f532a7506c01de7c78c1efbbf"
+    ],
+    [
+      "route-shells/receipts__d171feaebe.html",
+      6440,
+      "94cb102e6962d521bb93969163fa7dd991971e21160b5f4dc5f53f080f3db46a"
+    ],
+    [
+      "route-shells/receipts__d1f5789467.html",
+      6445,
+      "78894432eab74be348d7a81f3d46e0c88e169631b358e5a2eb80b2a6e66e1be8"
+    ],
+    [
+      "route-shells/receipts__d25a99db16.html",
+      6440,
+      "39d0fef525619f84b1d82c2cbbb0162cf539b532462c7c1f9c1393d1568dbb89"
+    ],
+    [
+      "route-shells/receipts__d5c6143490.html",
+      6455,
+      "86192eecb1f8af1ca215b593d8d84cb55de64fcc1f31adc33f21468963b0e446"
+    ],
+    [
+      "route-shells/receipts__dcef874487.html",
+      6450,
+      "27af4eb2d7acfc027d941598c50b5c587fbdf418c96e3a22216a8eebc17c5139"
+    ],
+    [
+      "route-shells/receipts__e9aceb1762.html",
+      6445,
+      "973dcbc91d63f6292718c322e1a103dcbfa8b477fce57a142e05bbed2f20d7d2"
+    ],
+    [
+      "route-shells/receipts__ea00ce2ab6.html",
+      6536,
+      "ca475f6999bcefdc13ad0a79e8b00a55dd5fcd51f583e9a0b872e2c6612541c5"
+    ],
+    [
+      "route-shells/receipts__edb220aacd.html",
+      6450,
+      "67d18c8ecc2a0f485c1e918dcddda4b444c2bbb20082577dae1047ad92e9604a"
+    ],
+    [
+      "route-shells/receipts__f150dadb05.html",
+      6455,
+      "2f3c1100f6d39d5ba091b1e69c84d69751dcdc67321f554d8a2f55d4671980e8"
+    ],
+    [
+      "route-shells/receipts__f5feb7ad84.html",
+      6450,
+      "fb06893c3debe74df6792520d7fc45c0b6cd542656c785c8ce943bcd495b3a1d"
+    ],
+    [
+      "route-shells/receipts__f8b7c57cc8.html",
+      6440,
+      "898a5df8687443ef123f707e86beceb29dc75b372f2c7cf946d2eacfedc7daac"
+    ],
+    [
+      "route-shells/receipts__fef68804ac.html",
+      6531,
+      "ccec58c555e8133a496bc36fbdaf0c100596a51e08771c73c37da7f054fbf7fb"
     ],
     [
       "route-shells/signup.html",
-      4717,
-      "e11f9a968f8b1412072106921a687fc07ff731ce344af237f71113bd58534ff0"
+      5059,
+      "4aaf91cd721bc03532c3df7a09fa0b228e66948650898011adc29af1aa2b98dc"
     ],
     [
       "route-shells/terms.html",
-      4849,
-      "8bfb5105e63e328ffd676a931efd499c7b07b4de3fa307d745e122548386bd36"
+      5191,
+      "596607ec1952af0ad5d604052e527c020c43d0a2c2b18fa8a479186bca988ba9"
     ],
     [
       "route-shells/tools__ai-readiness.html",
-      6444,
-      "9cde662b24223754b8d3d4eb3e10ea8748a31c16b6deacf225d979cbff75a0e3"
+      6205,
+      "0842b106f9598e181b77f78d092d1489b80ade9737a2a3071cf2bc651fffd561"
     ],
     [
       "route-shells/x402.html",
-      6980,
-      "edc563f77c57b37bfd482908f69c83a5676208c456afbda2cf93c4abc5330545"
+      7717,
+      "8442421398b3dfb765b98e4b70a06210c7224b8226c5e5b8288148644eaed406"
     ],
     [
       "route-shells/x402__seller-conformance.html",
-      6475,
-      "586bf239a92219791a37f77940ac0d3fbcf16d663722574ab7c9b10608c5727a"
+      6757,
+      "13eea00145486043da646dda4415f0e28ccd478f58331ba1a85ba24686607b95"
     ],
     [
       "route-shells/x402__verified.html",
-      6040,
-      "8cdfe5396c98147ef8f4186587968fac2543936a0bd8930c7570effc5a195add"
+      6152,
+      "fdead960ede0e5a64304ab2911fb9a50c87bf1a4c01c8cc0408bce2e0f75cbfb"
     ],
     [
       "site.webmanifest",
@@ -1709,7 +2257,7 @@
     [
       "sitemap.xml",
       9714,
-      "feed0993bbcbd75640402ebe9ad5f7687e9aa90e36a598b0f4122d8c3aa2fead"
+      "560f3aa38c60b240a1a49aee6b500831826768c62e77ae9423e9b9085a48067e"
     ],
     [
       "skillguard-url.js",
@@ -1718,43 +2266,48 @@
     ],
     [
       "skillguard.html",
-      14508,
-      "233fa14ae0d41df59ab6576581dfba2e33f6a4df9dd5eb1f3466b877c0d04650"
+      14578,
+      "6dd7e1877a6664dda93684d500862add4c493ec1f7bff61863b685deda896442"
+    ],
+    [
+      "start.md",
+      1662,
+      "9812ff059204d2fe6bbeb2e930f6df044330fae391d99fef721ff57ef034cdfe"
     ],
     [
       "tools/ai-crawler-checker.html",
-      13268,
-      "cc12dbf88913b2901df1706221f361a270531b8c8a2de52b022667836a910b0e"
+      13440,
+      "5aae9fb5822e1a0d1a77ee17079cc17f973464d079dc555cf04f52a446b9daab"
     ],
     [
       "tools/free-seo-ai-tools.html",
-      7014,
-      "abeb37b87cb04e18a31320d5f2a315c19ba391afb388c131c06293976d087dc4"
+      7115,
+      "715ffd5ad65f91b515628bb6d2ae8453d6444311412b2cfe0c9a70d5caaecb1a"
     ],
     [
       "tools/llms-txt-generator.html",
-      10626,
-      "7a15b2dd0f37ce36dad46df803b2923f719f69591fcdeb3ad5895f91815e5043"
+      10588,
+      "75c10b6a48ea975b1594796dc3242e2af00c1b3dfd34f5d7b200f2fe41dca8d5"
     ],
     [
       "tools/meta-tag-generator.html",
-      10455,
-      "3e9a372b42e5d12fb3cb184e1dbc444c6b381101c22777f02926f34593b176f9"
+      10605,
+      "a4c293876cd24742f60c20b4ab1d4339eeaa11c1070d93a0720a847b1c42fee5"
     ],
     [
       "tools/schema-generator.html",
-      8853,
-      "f28762a5003539d87bb6152b67a850a4b4c418490c150be56957c837e5759e36"
+      9663,
+      "1df07a72879f816fd81c7a6d2d7bb541cc89342b0090bed5971eb4d56af0f301"
     ],
     [
       "tools/schema-validator.html",
-      9846,
-      "f08aff3e2c1730c493cd73f033fdf47d3e3029186da210a776f265768169a357"
+      9941,
+      "5f77c3577dab0681fa69316450b3f79211311f513479bd260bf8379bae5db806"
     ],
     [
       "tools/sitemap-generator.html",
-      8546,
-      "1708eea364d784ff0033ea768689266c171c71730a8975514d14aa319cc6a93c"
+      8801,
+      "5186ac741490d967e79337e660f693288c69c6ce734dc8d840e81c00bfdc4224"
     ],
     [
       "x402/README.md",
@@ -1773,8 +2326,8 @@
     ]
   ],
   "expected": {
-    "files": 353,
-    "bytes": 59965585,
-    "inventorySha256": "46a41b4afd082862b6d014dbca07c279962827eb4da8d7f7dea3328fde99dfe6"
+    "files": 463,
+    "bytes": 61283153,
+    "inventorySha256": "888a02b03c193b683ab7549be39b1532540fa0e6a3c2340f81b6aba9fe0b22fb"
   }
 }

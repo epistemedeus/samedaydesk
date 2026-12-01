@@ -3,12 +3,12 @@
 // agents.samedaydesk.com; canonical links do not establish availability.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { gatewayAvailability } from "./paid-gateway-availability.js";
+import { gatewayAvailability, gatewayGuideBlock } from "./paid-gateway-availability.js";
 import { APEX_ORIGIN } from "./apex-agent-card.js";
 import { FOR_AGENTS_CRAWLER_HTML } from "../../client/src/data/machineEntry.mjs";
 import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery, queryKeyDiscoveryMarkdown } from "./query-key-discovery.mjs";
-import { indexWithStartGuide, START_GUIDE_LINK, START_GUIDE_PATH, startGuideMarkdown } from "./start-guide.js";
+import { indexWithStartGuide, offersForApp, START_GUIDE_LINK, START_GUIDE_PATH, startGuideMarkdown, withDiscoveryOffers } from "./start-guide.js";
 import { DECLARATION_FETCH_PATHS } from "./declaration-paths.js";
 import { DOCUMENTATION_READINESS_FORMAT, DOCUMENTATION_READINESS_SCHEMA } from "./agent-readiness/documentation.js";
 import {
@@ -797,7 +797,7 @@ export function usefulNegativeExamples() {
   ];
 }
 
-export function apexSkillMarkdown() {
+export function apexSkillMarkdown(offers = []) {
   const tools = mcpToolDeclarations();
   const plan = copyableNoKeyExamples().find((example) => example.id === "plan_taskmarket_delegation");
   const lines = [
@@ -816,7 +816,6 @@ export function apexSkillMarkdown() {
     "```",
     "",
     `Open ${APEX_ORIGIN}/tools/ai-readiness to use the form. For a fixed-price build, choose your offer at ${APEX_ORIGIN}/llms.txt.`,
-    `For web data priced per call in USDC, read the current prices and payment instructions at ${PAID_ORIGIN}/llms.txt.`,
     "",
     "## Free documentation discovery (HTTP)",
     "",
@@ -871,7 +870,7 @@ export function apexSkillMarkdown() {
   );
   if (gatewayAvailability().callable) for (const link of PAID_GATEWAY_LINKS) lines.push(`- ${link.title}: ${link.href}`);
   lines.push("");
-  return lines.join("\n");
+  return withDiscoveryOffers(lines.join("\n"), offers);
 }
 
 export function apexOpenApiDocument(env = process.env) {
@@ -1092,9 +1091,9 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
     res.json(gatewayAvailability());
   });
   const builders = {
-    [START_GUIDE_PATH]: startGuideMarkdown,
+    [START_GUIDE_PATH]: () => startGuideMarkdown(offersForApp(app)),
     "/openapi.json": () => JSON.stringify(apexOpenApiDocument(env)),
-    "/skill.md": () => apexSkillMarkdown(),
+    "/skill.md": () => apexSkillMarkdown(offersForApp(app)),
     "/.well-known/api-catalog": () => JSON.stringify(apexApiCatalog(env)),
   };
   for (const path of Object.keys(builders)) {
@@ -1112,7 +1111,9 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
   // before production static. The managed client trees stay byte-identical.
   const llmsPath = fileURLToPath(new URL("../../client/public/llms.txt", import.meta.url));
   const sendLlms = (req, res) => {
-    const body = Buffer.from(indexWithStartGuide(readFileSync(llmsPath, "utf8")) + queryKeyDiscoveryMarkdown(env));
+    const index = indexWithStartGuide(readFileSync(llmsPath, "utf8"))
+      .replace(/<!-- paid-gateway:start -->[\s\S]*?<!-- paid-gateway:end -->/, () => gatewayGuideBlock());
+    const body = Buffer.from(withDiscoveryOffers(index, offersForApp(app)) + queryKeyDiscoveryMarkdown(env));
     res.status(200);
     res.set("Cache-Control", "no-cache");
     res.set("Link", START_GUIDE_LINK);

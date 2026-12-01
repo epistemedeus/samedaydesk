@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
-import { buyFirstRenderPath, publicFirstRenderPath, shellFilePath, SPA_ROUTE_SHELLS } from "../../server/lib/spa-route-shells.js";
+import { applyRouteShell, BUY_PATH, buyFirstRenderPath, publicFirstRenderPath, shellFilePath, SPA_ROUTE_SHELLS } from "../../server/lib/spa-route-shells.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = join(root, "dist");
@@ -73,13 +73,16 @@ try {
     await writeFile(target, filled);
   }
   if (!seen.has("/")) throw new Error("The public home render is required");
-  // Buy pages: the home shell with the offer's title, rendered with the main entry. The client
-  // renders afresh on load (a query is present), so this is the first paint, not a hydration.
+  // The offer marker selects hydration for the exact query that generated the HTML.
   const homeShell = await readFile(home, "utf8");
-  const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  for (const { offer, title, html } of renderBuyPages()) {
-    const head = `<meta name="sdd-buy-first-render" content="${offer}">\n${preloadFor("index.html")}\n<meta name="robots" content="noindex">\n`;
-    const filled = homeShell.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>\n${typeLinks}`)
+  const buy = routes.get(BUY_PATH);
+  const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  for (const { offer, name, description, html } of renderBuyPages()) {
+    const title = `${name} | SameDayDesk`;
+    const shell = applyRouteShell(homeShell, { ...buy, title, description,
+      crawlerHtml: `<h1>${escape(name)}</h1><p>${escape(description)}</p>` });
+    const head = `<meta name="sdd-buy-first-render" content="${offer}">\n${preloadFor("index.html")}\n`;
+    const filled = shell.replace("</title>", `</title>\n${typeLinks}`)
       .replace(rootSlot, () => `<div id="root">${html}</div>`).replace("</head>", `${head}</head>`);
     if (!filled.includes(`<title>${escape(title)}</title>`) || !filled.includes(html)) throw new Error(`Bad buy render: ${offer}`);
     const target = buyFirstRenderPath(dist, offer);

@@ -201,9 +201,9 @@ export default function Mcp() {
             <article>
               <h3>Stop it</h3>
               <p>
-                There is nothing to cancel: no account, no subscription, no stored card. Each signed payment covers one
-                call and expires within minutes. Move the funds out of the agent's wallet, or remove the tool from its
-                configuration, and it stops.
+                Move the funds out of the agent's wallet, or remove the tool from its configuration, and it stops. Each
+                signed payment covers one call and expires within minutes, and there is no account, subscription or
+                stored card to cancel.
               </p>
             </article>
           </div>

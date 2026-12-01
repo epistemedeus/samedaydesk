@@ -11,16 +11,9 @@ Run:
 The answer includes the checks, your score and the fixes. Open https://samedaydesk.com/tools/ai-readiness to use the form.
 - [Check how documentation is discovered](https://samedaydesk.com/agent-readiness?host=example.com&format=documentation): Receive the initial HTML, sitemap and machine-file checks for a public host.
 
-## Choose a build
+## Get a written quote
 
-- Hand one job to AI (Agent Workflow Integration): 149 USD. https://samedaydesk.com/checkout?offer=agent_workflow
-- Put your app inside ChatGPT and Claude (Agent-Ready MCP Server): 349 USD. https://samedaydesk.com/checkout?offer=agent_mcp_server
-- Get paid by AI agents: 499 USD. https://samedaydesk.com/care/buy?offer=machine_payment_route
-- A shop AI agents can buy from (Agent Commerce Storefront): 999 USD. https://samedaydesk.com/care/buy?offer=agent_storefront
-- One line for your customers' AI: 249 USD. https://samedaydesk.com/care/buy?offer=agent_front_door
-- Keep it working: 100 USD a month for one workflow, tool server or payment route. https://samedaydesk.com/care/buy?offer=keep_it_working
-- A report on your paid tool with the fixes: 490 USD. https://samedaydesk.com/x402/seller-conformance
-- A custom task: send the task and your email at https://samedaydesk.com/#task. Receive a written scope and a fixed price to approve.
+Send your task and email at https://samedaydesk.com/#task. Receive a written scope and a price to approve.
 
 ## Portable local tools
 
@@ -45,15 +38,11 @@ The answer includes the checks, your score and the fixes. Open https://samedayde
 ## Use the tools
 
 - [Free website checks and local comparison tools](https://samedaydesk.com/for-agents)
-- [Paid web data, priced per call in USDC](https://samedaydesk.com/x402)
-- Fresh web data: `POST https://agents.samedaydesk.com/extract/batch` takes 1 to 5 public HTTPS URLs and your fields, 0.01 USDC a batch. Single URL: `GET https://agents.samedaydesk.com/extract?url=https://example.com`.
 - [Free MCP server](https://samedaydesk.com/mcp)
-- [Paid MCP tools](https://agents.samedaydesk.com/mcp)
 - [HTTP contracts](https://samedaydesk.com/openapi.json)
 - [Skill](https://samedaydesk.com/skill.md)
 - [API catalog](https://samedaydesk.com/.well-known/api-catalog)
 - [Agent card](https://samedaydesk.com/.well-known/agent-card.json)
-- [Paid tool inventory and prices](https://agents.samedaydesk.com/.well-known/x402)
 - [Public API documentation](https://samedaydesk.com/docs/x402-sdk/)
 - [Guides, research and free generators](https://samedaydesk.com/resources.html)
 

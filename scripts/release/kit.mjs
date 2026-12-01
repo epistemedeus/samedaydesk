@@ -25,6 +25,12 @@ if (!files[command] && command !== "path") {
 const pin = JSON.parse(readFileSync(join(root, "release/kit.json"), "utf8"));
 if (!/^[0-9a-f]{40}$/.test(pin.commit)) throw new Error("release/kit.json must pin a full commit");
 let dir = process.env.RELEASE_KIT_DIR;
+if (!dir && command === "copy") {
+  // Hosted CI can read this repository. The exact checker from the kit pin
+  // is also carried here so the normal copy check needs no cross-repo key.
+  const vendored = join(root, "vendor", "pilot-release-kit", pin.commit);
+  if (existsSync(join(vendored, files.copy))) dir = vendored;
+}
 if (!dir) {
   const cache = join(process.env.XDG_CACHE_HOME ?? join(os.homedir(), ".cache"), "pilot-release-kit", pin.commit);
   dir = join(cache, pin.path);

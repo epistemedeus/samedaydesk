@@ -33,6 +33,7 @@
   .cta a.btn.alt { background:#9e3b2e; color:#fff; margin-left:.5rem; }
   code { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:.1rem .4rem; font-size:.9em; }
   .muted { color:var(--dim); font-size:.9rem; }
+  .cta .muted code { color:var(--ink); }
   blockquote { border-left:4px solid var(--oxide); margin:1.2rem 0; padding:.4rem 1rem; color:var(--dim); font-style:italic; }
   footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line); color:var(--dim); font-size:.9rem; }
 </style>
@@ -44,7 +45,7 @@
       "@type": "Article",
       "headline": "Is Your Site Ready for AI Shopping Agents? (2026 Guide)",
       "datePublished": "2026-06-24",
-      "dateModified": "2026-06-24",
+      "dateModified": "2026-11-23",
       "author": { "@type": "Organization", "name": "SameDayDesk", "url": "https://samedaydesk.com/" },
       "publisher": { "@type": "Organization", "name": "SameDayDesk", "url": "https://samedaydesk.com/" },
       "mainEntityOfPage": { "@type": "WebPage", "@id": "https://samedaydesk.com/guides/is-your-site-ready-for-ai-shopping-agents-2026.html" },
@@ -71,7 +72,7 @@
         {
           "@type": "Question",
           "name": "Can AI shopping agents buy from any website?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. An AI agent can only consider or transact with a site whose content it can actually fetch and parse. If your crawler access is blocked, your product and price data is buried in client-side JavaScript, or you ship no structured data, the agent has nothing to read and skips you." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Only from sites whose content they can fetch and parse, so give them crawler access, product and price data in the HTML, and structured data. If your crawler access is blocked, your product and price data is buried in client-side JavaScript, or you ship no structured data, the agent has nothing to read and skips you." }
         },
         {
           "@type": "Question",
@@ -81,14 +82,14 @@
         {
           "@type": "Question",
           "name": "Does llms.txt help AI agents read my store?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Not meaningfully. Google says llms.txt is not supported and not planned, and Ahrefs found about 97% of LLM crawler hits never fetch it. Treat it as optional hygiene, not a ranking or readiness factor." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Use llms.txt as a short index of your useful pages. Pair it with readable product HTML, clear prices, structured data and your sitemap. Our free generators help you publish each file." }
         }
       ]
     }
   ]
 }
 </script>
-</head>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
 <body>
 <div class="wrap">
 
@@ -99,8 +100,8 @@
   <div class="stats">
     <div class="stat"><b>85</b><span>Avg AI-readiness score for e-commerce (/100), our June 2026 benchmark</span></div>
     <div class="stat"><b>189</b><span>Well-known companies we scored across 10 industries</span></div>
-    <div class="stat"><b>4.4x</b><span>Reported conversion of AI-search referral traffic vs organic</span></div>
-    <div class="stat"><b>87%</b><span>Of SearchGPT citations matched Bing's top 20 (Seer Interactive)</span></div>
+
+
   </div>
 
   <h2>The direct answer</h2>
@@ -119,7 +120,7 @@
   <h2>Where e-commerce actually lands</h2>
   <p>We scored 189 well-known companies across 10 industries from 0 to 100 on those six fundamentals. E-commerce averaged <strong>85</strong>, solidly mid-pack, ahead of consumer apps but behind the categories that live or die by being read.</p>
 
-  <table>
+  <div class="sdd-scroll-table" role="region" aria-label="Scrollable table" tabindex="0"><table>
     <thead><tr><th>Industry</th><th>Avg /100</th><th>Read by agents?</th></tr></thead>
     <tbody>
       <tr><td>Marketing agencies</td><td>92</td><td>Strong</td></tr>
@@ -133,7 +134,7 @@
       <tr><td>News media</td><td>64</td><td>Weak</td></tr>
       <tr><td>Healthtech</td><td>63</td><td>Weak</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>An average of 85 hides a real spread. The lowest score of all 189 companies we tested was a commerce brand: <strong>Klarna, an F at 38</strong>. A household payments name that an AI agent struggles to parse is a warning, not a curiosity. Being big does not mean being legible.</p>
 
@@ -146,24 +147,24 @@
   <h2>Which AI surface should you optimize for?</h2>
   <p>Agentic commerce rides on top of the same retrieval layers as AI search. Knowing where each surface gets its data tells you where to spend effort.</p>
 
-  <table>
+  <div class="sdd-scroll-table" role="region" aria-label="Scrollable table" tabindex="0"><table>
     <thead><tr><th>Surface</th><th>Where it reads from</th><th>Speed to appear</th></tr></thead>
     <tbody>
-      <tr><td>ChatGPT Search / Copilot</td><td>Largely the Bing index (~87% citation match)</td><td>Hours to days via IndexNow</td></tr>
+      <tr><td>ChatGPT Search / Copilot</td><td>Readable, indexable public pages</td><td>Review the actual result after a change</td></tr>
       <tr><td>Perplexity</td><td>Its own crawler/index, favors fresh pages</td><td>Days on low-competition queries</td></tr>
-      <tr><td>Google AI Overviews</td><td>Live retrieval, largely independent of organic rank</td><td>Varies (Google sandboxes new domains 3 to 9 months)</td></tr>
+      <tr><td>Google AI Overviews</td><td>Readable, indexable public pages</td><td>Review the actual result after a change</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
-  <p>The practical takeaway: don't gate your plan on Google. Getting into Bing's index (pushable instantly with <strong>IndexNow</strong>, which needs no account) is the fast lane to ChatGPT and Copilot visibility. And because live retrieval (RAG) is independent of training data, a freshly indexed product page can be cited and recommended without ever appearing in any model's training set. Notably, about 68% of AI-Overview-cited pages were <em>not</em> in the top 10 organic results, so old-school rank is not a prerequisite.</p>
+  <p>Use the free readiness check to find the access, content and metadata fixes for your own page. Publish a clear answer in HTML, keep your sitemap current and review the result after each change.</p>
 
-  <blockquote>AI-search referral traffic reportedly converts about 4.4x organic search traffic, and comparison / "alternatives to" / listicle formats earn about 40.9% of AI citations on commercial-intent queries. Buyers arriving from an agent already have intent.</blockquote>
+  <blockquote>Use the free readiness check to find the access, content and metadata fixes for your own page. Publish a clear answer in HTML, keep your sitemap current and review the result after each change.</blockquote>
 
   <div class="cta">
     <h2>Check your readiness in 60 seconds</h2>
     <p>See exactly which of the six fundamentals your store passes or fails (crawler access, structured data, titles, Open Graph, sitemap, and more) with named, fixable issues.</p>
     <a class="btn" href="https://samedaydesk.com/tools/ai-readiness">Run the free checker</a>
-    <a class="btn alt" href="https://buy.stripe.com/7sYbJ2946179611dQKeZ20i">Get the $9 AI Readiness Kit</a>
+    <a class="btn alt" href="https://buy.stripe.com/7sYbJ2946179611dQKeZ20i">Get the 9 USD AI Readiness Kit</a>
     <p class="muted" style="color:#b9b6ae;margin-top:1rem;">Prefer the terminal? <code>npx github:epistemedeus/ai-readiness yoursite.com</code>. The open-source CLI is free.</p>
   </div>
 
@@ -178,16 +179,16 @@
   <p>Make product name, price, and description present in the raw HTML. Confirm by viewing source (not the rendered DOM) and searching for your price as plain text.</p>
 
   <h3>4. Submit your sitemap and push via IndexNow</h3>
-  <p>Keep an XML sitemap of all product URLs and ping IndexNow on changes so Bing (and therefore ChatGPT and Copilot) re-reads you within hours. Skip <code>llms.txt</code> as a priority: Google says it is not supported, and about 97% of LLM crawler hits never fetch it (Ahrefs).</p>
+  <p>Keep your product URLs in an XML sitemap, return the product details in readable HTML and publish a short documentation index. Use our <a href="/tools/sitemap-generator.html">sitemap generator</a> and <a href="/tools/llms-txt-generator.html">llms.txt generator</a> to prepare those files.</p>
 
   <h3>5. Verify and harden</h3>
-  <p>Start with the <a href="https://samedaydesk.com/tools/ai-readiness">free checker</a> or the CLI. Want the playbook? The <a href="https://buy.stripe.com/7sYbJ2946179611dQKeZ20i">$9 AI Readiness Kit</a> bundles the full benchmark, every structured-data template, and the checklist. Want it done for you on your exact site today? The <a href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">$39 Fix Pack</a> ships same-day. And to prove it works, the <a href="https://buy.stripe.com/3cIbJ2gwy2bdgFFfYSeZ20u">$199 AI-Search Visibility Audit</a> tests your real citations against named competitors.</p>
+  <p>Start with the <a href="https://samedaydesk.com/tools/ai-readiness">free checker</a> or the CLI. Want the playbook? The <a href="https://buy.stripe.com/7sYbJ2946179611dQKeZ20i">9 USD AI Readiness Kit</a> bundles the full benchmark, every structured-data template, and the checklist. Want it done for your exact site? The <a href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">39 USD Fix Pack</a> ships same-day. And to prove it works, the <a href="https://buy.stripe.com/3cIbJ2gwy2bdgFFfYSeZ20u">199 USD AI-Search Visibility Audit</a> tests your real citations against named competitors.</p>
 
   <h2>Bottom line</h2>
   <p>Agentic commerce isn't a separate technology you have to chase. An AI shopping agent is just a very literal reader with a credit card. Make your products and prices unambiguously readable (crawler access, structured data, server-rendered content, sitemap) and you are ready for it. At an e-commerce average of 85, most stores are most of the way there. The last 15 points are where the agent decides whether to recommend you or your competitor.</p>
 
   <footer>
-    <p>Benchmark: 189 companies across 10 industries, scored June 2026 on six fundamentals (AI-crawler access, JSON-LD, title/meta, Open Graph, XML sitemap, llms.txt). Raw data (CC-BY): <a href="https://raw.githubusercontent.com/epistemedeus/ai-readiness/main/data/ai-search-readiness-2026.csv">ai-search-readiness-2026.csv</a>. Surface and GEO figures: Seer Interactive / Search Engine Land (Apr 2026), Ahrefs, and the Princeton/Georgia Tech GEO paper (KDD 2024).</p>
+    <p>Benchmark: 189 companies across 10 industries, scored June 2026 on six fundamentals (AI-crawler access, JSON-LD, title/meta, Open Graph, XML sitemap, llms.txt). Raw data (CC-BY): <a href="https://raw.githubusercontent.com/epistemedeus/ai-readiness/main/data/ai-search-readiness-2026.csv">ai-search-readiness-2026.csv</a>. GEO figures: Princeton/Georgia Tech GEO paper (KDD 2024).</p>
     <p>© 2026 SameDayDesk · <a href="https://samedaydesk.com/tools/ai-readiness">Free AI Readiness Checker</a> · <a href="https://github.com/epistemedeus/ai-readiness">Open-source CLI</a></p>
   </footer>
 

@@ -50,7 +50,7 @@
   .muted { color:var(--dim); font-size:.9rem; }
   footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line); color:var(--dim); font-size:.9rem; }
 </style>
-</head>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
 <body>
 <div class="wrap">
   <p class="eyebrow">SameDayDesk · Report · June 2026</p>
@@ -66,7 +66,7 @@
 
   <h2>The results</h2>
   <p class="muted">Scored June 23, 2026 with the free <a href="https://samedaydesk.com/tools/ai-readiness">AI Readiness Checker</a>. "Why" notes the dominant reason for the score.</p>
-  <table>
+  <div class="sdd-scroll-table" role="region" aria-label="Scrollable table" tabindex="0"><table>
     <thead><tr><th>Publisher</th><th>Score</th><th>Grade</th><th>Dominant reason</th></tr></thead>
     <tbody>
       <tr><td>techcrunch.com</td><td class="num">80</td><td class="g B">B</td><td class="why">Blocks GPTBot/ClaudeBot (deliberate); everything else clean.</td></tr>
@@ -80,7 +80,7 @@
       <tr><td>theguardian.com</td><td class="num">43</td><td class="g D">D</td><td class="why">Crawler blocks + missing structured data.</td></tr>
       <tr><td>arstechnica.com</td><td class="num">38</td><td class="g F">F</td><td class="why"><strong>Allows all crawlers</strong> but ships no JSON-LD, no title/meta, no OG, no sitemap: accidentally invisible.</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <h2>Two very different problems</h2>
   <p><strong>Camp 1: deliberate blockers.</strong> The New York Times, The Verge, and TechCrunch block one or more AI crawlers in <code>robots.txt</code>. That's a <em>strategy</em> in the copyright/licensing fight, not an oversight, and their other fundamentals (structured data, sitemaps, Open Graph) are largely in place. Their lower "AI readiness" score is a choice.</p>
@@ -89,9 +89,9 @@
 
   <div class="cta">
     <h2>Want AI search to find you (and not by accident)?</h2>
-    <p>If you <em>want</em> AI engines to surface you but you're invisible by neglect, the <strong>Fix Pack ($39)</strong> ships JSON-LD structured data, clean title/meta/Open Graph tags, a sitemap, and a crawler policy that welcomes the engines you choose, installed-ready, today. Check where you stand first with the free <a style="color:#ccff00" href="https://samedaydesk.com/tools/ai-readiness">AI Readiness Checker</a>.</p>
+    <p>If you <em>want</em> AI engines to surface you but you're invisible by neglect, the <strong>Fix Pack (39 USD)</strong> ships JSON-LD structured data, clean title/meta/Open Graph tags, a sitemap, and a crawler policy that welcomes the engines you choose, ready to install. Check where you stand first with the free <a style="color:#ccff00" href="https://samedaydesk.com/tools/ai-readiness">AI Readiness Checker</a>.</p>
     <a class="btn" href="https://samedaydesk.com/tools/ai-readiness">Run the free check</a>
-    <a class="btn2" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · $39</a>
+    <a class="btn2" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · 39 USD</a>
   </div>
 
   <p class="muted">Method: each publisher's homepage was fetched once and scored on AI-crawler access, JSON-LD, title/meta, Open Graph, XML sitemap, and llms.txt. Crawler-blocking is reported neutrally: for publishers it is often a deliberate, reasonable choice. Point-in-time, homepage-level snapshot; scores change as sites update. Run your own at <a href="https://samedaydesk.com/tools/ai-readiness">samedaydesk.com/tools/ai-readiness</a>.</p>

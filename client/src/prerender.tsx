@@ -37,6 +37,6 @@ export function renderBuyPages() {
       </ThemeProvider>
     </StrictMode>);
     if (!/<main\b[^>]*\bid="main"/.test(html) || !html.includes(`${offer.price} USD`)) throw new Error(`Incomplete buy render: ${offer.slug}`);
-    return { offer: offer.slug, title: `${offer.plain} | SameDayDesk`, html };
+    return { offer: offer.slug, name: offer.plain, description: offer.outcome, html };
   });
 }

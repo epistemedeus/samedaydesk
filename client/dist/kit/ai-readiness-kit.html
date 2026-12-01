@@ -30,7 +30,7 @@
   .btn { display:inline-block; background:var(--oxide); color:#fff; text-decoration:none; padding:.6rem 1rem; border-radius:8px; font-weight:600; }
   @media print { .noprint { display:none; } body { font-size:12pt; } pre { white-space:pre-wrap; } }
 </style>
-</head>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
 <body>
 <div class="wrap">
   <p class="eyebrow">SameDayDesk · AI Search Readiness Kit</p>
@@ -42,7 +42,7 @@
 
   <h2>1 · Why this matters (the 189-company benchmark)</h2>
   <p>AI search can only quote pages it can actually <em>crawl and parse</em>. We scored the homepages of <strong>189 well-known companies across 10 industries</strong> on six fundamentals: AI-crawler access, JSON-LD structured data, title/meta, Open Graph, an XML sitemap, and <code>llms.txt</code>. Average score by industry:</p>
-  <table>
+  <div class="sdd-scroll-table" role="region" aria-label="Scrollable table" tabindex="0"><table>
     <tr><th>Industry</th><th>Avg /100</th></tr>
     <tr><td>Marketing agencies</td><td>92</td></tr>
     <tr><td>SaaS</td><td>87</td></tr>
@@ -54,7 +54,7 @@
     <tr><td>Consumer apps</td><td>68</td></tr>
     <tr><td>News media</td><td>64</td></tr>
     <tr><td>Healthtech</td><td>63</td></tr>
-  </table>
+  </table></div>
   <p>Names that surprised us: <strong>OpenAI</strong> and <strong>GitHub</strong> scored a <strong>D</strong> (JS-heavy homepages, thin server-rendered content); <strong>Perplexity</strong> (an AI <em>search</em> engine) a <strong>C</strong>; <strong>LlamaIndex</strong>, whose whole product is making data readable by LLMs, a <strong>D</strong>; <strong>Klarna</strong> an <strong>F</strong> (38, the lowest). The gaps are almost always the same three: JavaScript-only rendering, no JSON-LD, no sitemap. All fixable below. <span class="muted">Raw data (CC-BY, 189 rows): <a href="https://raw.githubusercontent.com/epistemedeus/ai-readiness/main/data/ai-search-readiness-2026.csv">CSV</a>.</span></p>
 
   <h2>2 · The templates (copy, fill the REPLACE blanks, paste)</h2>
@@ -142,7 +142,7 @@ Sitemap: https://REPLACE_DOMAIN/sitemap.xml</pre>
   <p>Or in the browser: <a href="https://samedaydesk.com/tools/ai-readiness">samedaydesk.com/tools/ai-readiness</a>.</p>
 
   <h2 class="noprint">Want it done for you?</h2>
-  <p class="noprint">If you'd rather not touch code, the <strong>Fix Pack ($39)</strong> delivers all of the above filled in for <em>your exact site</em>, same day. <a class="btn" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack →</a> &nbsp; and the <strong>$199 AI-Search Visibility Audit</strong> tests whether ChatGPT/Perplexity actually cite you vs. named competitors.</p>
+  <p class="noprint">If you'd rather not touch code, the <strong>Fix Pack (39 USD)</strong> delivers all of the above filled in for <em>your exact site</em>. <a class="btn" href="https://samedaydesk.com/api/checkout/hosted/ai-readiness-fix-pack">Get the Fix Pack →</a> &nbsp; and the <strong>199 USD AI-Search Visibility Audit</strong> tests whether ChatGPT/Perplexity actually cite you vs. named competitors.</p>
 
   <p class="muted" style="margin-top:3rem">Methodology: each site scored 0 to 100 across AI-crawler access, JSON-LD, title/meta, Open Graph, XML sitemap, and llms.txt, June 2026. © SameDayDesk. This kit is for the purchaser's use.</p>
 </div>

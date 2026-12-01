@@ -1,12 +1,12 @@
 {
   "schema": "sds.foundry.private-control-source.v1",
-  "base": "87d45dae9abda917ace1a0515be4d7f1b2145bed",
+  "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
   "files": {
     "client/package-lock.json": "c36b4c5fdba2179b9d948c75d3fa86e30657525e026271e3ce83c922198b0e7c",
     "client/public/discovery/original-task-correspondence.json": "4c4f85571c4370d4668e1a8ba876f137806363786157768b6db08184904ee119",
     "client/public/for-agents/original-task/original-task-client.tar.gz": "9b5b9bf82119d7c8c0d4e277e34e85f6e9c0711ed4cfc84017c7a79b47bed887",
     "client/public/kit/ai-readiness-kit.html": "d72eec7d6c2fd639d6cb247a8addb76cb472fed4711b5ab2ef6b8e97dbd9022c",
-    "client/src/data/machineEntry.mjs": "404b5b2f15b0fd095fc829769a120159e83aae1eb42ab0549f4137f9d3fb6eef",
+    "client/src/data/machineEntry.mjs": "6a3a108ce8814ea472f626362130e79bb97c95bba9673bc0af0a5fe1fe156d8c",
     "client/src/data/readinessPage.mjs": "d0b89badfdfaf4f16b175989ef7063be0976cc476562e6d353111c35462d2a6b",
     "client/src/data/receiptPages.mjs": "92705522d6c767523b6bedc356b60e1e364d6d20efa237f90a9d6e3950160d23",
     "client/src/data/receipts.json": "09c3e7065672b8d62a3a5fbc1641ad170aea74c1a88c0ba48b86e5143f737821",
@@ -62,8 +62,8 @@
     "server/lib/agent-readiness/ssrf.js": "93257b2111d61848b95beba15f44e16f572ff386bfee015d60436e10034d82af",
     "server/lib/agent-readiness/static-summary.js": "64fe4aa90ab55efe479eb22e9e0be88c25bff1a87997755ef4093a4afe96df32",
     "server/lib/agent-readiness/x402-entries.js": "d49cdc2ee437ca06b6f712e41c6ae9f8a07e04c585c0ba5050ff766c35b703b0",
-    "server/lib/apex-agent-card.js": "f7657e87aecfc8d62ac484098e9a2d47a18f96c912fbb486b9b1af5853366d0d",
-    "server/lib/apex-declarations.js": "9d12e20db9fd8a303ba8e2ca4659f1edf8e84788436cf47b0297ac0d85f5b595",
+    "server/lib/apex-agent-card.js": "135bd0654af473ab6c35212cae67b132c679e4f0e8b4500bb5a06179573503a2",
+    "server/lib/apex-declarations.js": "5ad9c4c12857c278d54a5b8729e92016163edc6d79e12a8ff187af0b9fb2b809",
     "server/lib/care-contract.js": "589bfbb60743bfa11a09c28f5b52a9bfd3007d0ac60452627fcd86c5d5a70917",
     "server/lib/care-database.js": "c36fb812abbeffa9a1876093c2ed8fe5ea93799135b3dbf1b7a65ac814d5adb3",
     "server/lib/care-mail.js": "67d0357f7d8b0125f22a2f88ded7b71469e8bbc9de0d15dbb84f78a3cd512900",
@@ -284,10 +284,10 @@
     "server/lib/resend.js": "413efbb7ca7852865f645e00392a36be8e588601c9496995161887c9c111e8b8",
     "server/lib/seller-repair-checkout.js": "ff785e9c2b07e7eb8c29a4d0040d46aab5d9d6ce7f4197d8ce5e2633ca4936c0",
     "server/lib/skill-watch.js": "a8cc471aa0b87f4b43ad7a5f65d8d57dc9dc07fe65c567e8332d9249259fa038",
-    "server/lib/spa-client.js": "b0e9e9601a1bc847a55b88924a367d570b4dce65812de52a1ade31da748a3d6f",
+    "server/lib/spa-client.js": "28bf67cc7bcd7d42c1b937d6230a2b9b54937f4f3171011ff0e50f25dfbf2120",
     "server/lib/spa-fallback.js": "f08ed6700a5f6a899bd6f0a475f15e825db67af45603ae6a047cef9c35fc90c9",
-    "server/lib/spa-route-shells.js": "9451da10b1ba1f347961d4507a614a5b34470df86b31db9a8e6fc074ec4b1878",
-    "server/lib/start-guide.js": "e8a1ca5ecd67ca95ddb93526a36c5d281d7ceef7baa029b0dbedf61f05201d62",
+    "server/lib/spa-route-shells.js": "0fdf76f3a4c158e7d6c9421658a0510517e200a8161103bb8a0d6c2c966a7409",
+    "server/lib/start-guide.js": "967694f38126ade86330c533037a1537c90a3509a874885d5fcc4635d00e36ee",
     "server/lib/start-guide.md": "bbdd8c0b945d7ec1364b27a975590d43b2f408dec55bf71be96b8ae123b3fbe2",
     "server/lib/stripe.js": "74207f33563ca044c1531d93a36c7e9bbb8218c38f3f240c174f399b2e2ec368",
     "server/lib/task-quote-rail.js": "cae1c35ba843a6c0b1d3f80386e9898947a449dc79fd3da6c135aaaf85bfc366",
@@ -1937,6 +1937,11 @@
       "base": "3d4ccefdac51ea38d80bae7e636cd94fe9266e7d",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:8822895afc248dbb76fb87806c7bc202c04f4380ee762bbc0c6db431601f8988"
+    },
+    {
+      "base": "87d45dae9abda917ace1a0515be4d7f1b2145bed",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:d2c77911235e9a5342c8240dc73f53278903e1f0d72fa62c936917f6404d7f4d"
     }
   ]
 }

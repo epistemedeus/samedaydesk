@@ -1,0 +1,108 @@
+# Watch and post-deploy IndexNow ping for already-live samedaydesk.com URLs.
+name: SameDayDesk IndexNow deploy and Watch ping
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/indexnow-watch.yml'
+      - 'scripts/indexnow-submit*.mjs'
+  workflow_call:
+    inputs:
+      source:
+        description: 'deploy (after a live Hostinger publish) or watch'
+        required: true
+        type: string
+      urls:
+        description: 'Space or newline separated already-live https://samedaydesk.com URLs from this event'
+        required: true
+        type: string
+      event:
+        description: 'IndexNow change class for every listed URL'
+        required: true
+        type: string
+      dry_run:
+        description: 'Print the payload without posting'
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'deploy (after a live Hostinger publish) or watch'
+        required: true
+        type: choice
+        options:
+          - deploy
+          - watch
+      urls:
+        description: 'Space or newline separated already-live https://samedaydesk.com URLs from this event'
+        required: true
+        type: string
+      event:
+        description: 'IndexNow change class for every listed URL'
+        required: true
+        default: updated
+        type: choice
+        options:
+          - added
+          - updated
+          - deleted
+      dry_run:
+        description: 'Print the payload without posting'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check the IndexNow submitter
+        run: npm run test:indexnow
+      - name: Ping IndexNow for this deploy or Watch event
+        if: ${{ github.event_name != 'pull_request' && inputs.source != '' }}
+        env:
+          INDEXNOW_SOURCE: ${{ inputs.source }}
+          INDEXNOW_EVENT: ${{ inputs.event }}
+          INDEXNOW_URLS: ${{ inputs.urls }}
+          INDEXNOW_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_RUN_ATTEMPT" -ne 1 ] && [ "$INDEXNOW_DRY_RUN" != "true" ]; then
+            echo "Reconcile the previous attempt before dispatching a new IndexNow event." >&2
+            exit 1
+          fi
+          case "$INDEXNOW_EVENT" in
+            added|updated|deleted) ;;
+            *) echo "unsupported event: $INDEXNOW_EVENT" >&2; exit 1 ;;
+          esac
+          case "$INDEXNOW_SOURCE" in
+            deploy|watch) ;;
+            *) echo "source must be deploy or watch" >&2; exit 1 ;;
+          esac
+          args=()
+          if [ "$INDEXNOW_DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          mapfile -t url_list < <(printf '%s\n' "$INDEXNOW_URLS" | tr -s '[:space:]' '\n' | sed '/^$/d')
+          if [ "${#url_list[@]}" -eq 0 ]; then
+            echo "at least one URL is required" >&2
+            exit 1
+          fi
+          for url in "${url_list[@]}"; do
+            args+=(--"$INDEXNOW_EVENT" "$url")
+          done
+          if ! npm run indexnow -- "${args[@]}"; then
+            echo "Reconcile this event and this run before any fresh dispatch." >&2
+            exit 1
+          fi

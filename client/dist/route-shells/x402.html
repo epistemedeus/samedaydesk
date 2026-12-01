@@ -41,31 +41,32 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="SameDayDesk llms.txt" />
+    <link rel="alternate" type="text/markdown" href="/start.md" title="Start here" />
 
-    <title>Agent Payment Infrastructure: x402 and MPP | SameDayDesk</title>
+    <title>x402 vs MPP: Agent Payments with HTTP and MCP | SameDayDesk</title>
     <meta
       name="description"
-      content="Call SameDayDesk machine services with x402 or native MPP on Base. Live HTTP, MCP, and x402 inventories are authoritative. Practical jobs start at /for-agents."
+      content="Compare x402 and MPP payment messages, connect through HTTP or MCP, and buy web data or checks per call. Inspect the gateway price before your agent approves a payment."
     />
     <link rel="canonical" href="https://samedaydesk.com/x402" />
 
     <!-- Open Graph / social preview (static, works for crawlers without JS) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SameDayDesk" />
-    <meta property="og:title" content="Agent Payment Infrastructure: x402 and MPP | SameDayDesk" />
+    <meta property="og:title" content="x402 vs MPP: Agent Payments with HTTP and MCP | SameDayDesk" />
     <meta
       property="og:description"
-      content="Call SameDayDesk machine services with x402 or native MPP on Base. Live HTTP, MCP, and x402 inventories are authoritative. Practical jobs start at /for-agents."
+      content="Compare x402 and MPP payment messages, connect through HTTP or MCP, and buy web data or checks per call. Inspect the gateway price before your agent approves a payment."
     />
     <meta property="og:url" content="https://samedaydesk.com/x402" />
-    <meta property="og:image" content="https://samedaydesk.com/og.png" />
+    <meta property="og:image" content="https://samedaydesk.com/og/x402.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Agent Payment Infrastructure: x402 and MPP | SameDayDesk" />
+    <meta name="twitter:title" content="x402 vs MPP: Agent Payments with HTTP and MCP | SameDayDesk" />
     <meta
       name="twitter:description"
-      content="Call SameDayDesk machine services with x402 or native MPP on Base. Live HTTP, MCP, and x402 inventories are authoritative. Practical jobs start at /for-agents."
+      content="Compare x402 and MPP payment messages, connect through HTTP or MCP, and buy web data or checks per call. Inspect the gateway price before your agent approves a payment."
     />
-    <meta name="twitter:image" content="https://samedaydesk.com/og.png" />
+    <meta name="twitter:image" content="https://samedaydesk.com/og/x402.png" />
 
     <!-- Fallback ground for no-JS only; the inline script above sets the live value. -->
     <style>
@@ -87,8 +88,8 @@
       "@type": "WebPage",
       "@id": "https://samedaydesk.com/x402#webpage",
       "url": "https://samedaydesk.com/x402",
-      "name": "Agent Payment Infrastructure: x402 and MPP | SameDayDesk",
-      "description": "Call SameDayDesk machine services with x402 or native MPP on Base. Live HTTP, MCP, and x402 inventories are authoritative. Practical jobs start at /for-agents.",
+      "name": "x402 vs MPP: Agent Payments with HTTP and MCP | SameDayDesk",
+      "description": "Compare x402 and MPP payment messages, connect through HTTP or MCP, and buy web data or checks per call. Inspect the gateway price before your agent approves a payment.",
       "isPartOf": {
         "@id": "https://samedaydesk.com/#site"
       },
@@ -99,33 +100,32 @@
   ]
 }
     </script>
-    <script type="module" crossorigin src="/assets/index-Dnpco8oJ.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-D-5vxndy.css">
-  </head>
+    <script type="module" crossorigin src="/assets/index-Bcw_JGNF.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/preload-helper-zJ_50EbN.js">
+    <link rel="modulepreload" crossorigin href="/assets/auth-DFXG3F-C.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CKg1GdiK.css">
+  <link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
   <body>
     <!-- Crawler-visible content for engines that don't execute JS (GPTBot, ClaudeBot,
          PerplexityBot, CCBot). The React app below replaces #root for real users; this
          noscript block gives AI search engines real prose + services to read and cite. -->
     <noscript>
-<h1>Agents discover a service, call it, pay, and continue</h1>
+<h1>x402 or MPP: your agent pays per call</h1>
       <p>
-        SameDayDesk machine services settle exact Base USDC through x402 or native MPP. No API
-        key, subscription, or account is required. Discovery is not authorization, settlement,
-        demand, or revenue. Live catalogs are authoritative; this page does not freeze a tool count.
+        Paid tools your agent can call and pay for in the same request: exact USDC on Base through x402 or native MPP. No API key, subscription or account.
       </p>
+      <p>x402 and MPP both use HTTP 402 to return payment terms before a paid response. In x402 v2, the server sends PAYMENT-REQUIRED and the client replies with PAYMENT-SIGNATURE. MPP sends its challenge in WWW-Authenticate and accepts a payment credential in Authorization. Use the protocol your client supports.</p>
+      <p>Connect your assistant through MCP, or use HTTP directly, then follow the payment terms returned by the gateway: MCP is the tool connection, and the gateway sets the payment. Start with the unpaid quote and inspect its amount and recipient before approving anything.</p>
       <p>
         Practical jobs live on
         <a href="https://samedaydesk.com/for-agents">/for-agents</a>:
-        paid bounded <code>POST /extract/batch</code> observations, free offline comparison and
-        explicit buyer-record mapping, opt-in reuse of an already produced result, and one-shot
-        recurring page or record recipes with immutable priors.
-        Purchasing never requires publishing. Other named calls remain on the live inventory.
+        web extraction at 0.01 USDC a batch with <code>POST /extract/batch</code>, free local comparison and record mapping, reuse of results you already have, and recurring page and issue checks. Every other paid tool is in the live inventory.
       </p>
       <ul>
-        <li><a href="https://samedaydesk.com/for-agents">Practical agent jobs</a></li>
+        <li><a href="https://samedaydesk.com/for-agents">Web data and free tools for agents</a></li>
         <li><a href="https://agents.samedaydesk.com/api/actions">HTTP action catalog</a></li><li><a href="https://agents.samedaydesk.com/.well-known/x402">x402 resource manifest</a></li><li><a href="https://agents.samedaydesk.com/healthz">Health, prices, and protocol route counts</a></li><li><a href="https://agents.samedaydesk.com/mcp">Paid MCP</a></li><li><a href="https://agents.samedaydesk.com/llms.txt">Gateway llms.txt</a></li><li><a href="https://agents.samedaydesk.com/openapi.json">OpenAPI</a></li>
-        <li><a href="https://samedaydesk.com/x402/seller-conformance">Seller conformance proof</a></li>
-        <li><a href="https://samedaydesk.com/x402/verified">Inspected x402 route list</a></li>
+        <li><a href="https://samedaydesk.com/x402/seller-conformance">Seller audit</a></li>
+        <li><a href="https://samedaydesk.com/x402/verified">Routes we checked</a></li>
         <li><a href="https://samedaydesk.com/docs/x402-sdk/">x402 SDK integration reference</a></li>
       </ul>
     </noscript>

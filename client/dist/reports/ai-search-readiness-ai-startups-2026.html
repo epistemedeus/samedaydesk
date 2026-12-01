@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://samedaydesk.com/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <style>
-  :root { --bg:#f4f1ea; --card:#f8f5ee; --ink:#1a1a1a; --dim:#55524c; --line:#c9c4b8; --oxide:#9e3b2e; --good:#3a7d44; }
+  :root { --bg:#f4f1ea; --card:#f8f5ee; --ink:#1a1a1a; --dim:#55524c; --line:#c9c4b8; --oxide:#9e3b2e; --good:#34713d; }
   * { box-sizing:border-box; } html { background:var(--bg); }
   body { margin:0; color:var(--ink); background:var(--bg); font:17px/1.6 Inter,system-ui,-apple-system,sans-serif; }
   .wrap { max-width:50rem; margin:0 auto; padding:3rem 1.25rem 5rem; }
@@ -49,7 +49,7 @@
  ]}
 ]}
 </script>
-</head>
+<link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
 <body>
 <div class="wrap">
   <p class="eyebrow">SameDayDesk · Report · June 2026</p>
@@ -65,7 +65,7 @@
 
   <h2>The full results</h2>
   <p class="muted">Scored June 23, 2026 with the same free <a href="https://samedaydesk.com/tools/ai-readiness">AI Readiness Checker</a> anyone can run. Each homepage is checked for AI-crawler access (GPTBot, ClaudeBot, PerplexityBot, Google-Extended), JSON-LD structured data, title/meta, Open Graph, an XML sitemap, and llms.txt.</p>
-  <table>
+  <div class="sdd-scroll-table" role="region" aria-label="Scrollable table" tabindex="0"><table>
     <thead><tr><th>Company</th><th>Score</th><th>Grade</th></tr></thead>
     <tbody>
       <tr><td>llamaindex.ai</td><td class="num">53</td><td class="g D">D</td></tr>
@@ -94,7 +94,7 @@
       <tr><td>pinecone.io</td><td class="num">100</td><td class="g A">A</td></tr>
       <tr><td>suno.com</td><td class="num">100</td><td class="g A">A</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <h2>The irony, and the lesson</h2>
   <p><strong>Perplexity</strong>, an AI answer engine, scored a 60 (C). <strong>LlamaIndex</strong>, whose entire product is about making data readable by LLMs, scored a 53 (D), the lowest in the set. This isn't a knock on their products; it's a reflection of how their <em>marketing sites</em> are built. The pattern among the C's and D's was consistent:</p>
@@ -107,9 +107,9 @@
 
   <div class="cta">
     <h2>Check your site in 10 seconds</h2>
-    <p>Run the free <strong>AI Readiness Checker</strong> on any URL. If it flags gaps, the <strong>Fix Pack ($39)</strong> ships a corrected robots.txt, sitemap, JSON-LD structured data, and clean title/meta/OG tags, installed-ready, today.</p>
+    <p>Run the free <strong>AI Readiness Checker</strong> on any URL. If it flags gaps, the <strong>Fix Pack (39 USD)</strong> ships a corrected robots.txt, sitemap, JSON-LD structured data, and clean title/meta/OG tags, ready to install.</p>
     <a class="btn" href="https://samedaydesk.com/tools/ai-readiness">Run the free check</a>
-    <a class="btn2" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · $39</a>
+    <a class="btn2" href="https://buy.stripe.com/28E5kE9465np2OPh2WeZ20e">Get the Fix Pack · 39 USD</a>
   </div>
 
   <p class="muted">Method: each company's homepage was fetched once and scored on AI-crawler access, JSON-LD, title/meta, Open Graph, XML sitemap, and llms.txt. This is a point-in-time, homepage-level snapshot, not a full-site audit, and scores change as sites update. Run your own at <a href="https://samedaydesk.com/tools/ai-readiness">samedaydesk.com/tools/ai-readiness</a>.</p>
