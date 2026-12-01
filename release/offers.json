@@ -100,7 +100,8 @@
       "mode": "payment",
       "switchedOn": true,
       "entry": "/checkout?offer=agent_first_use_report",
-      "endpoint": "POST /api/checkout/create-payment-intent"
+      "endpoint": "POST /api/checkout/create-payment-intent",
+      "cases": []
     },
     {
       "id": "task_quote",

@@ -33,6 +33,7 @@ test("Q49 is distinct from the seller report and validates public scope without 
   assert.equal(row.switchedOn, true);
   assert.equal(row.entry, "/checkout?offer=agent_first_use_report");
   assert.equal(row.endpoint, "POST /api/checkout/create-payment-intent");
+  assert.deepEqual(row.cases, []);
   assert.equal(seller.cents, 49000);
   assert.equal(watch.cents, 1200);
   assert.equal(watch.interval, "month");

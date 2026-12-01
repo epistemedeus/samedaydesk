@@ -12,7 +12,7 @@
     "client/src/data/receipts.json": "09c3e7065672b8d62a3a5fbc1641ad170aea74c1a88c0ba48b86e5143f737821",
     "package-lock.json": "e925a74416eb507923c5dd5130919c0f1bd67a52141b80d84c2cf1cc0fadac59",
     "package.json": "b3f17960de279ab0c884d984ebc97a40351806c4f4a3d6d9dbf1c5112eca8a25",
-    "release/offers.json": "99a81e07aedef004f3cca4f0658efc67164cc15ef8c99e1dfa2f69fe4a535d71",
+    "release/offers.json": "0d49c8851c67ec633255cf7ec76c704da846f0cb7389d7ba8803f244299068c7",
     "server/app.js": "115a754160109be6c115a047699281563c0ad15601ed90d8378e363ad33b1176",
     "server/contributor-desk-host.mjs": "a491467e92ea0de1f931dbdd53b0b83f3819e8a6cc8c9c10533820761e7956cb",
     "server/foundry/activation/remote-private-journey.mjs": "d0ea01701c3e598a4358509b7f52d90313c30d498ab2c583d57f2db0236a940c",
