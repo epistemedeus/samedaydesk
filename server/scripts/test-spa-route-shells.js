@@ -44,6 +44,7 @@ const DECLARED_REACT_ROUTES = Object.freeze([
   "/x402",
   "/x402/seller-conformance",
   "/x402/verified",
+  "/first-use-report",
   "/for-agents",
   "/for-agents/record-repeat",
   "/for-agents/distribution-repair",
@@ -184,7 +185,7 @@ test("catalog is exact, unique, and sufficient to add another public SPA route",
   assert.deepEqual(
     SPA_ROUTE_SHELLS.map((route) => route.path),
     [
-      "/x402", "/x402/seller-conformance", "/x402/verified", "/tools/ai-readiness", "/for-agents",
+      "/x402", "/x402/seller-conformance", "/x402/verified", "/tools/ai-readiness", "/first-use-report", "/for-agents",
       "/receipts",
       "/for-agents/record-repeat",
       "/for-agents/distribution-repair",
@@ -375,6 +376,9 @@ test("generator derives route shells from the built index.html without rewriting
   assert.match(verified.noscript, /Every paid route, checked as an agent meets it/);
   const tool = inspectHtmlShell(readFileSync(shellFilePath(dist, "/tools/ai-readiness"), "utf8"));
   assert.match(tool.noscript, /Free, with no signup or email/);
+  const firstUse = inspectHtmlShell(readFileSync(shellFilePath(dist, "/first-use-report"), "utf8"));
+  assert.match(firstUse.noscript, /\/checkout\?offer=agent_first_use_report">Order the report, 49 USD/);
+  assert.match(firstUse.noscript, /github\.com\/VishAlgoDev\/praman-desk\/issues\/1/);
   for (const routePath of ["/login", "/signup", "/dashboard", "/checkout"]) {
     const item = written.find((entry) => entry.path === routePath);
     assert.equal(inspectHtmlShell(readFileSync(join(dist, item.relativeFile), "utf8")).robots, "noindex,follow");
