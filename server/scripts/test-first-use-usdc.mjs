@@ -271,6 +271,7 @@ test("the configured SDS consumer settles the 49 USDC report and existing 490 US
   assert.equal(cancels, 1);
   assert.equal(opened.orderId, orderIdForPaymentIntent({ id: card.paymentIntentId }));
   assert.equal(opened.clientSecret, undefined);
+  delete process.env.SDS_AGENT_FIRST_USE_REPORT_USDC;
   assert.equal((await (await api(walletPath, { body: stage })).json()).paymentUrl, opened.paymentUrl);
   assert.equal(cancels, 1);
   assert.equal((await gateway.read(opened.paymentUrl + "/wallet?return=/dashboard")).status, 200);
