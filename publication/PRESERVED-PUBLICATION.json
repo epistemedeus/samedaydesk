@@ -3,8 +3,8 @@
   "consumedBeforeServe": true,
   "completeRoot": true,
   "site": "sds",
-  "compositionCommit": "b8c76dcc379d12a328e38b842ea1f25dc3d201ff",
-  "preservationCommit": "564e25d7b724ba3c8dfd207f42cf067f3a451c17",
+  "compositionCommit": "54e9df77870b80bcbd07852bfb7322b6a3962e29",
+  "preservationCommit": "42ad1bdeff4fec52acbdaf6c783a8c641d21eb71",
   "members": [
     [
       "603435dfca216cef3eb7a0f5548d3475.txt",
@@ -22,99 +22,159 @@
       "e8b57169946386d6493a772438716d381812e24edc75ccbddcad4e71ce34dc61"
     ],
     [
-      "assets/AiReadiness-BRse50_y.js",
-      7630,
-      "28530139a509fdb84f36f7e832f6cf9f43db6b6114c5e62c8daaf0a725ab26dc"
+      "assets/AiReadiness-CC_ho7Or.js",
+      6212,
+      "73d85387b59715ba744843345f93e2697f70be9439f8db3ef51f8bdcc4186899"
     ],
     [
-      "assets/AiReadiness-BVeNjiwj.css",
-      4717,
-      "e2c9203643c17fd7961a221008a2b5d01d51578ca06643633d95a7236548b29d"
+      "assets/AiReadiness-DjnsCsWe.css",
+      4838,
+      "ccfa74ece7da28156efa7f1a3fdf523684f8dec416f65a9545b8bd91487dea5d"
     ],
     [
-      "assets/Auth-DNZxRYZl.js",
-      4969,
-      "ede9a175a103f3780ca87d6b1851f8de6e66ef0c4706da1d1e210b2e9998a8d4"
+      "assets/Auth-BgWHAqth.css",
+      3637,
+      "e21140a743b1b582cd6b30f8b92c8beb3b2507af52be3603b83f19fbfade6df8"
     ],
     [
-      "assets/Auth-Db0UtxwZ.css",
-      3585,
-      "d0bd681fdb013caf6b32c64afad72d5752fdc517a972e3cae044bf6bf043c45e"
+      "assets/Auth-BodofvRV.js",
+      5110,
+      "4729d9b884e4364a7d5e8dc9a8f02c0f5f7becc05faedaf074927885dfe94fbe"
     ],
     [
-      "assets/Checkout-BhBcHndr.js",
-      20991,
-      "dbce55b8e882183b3a435f3d4ea5fb209c3c78067e01e91d3ec00c2b528beeac"
+      "assets/Checkout-DqV29jcW.css",
+      3905,
+      "b674b7a5be40f368fd878fabcd3b7c5c3b607b105619224018c3977c38dfd9cf"
     ],
     [
-      "assets/Checkout-CqFKGKT_.css",
-      3283,
-      "2208ccf9ebde67a13f16377f65cf6cf196654f0bb17512dd889f7693cf3d7c4b"
+      "assets/Checkout-DqhhS1gn.js",
+      27051,
+      "268d4b97ce92b9c06444c74efeb0e160fe43aba530bf20cf35dcae8f8829ea45"
     ],
     [
-      "assets/ConsumerRepeat-mpAfg0ph.js",
-      5667,
-      "d66636e22b019ce8ac62bb052422873e3657802059c54623d2eede333d56f0fb"
+      "assets/ConsumerRepeat-B5EqbV87.js",
+      5764,
+      "208c6c923efa48539fc2ce8c349b8d661ad0151e89228508656cb84b11675f4b"
     ],
     [
-      "assets/Dashboard-BPzdfRzK.js",
-      2752,
-      "2c47674941c2ee61e269124da34d92bf546310c1a4dfd7841361629373b1fb9f"
+      "assets/Dashboard-BJE7dfMe.js",
+      4473,
+      "12b6c7d9dc744608aca582f9dd936c627056f8d92e2da98cf4042685f16e3dbe"
     ],
     [
-      "assets/Dashboard-ClmNNtmY.css",
-      2400,
-      "53f5d865b32b9e8d5eaf2da5ecea292880739c518a794105254b690a556623ef"
+      "assets/Dashboard-zPMCzLbP.css",
+      2918,
+      "0301b573bb5858379ddbe761ee380d9e821fd816ea4eafa3814ee8c71abad986"
     ],
     [
-      "assets/DistributionRepair-B1vse882.js",
-      3938,
-      "249b4940afee67cf287015bac2caba30a288a99bc9936ad948141c9ed4801817"
+      "assets/DistributionRepair-kAjxwtNj.js",
+      4010,
+      "dd3fa06f9da2188a0df87a257d4278edaf175412d18df26c96f5830f62648d0e"
     ],
     [
-      "assets/ForAgents-OQqxYeo4.js",
-      15142,
-      "eb0e7211b4a9e507f8ca1f2453fe43e3055b4e5b4a6f496ba69912f11c2f3a16"
+      "assets/FirstUseReport-BLVl1YiF.js",
+      10653,
+      "025086af4a781cbf8c5b8609d880e061141f8b2dd9e486a89093be144939aa2f"
     ],
     [
-      "assets/Mcp-Brhc_FLF.js",
-      15277,
-      "922c1eded482301af4342fa46ae39f5db63d396b78712b597882436612df1196"
+      "assets/FirstUseReport-J4qT4yRX.css",
+      4224,
+      "4f0dc8495a8a0f6f7ea7a3f4dbb4dac962d2a79381a968c00debd875db342d7a"
     ],
     [
-      "assets/Mcp-DWMVXEt5.css",
-      5424,
-      "e11ab19285c5e18ebaca4c8e884d3a7c0be9a45c49894319203beb36330570bc"
+      "assets/ForAgents-DtbXsc_R.js",
+      16432,
+      "a32185e47a601d1753691fa667b3b232ba05e2165d77fea824d55d39e13d005f"
     ],
     [
-      "assets/Mcp.module-B4i-w-t8.js",
-      33189,
-      "d564d2f4dd86c86e305748ff9c9e624a62cf32b1a87e14010afc263c7c33655a"
+      "assets/Landing-BcVa0VJX.js",
+      29926,
+      "e131ef550ed8a7ce28a5e007fb0c9af653ec039cc70eacc683cc63006f3fa6bb"
     ],
     [
-      "assets/RecordRepeat-CWlDYj98.js",
-      4715,
-      "66ee0a92b3a6322174ecf6532fa3ab930212386881585bda4d622d90a44612f2"
+      "assets/Landing-Dp5jU9rb.css",
+      27446,
+      "ee51352aa241649f6dd8b33eeba802c4a888662a4054e821c390b9ac0a11196f"
     ],
     [
-      "assets/SellerConformance-BGvhiNs2.css",
-      4750,
-      "857ca9d0a9b40255d35ebde46a74ac28699e005a15599cc4efc7c4ee853d0754"
+      "assets/Legal-BNfvZaiO.js",
+      6355,
+      "0b8335654613cf6e5a1326e470053299ab7119bc2dd4ed6a4ed6050765e9c51f"
     ],
     [
-      "assets/SellerConformance-sS4kzbFk.js",
-      38320,
-      "b4cc84a9cd8d02ef52354b1b5b20ef9bd8592d1368696641820b0003eb653d2c"
+      "assets/Legal-_U8yUP1K.css",
+      854,
+      "64f5c8b3249eb12873ff91e4b935a4ca8be603e588c2143cb26c08480b5274f7"
     ],
     [
-      "assets/UsefulJobs-DSmxC8iR.js",
-      9396,
-      "5691f3c14c997471653f48f2b13d5789ec98e61d66157b19d8c2af12dc4b8a2e"
+      "assets/Mcp-C-Oaa-Q5.css",
+      9112,
+      "478500cfcae27e1d62d55fce746fa831bed3c859cb42e4b89c6d65ecb63599a6"
     ],
     [
-      "assets/VerifiedRoutes-BiGCqsE4.js",
-      5816,
-      "2e64a316b1890f97553529f56421255c31b0e1c1ea0016c7e1c26d2da54a9666"
+      "assets/Mcp-DJNmuLRL.css",
+      6425,
+      "b0effe6f94fda770a9e2f9a514a6062a3facde5c0de4b42bcb25ca9480c1e634"
+    ],
+    [
+      "assets/Mcp-r3UVqErU.js",
+      22041,
+      "673d6689b54d55177e50a056348fb1cc0f5c6fabfaa7bb921d63182f3c51dfa2"
+    ],
+    [
+      "assets/Mcp.module-BXYnPS2s.js",
+      990,
+      "46557f88ac613f15120ce1247719e4f7463e31b636b523a8e394583d69f15b06"
+    ],
+    [
+      "assets/ReceiptPage-C4yj7akx.js",
+      7835,
+      "81dedd36efe107002be68298bb532b51eb25762e21256ccc8a6e3b5002899435"
+    ],
+    [
+      "assets/ReceiptPage-J3VHCO8U.css",
+      5029,
+      "442c7305a34df7f9840621d80d6e577f43011f6eb6cf109365e838f609987fd9"
+    ],
+    [
+      "assets/Receipts-D3vxMvWF.css",
+      5754,
+      "142530bedb6a462d5d8adffeb4c39e25179db417bba5d411be4c29656322ee65"
+    ],
+    [
+      "assets/Receipts-vIycxHn0.js",
+      5768,
+      "4fddf8d9bcfef1088db2d1b13afbe5de3351b75cd8eed8f0507da984f1f8de0a"
+    ],
+    [
+      "assets/RecordRepeat-DA5pp7aa.js",
+      4792,
+      "0ef8f74ca0d389448029445fa20b1fd9c4d04b3f018258e723218c6698073421"
+    ],
+    [
+      "assets/SellerConformance-C8oPVgvM.css",
+      4847,
+      "a8bf7f491deb3b2efdfd243bb53d74ffd8a74a11e202c5af742bdaf78997cc79"
+    ],
+    [
+      "assets/SellerConformance-tBnoirq6.js",
+      33978,
+      "0e79e82f778b80615ca92c6b68df382ab650dbb9fb36364e023d26fe9bee12b1"
+    ],
+    [
+      "assets/SellerConformance.module-BeEAQwfL.js",
+      668,
+      "29a5e2797038b9cfbdff729b6ce0bc9d52fd75414a24007c1f5d8f1e6e0f2c73"
+    ],
+    [
+      "assets/UsefulJobs-DyomSHDP.js",
+      9510,
+      "deea37f4287aab5453025cc00a239a493931e12831d4a1b94edd620e0fd64984"
+    ],
+    [
+      "assets/VerifiedRoutes-DsWz5umM.js",
+      5612,
+      "88ccd6f85b56ed4f4052106d928aba53f487b161150b8b39eb350bcdf811066e"
     ],
     [
       "assets/VerifiedRoutes-T99P-2hz.css",
@@ -122,19 +182,34 @@
       "393e95103b8ff4a9ae82c062362e3927e9b0e469b8ce7657b3b3299c556bd409"
     ],
     [
-      "assets/dist-DVGv87Pd.js",
-      201274,
-      "c6f70a49ad22ed26a3a4ecebf16e0b683d009ab6318c0f3f18eb37b4e533c76b"
+      "assets/auth-BD4i5NQy.js",
+      51182,
+      "fde6aeb998a24c2e9ed96bc3e0ce2ffbc21aade8a403eea85bd01d4648ff7769"
     ],
     [
-      "assets/index-D-5vxndy.css",
-      33113,
-      "57b1c93b82ecf0ed7b8bc026a813c97430869b88caa5fec267fc9f46a68c816e"
+      "assets/dist-WbMxtPDX.js",
+      201283,
+      "9aed093121f2b3fedda2c821f347d6810a8fc8f97dfd54dc1fa131f01aba867f"
     ],
     [
-      "assets/index-Dnpco8oJ.js",
-      419424,
-      "ce2884f7d3d13972b4c22da5c775e7a32e32d75748b3457c9130ed18748234b5"
+      "assets/freeCheck-DOs7h4LU.css",
+      2430,
+      "c4d7b8dc7f2554f3e6d0e6ec899333b03f5cd04f75357a9760e2e1a6e3d484ee"
+    ],
+    [
+      "assets/freeCheck-kheskorg.js",
+      6185,
+      "cecef1f977752f16e780e412b2f253b2e0ec3b54d98dbf41d0cef2bfd5f288b8"
+    ],
+    [
+      "assets/index-CKg1GdiK.css",
+      30202,
+      "4f233f630bbd17f12c4202b08ed6655b1bda1120aec7efa85811f5c9c297b59d"
+    ],
+    [
+      "assets/index-tKzhsT2j.js",
+      227075,
+      "aca41d023196c462a6a163b7e0f4cbaa6b9631f162a2d92899c32c7d0ead4f4f"
     ],
     [
       "assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
@@ -195,6 +270,26 @@
       "assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2",
       7504,
       "2288795da89dd97e648954b96e22b4501bd85dfc453264460b252f888b582ca2"
+    ],
+    [
+      "assets/lenis-BkUOK2NB.js",
+      17610,
+      "b89cdc3499dc1673a3ec3eb68afebad9008442ea431632ec4a1a89cbf6f7c082"
+    ],
+    [
+      "assets/machineEntry-r_tcxGpH.js",
+      32267,
+      "0cd05a5f7f817df5d1924f7036e64eb502e04166550e1efab9d3f7f2aba84967"
+    ],
+    [
+      "assets/preload-helper-zJ_50EbN.js",
+      1193,
+      "0c88c6aaef07b19239a2eac9faef82584f9e733114f85dc190e98dcea60b1753"
+    ],
+    [
+      "assets/receipts-izo1KCWi.js",
+      93351,
+      "4db5302605aeccc1045424cfdfa7c6f385792f7c402336c9d22b332283029513"
     ],
     [
       "assets/sellerResolvedCases-Au7XRUyH.js",
@@ -260,6 +355,241 @@
       "discovery/useful-jobs.json",
       8563,
       "0736a2460b1179fa1ab957af67a38d3b3b3d99d1dd133965ae39e3411baa1890"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api.png",
+      63063,
+      "b6c1ba252a8d0e2b16960418e8ba500a177d8621dc81d40199e5715d51803b8c"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/package-root.png",
+      72314,
+      "556629f5ea89d2a2c7b175d01c71d5384813231c1e7372094c231d0e5fb99022"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-build-cache.png",
+      78038,
+      "00ea906039e456dc5f9a3b849b3394df205e02a8c1a29dfb89bdfdb991b1e45d"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-build-versionhack.png",
+      91841,
+      "1155a357d876a8e343f8c54cc6554ce497a81a9954d4b6d14350ef9ec969277c"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-build.png",
+      62632,
+      "718be9bcb7d1786cc8d54bd5c9276baf518297a51d459705f9955caa75c1f09d"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-astutil.png",
+      68248,
+      "5f58d53c95d3dab28766d6c4c9028f9477304588315e1e12c919fc742ea4f2d8"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-errlist.png",
+      67975,
+      "bd6edae006ea07e10f678153eea3ca8c3c4ffeb8bdbed3abf028d0dd02c79bea"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-filter.png",
+      66862,
+      "83028eff81f3958bfcecd21395d4704709f924a63fffddc5c094d9f115710e10"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-gopherjspkg.png",
+      77611,
+      "312f23458e92978cc777da37ed9d8a69cc9fda2bcc9e425a4f82d91a5389b818"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-incjs.png",
+      67625,
+      "53bf846374d712371c7b1d0888e075eae1aaeea0f648eb1c87bb7c91dfe79331"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-linkname.png",
+      69656,
+      "a629dc895e1268de4af5c2aa59bbe034b669e60d9e7c392322f8a6ae910a7124"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-natives.png",
+      72032,
+      "5d1024d3e36f3fbe1e7b3e35d969c88696219d6cfa6274876892a1c2bc4c4a9c"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-prelude.png",
+      69229,
+      "fdb867e9c533059a8ab19229234e0de5e9b7d8d1e5a13a14496cd7af02c95d1c"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-sources.png",
+      69749,
+      "92eb82521726bd71681754945a26aea6f827c0128c41bc59b5f1cf10d198d048"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler-typesutil.png",
+      70306,
+      "9b0f3815cb6b3332590d8c6bf348387976742f9523927075e38f9ade9b968723"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-compiler.png",
+      65286,
+      "7160975774ce2b1917d338a9b7c8005fa5b10aad0a672f91e678e8b21a78d773"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-js.png",
+      65631,
+      "eaa83ed666372b5a6023aac181467c267dd13d2c9c79d59745d810e6d324a6a7"
+    ],
+    [
+      "docs-lab/gopherjs/_og/api/pkg-nosync.png",
+      62434,
+      "89759138e409d91428f4f109b7b0f233d602d88dbfdb9347fcdbce397493f58d"
+    ],
+    [
+      "docs-lab/gopherjs/_og/introduction.png",
+      76633,
+      "f157d4fd574fdd9ce7794c44da2ec0a3e825614e400011c5ffeed4a463da1b9f"
+    ],
+    [
+      "docs-lab/gopherjs/api.html",
+      29828,
+      "d2f6543639c8b05a3ad78e125bf97060efcacf641b88a2e995b2b0a9b49a704c"
+    ],
+    [
+      "docs-lab/gopherjs/api/package-root.html",
+      24994,
+      "d15e909e45df50b7e9110aea4856e7bcd70decb6a78491ca6e2c1c7509204ad0"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-build-cache.html",
+      47925,
+      "99634ea790e45d19a87f644707f8a30c439d4c5549feb36e75f5bf048a433123"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-build-versionhack.html",
+      27823,
+      "15742d5ed568748de29d89e3c81404a70e85f5d58ec929a3fc6dc5d8e9492b1b"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-build.html",
+      74375,
+      "da5ae1140f184f9a82dc0bbed6aa738eb3e8554c8e0b4bac8b79b9bc2ac1f52b"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-astutil.html",
+      45189,
+      "0c4716a39a0391fb18836d2611fd01c44471713be21b7757852ea19f7c617011"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-errlist.html",
+      35353,
+      "3f0dad8d15c60f3e8c0979f9b9b696b1d5e1d5f0507d5fd6bce6e225b328a53c"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-filter.html",
+      28773,
+      "037c476fa97aeed842fdf368ee1e7f1e85b4cef1b5681c99c632fc3c7272087c"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-gopherjspkg.html",
+      31659,
+      "8d0848f76c970c06eb50c3cfc54c4bb572a1fd0d6909217dcc2c0d8ae1d29276"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-incjs.html",
+      34723,
+      "22c553e356d19a556f1cdbe41d4fa8255317b37738609ba4f5c89d50b13486df"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-linkname.html",
+      36711,
+      "8a986ec32fce782dad862663428a978616f1dfba003a557b0199dd26ae609374"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-natives.html",
+      29358,
+      "ecfbd3f0f36c74f3eb69f032a8ae35cb502acec381161f03c412efa1cc627ed1"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-prelude.html",
+      31178,
+      "e56c182827cd7b8cce47428d4b8ed9568c520738d50b57dd57b6d116148de3fe"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-sources.html",
+      47834,
+      "3c2c5034704332f6682c3c29d238ed31e43b1236c931026e90df94d916f95a6f"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler-typesutil.html",
+      55471,
+      "79ea69c6c160662d1e4dc377307d02cb0df674072dafe11e48dafd4720fa9e6b"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-compiler.html",
+      73191,
+      "ebbeb797db12d836b18274615cd70a72807da8cff64abd6dfecbf23e4ab7bf1d"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-js.html",
+      63606,
+      "a9f76165e0b90b3c1b02151681db18edafd6a6d952c192df53cfdc9887847afa"
+    ],
+    [
+      "docs-lab/gopherjs/api/pkg-nosync.html",
+      53596,
+      "2b5f6ce244236d2e611f42d232664cc6fc0393c909046a945d00dce8f51d6ad2"
+    ],
+    [
+      "docs-lab/gopherjs/index.html",
+      22578,
+      "84711d954932449103019016bcda8fd87dca8992115245c4ec9b488094eb93d7"
+    ],
+    [
+      "docs-lab/gopherjs/introduction.html",
+      22578,
+      "84711d954932449103019016bcda8fd87dca8992115245c4ec9b488094eb93d7"
+    ],
+    [
+      "docs-lab/gopherjs/llms-full.txt",
+      74146,
+      "b6ef8d367964e15f4a712b74b8c398263656ed21bfe1e3e33f2f51717245cee5"
+    ],
+    [
+      "docs-lab/gopherjs/llms.txt",
+      2511,
+      "79d8c8fd27bbf0469f54125dbd31b900eeacba68467fe0c70da0536f68b13a11"
+    ],
+    [
+      "docs-lab/gopherjs/search-index.json",
+      95736,
+      "b9e8b1e2b178b8242ded89fdf273dca6c8d0f618cf5bbab7f55e6dc8bc6eb8b2"
+    ],
+    [
+      "docs-lab/gopherjs/sitemap.xml",
+      1899,
+      "19b1922606dc1b70e761f9f72a975c2267a7e8733cf5f8eef61d48340a76e744"
+    ],
+    [
+      "docs-lab/gopherjs/sourcey.css",
+      246536,
+      "1866a011db20824df0973ea934645eeba7a1ab5051ceea2c21364b0fcb8f6797"
+    ],
+    [
+      "docs-lab/gopherjs/sourcey.js",
+      17876,
+      "c330659b2796cabbe770d28a951a2ea332423788568294fa31700599d2d9b874"
+    ],
+    [
+      "docs-lab/openscan/index.html",
+      8808,
+      "91042509694e72f4a86f12dbaadff3c491156fd42a94f0938f6d7a18048efd38"
+    ],
+    [
+      "docs-lab/openscan/llms.txt",
+      2220,
+      "60d6a28bc1ba91068190eea7bbd41fab66770c7ececcb305b86ee58532a592c6"
     ],
     [
       "docs/ai-readiness/_og/guides/checks.png",
@@ -463,13 +793,13 @@
     ],
     [
       "docs/rust-itertools/doctests.html",
-      1515221,
-      "a1c62a2adc961c4a10cf84fbe76f9b5262136f504cccb3e89e5ffae031d86d15"
+      1515537,
+      "f30f6ab4dd4e5ecf38c54b5327e996a5c4f2e70ea2500f6234d5a1f50d977d80"
     ],
     [
       "docs/rust-itertools/index.html",
-      71584,
-      "151efeffe321a0c8edd20b43828a4433a178fe85fffeedb2f28a220c7f46c8d6"
+      71920,
+      "4f12f031744cb09d1b75d08c50d54289ce6df15d16282f24fdaafb28ebe3187f"
     ],
     [
       "docs/rust-itertools/llms-full.txt",
@@ -483,28 +813,28 @@
     ],
     [
       "docs/rust-itertools/pkg-itertools-itertools-structs.html",
-      71584,
-      "151efeffe321a0c8edd20b43828a4433a178fe85fffeedb2f28a220c7f46c8d6"
+      71920,
+      "4f12f031744cb09d1b75d08c50d54289ce6df15d16282f24fdaafb28ebe3187f"
     ],
     [
       "docs/rust-itertools/pkg-itertools-itertools-traits.html",
-      16931,
-      "cec310c037515c45a26c1fb4b965f4892514d89729f24b42a08b0cb150b75cdd"
+      17247,
+      "257f0d4b3bc782605bc82904d07f1a6972bb3ad91709ae67a5e0079b84f11edb"
     ],
     [
       "docs/rust-itertools/pkg-itertools-itertools.html",
-      1952147,
-      "5dba7a7092290f0a2918c54af19cfa32b68dc75016187494d2a4ab3c8346ce40"
+      1955460,
+      "79d41ac2ebf192f8927f41ddded86ad7a07d0e5cac9274a1758e62971734581a"
     ],
     [
       "docs/rust-itertools/pkg-itertools.html",
-      17409,
-      "ab43dfbb2d142541e4c6ca05f0f40a723ebafb2aad0e849012f48fe8cd17f36c"
+      17745,
+      "c689eacfba7e67656778bed81ae08e4a91382eb249fbca33e57880edec131a3e"
     ],
     [
       "docs/rust-itertools/search-index.json",
-      172131,
-      "70cfdba2d649dd8c79d84b55ce83e2b81a35501e35dfb5a2e7944e1ec68dd8a1"
+      172159,
+      "ab187ebb7130b5f74945e3d4f2cfe87edf2fbeefae32081b668d7e12834bb54e"
     ],
     [
       "docs/rust-itertools/sitemap.xml",
@@ -520,6 +850,11 @@
       "docs/rust-itertools/sourcey.js",
       17365,
       "223bc7087a3ad0fce75d55d8d29e6523e0629e6af90b6caa0c2cae256af4c7d0"
+    ],
+    [
+      "docs/x402-sdk/_og/api.png",
+      68486,
+      "9fb610fba59a6fd694c48b14ae33d9610243ab8a16a4e7b7e90f06625fc0faa9"
     ],
     [
       "docs/x402-sdk/_og/api/package-root.png",
@@ -707,11 +1042,6 @@
       "e65b91b1409341e1fe23803f9e40203c09f7e17867a9dd6433177c425f7c25b9"
     ],
     [
-      "docs/x402-sdk/_og/api.png",
-      68486,
-      "9fb610fba59a6fd694c48b14ae33d9610243ab8a16a4e7b7e90f06625fc0faa9"
-    ],
-    [
       "docs/x402-sdk/_og/go-quickstart.png",
       90110,
       "08383879c290be303375c5ea26d81cc94eea5836433adbcb01971d9ad357d991"
@@ -735,6 +1065,11 @@
       "docs/x402-sdk/_og/version-and-scope.png",
       84885,
       "00242a7d0355358c8e37b97ec03155b898848c8a544f66168b346dfaa25796e7"
+    ],
+    [
+      "docs/x402-sdk/api.html",
+      44605,
+      "a9d8b01585637c30c11e5b0214b051e7a1147538577b9fc50b21d00067b4de9a"
     ],
     [
       "docs/x402-sdk/api/package-root.html",
@@ -922,11 +1257,6 @@
       "a8a673d292a798551511a6583fab1108667b50d2309dba519ce66fc332b87836"
     ],
     [
-      "docs/x402-sdk/api.html",
-      44605,
-      "a9d8b01585637c30c11e5b0214b051e7a1147538577b9fc50b21d00067b4de9a"
-    ],
-    [
       "docs/x402-sdk/go-quickstart.html",
       25076,
       "0014a4b00a599324dc01d7cc36c0eb9027cb8668d6679726bf51bf2e31856347"
@@ -985,241 +1315,6 @@
       "docs/x402-sdk/version-and-scope.html",
       25091,
       "154ebae7b5240fedfe62e8bb438f732592c3d800e9b8fc8600cf89248038c922"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/package-root.png",
-      72314,
-      "556629f5ea89d2a2c7b175d01c71d5384813231c1e7372094c231d0e5fb99022"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-build-cache.png",
-      78038,
-      "00ea906039e456dc5f9a3b849b3394df205e02a8c1a29dfb89bdfdb991b1e45d"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-build-versionhack.png",
-      91841,
-      "1155a357d876a8e343f8c54cc6554ce497a81a9954d4b6d14350ef9ec969277c"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-build.png",
-      62632,
-      "718be9bcb7d1786cc8d54bd5c9276baf518297a51d459705f9955caa75c1f09d"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-astutil.png",
-      68248,
-      "5f58d53c95d3dab28766d6c4c9028f9477304588315e1e12c919fc742ea4f2d8"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-errlist.png",
-      67975,
-      "bd6edae006ea07e10f678153eea3ca8c3c4ffeb8bdbed3abf028d0dd02c79bea"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-filter.png",
-      66862,
-      "83028eff81f3958bfcecd21395d4704709f924a63fffddc5c094d9f115710e10"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-gopherjspkg.png",
-      77611,
-      "312f23458e92978cc777da37ed9d8a69cc9fda2bcc9e425a4f82d91a5389b818"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-incjs.png",
-      67625,
-      "53bf846374d712371c7b1d0888e075eae1aaeea0f648eb1c87bb7c91dfe79331"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-linkname.png",
-      69656,
-      "a629dc895e1268de4af5c2aa59bbe034b669e60d9e7c392322f8a6ae910a7124"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-natives.png",
-      72032,
-      "5d1024d3e36f3fbe1e7b3e35d969c88696219d6cfa6274876892a1c2bc4c4a9c"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-prelude.png",
-      69229,
-      "fdb867e9c533059a8ab19229234e0de5e9b7d8d1e5a13a14496cd7af02c95d1c"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-sources.png",
-      69749,
-      "92eb82521726bd71681754945a26aea6f827c0128c41bc59b5f1cf10d198d048"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler-typesutil.png",
-      70306,
-      "9b0f3815cb6b3332590d8c6bf348387976742f9523927075e38f9ade9b968723"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-compiler.png",
-      65286,
-      "7160975774ce2b1917d338a9b7c8005fa5b10aad0a672f91e678e8b21a78d773"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-js.png",
-      65631,
-      "eaa83ed666372b5a6023aac181467c267dd13d2c9c79d59745d810e6d324a6a7"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api/pkg-nosync.png",
-      62434,
-      "89759138e409d91428f4f109b7b0f233d602d88dbfdb9347fcdbce397493f58d"
-    ],
-    [
-      "docs-lab/gopherjs/_og/api.png",
-      63063,
-      "b6c1ba252a8d0e2b16960418e8ba500a177d8621dc81d40199e5715d51803b8c"
-    ],
-    [
-      "docs-lab/gopherjs/_og/introduction.png",
-      76633,
-      "f157d4fd574fdd9ce7794c44da2ec0a3e825614e400011c5ffeed4a463da1b9f"
-    ],
-    [
-      "docs-lab/gopherjs/api/package-root.html",
-      24994,
-      "d15e909e45df50b7e9110aea4856e7bcd70decb6a78491ca6e2c1c7509204ad0"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-build-cache.html",
-      47925,
-      "99634ea790e45d19a87f644707f8a30c439d4c5549feb36e75f5bf048a433123"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-build-versionhack.html",
-      27823,
-      "15742d5ed568748de29d89e3c81404a70e85f5d58ec929a3fc6dc5d8e9492b1b"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-build.html",
-      74375,
-      "da5ae1140f184f9a82dc0bbed6aa738eb3e8554c8e0b4bac8b79b9bc2ac1f52b"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-astutil.html",
-      45189,
-      "0c4716a39a0391fb18836d2611fd01c44471713be21b7757852ea19f7c617011"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-errlist.html",
-      35353,
-      "3f0dad8d15c60f3e8c0979f9b9b696b1d5e1d5f0507d5fd6bce6e225b328a53c"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-filter.html",
-      28773,
-      "037c476fa97aeed842fdf368ee1e7f1e85b4cef1b5681c99c632fc3c7272087c"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-gopherjspkg.html",
-      31659,
-      "8d0848f76c970c06eb50c3cfc54c4bb572a1fd0d6909217dcc2c0d8ae1d29276"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-incjs.html",
-      34723,
-      "22c553e356d19a556f1cdbe41d4fa8255317b37738609ba4f5c89d50b13486df"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-linkname.html",
-      36711,
-      "8a986ec32fce782dad862663428a978616f1dfba003a557b0199dd26ae609374"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-natives.html",
-      29358,
-      "ecfbd3f0f36c74f3eb69f032a8ae35cb502acec381161f03c412efa1cc627ed1"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-prelude.html",
-      31178,
-      "e56c182827cd7b8cce47428d4b8ed9568c520738d50b57dd57b6d116148de3fe"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-sources.html",
-      47834,
-      "3c2c5034704332f6682c3c29d238ed31e43b1236c931026e90df94d916f95a6f"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler-typesutil.html",
-      55471,
-      "79ea69c6c160662d1e4dc377307d02cb0df674072dafe11e48dafd4720fa9e6b"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-compiler.html",
-      73191,
-      "ebbeb797db12d836b18274615cd70a72807da8cff64abd6dfecbf23e4ab7bf1d"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-js.html",
-      63606,
-      "a9f76165e0b90b3c1b02151681db18edafd6a6d952c192df53cfdc9887847afa"
-    ],
-    [
-      "docs-lab/gopherjs/api/pkg-nosync.html",
-      53596,
-      "2b5f6ce244236d2e611f42d232664cc6fc0393c909046a945d00dce8f51d6ad2"
-    ],
-    [
-      "docs-lab/gopherjs/api.html",
-      29828,
-      "d2f6543639c8b05a3ad78e125bf97060efcacf641b88a2e995b2b0a9b49a704c"
-    ],
-    [
-      "docs-lab/gopherjs/index.html",
-      22578,
-      "84711d954932449103019016bcda8fd87dca8992115245c4ec9b488094eb93d7"
-    ],
-    [
-      "docs-lab/gopherjs/introduction.html",
-      22578,
-      "84711d954932449103019016bcda8fd87dca8992115245c4ec9b488094eb93d7"
-    ],
-    [
-      "docs-lab/gopherjs/llms-full.txt",
-      74146,
-      "b6ef8d367964e15f4a712b74b8c398263656ed21bfe1e3e33f2f51717245cee5"
-    ],
-    [
-      "docs-lab/gopherjs/llms.txt",
-      2511,
-      "79d8c8fd27bbf0469f54125dbd31b900eeacba68467fe0c70da0536f68b13a11"
-    ],
-    [
-      "docs-lab/gopherjs/search-index.json",
-      95736,
-      "b9e8b1e2b178b8242ded89fdf273dca6c8d0f618cf5bbab7f55e6dc8bc6eb8b2"
-    ],
-    [
-      "docs-lab/gopherjs/sitemap.xml",
-      1899,
-      "19b1922606dc1b70e761f9f72a975c2267a7e8733cf5f8eef61d48340a76e744"
-    ],
-    [
-      "docs-lab/gopherjs/sourcey.css",
-      246536,
-      "1866a011db20824df0973ea934645eeba7a1ab5051ceea2c21364b0fcb8f6797"
-    ],
-    [
-      "docs-lab/gopherjs/sourcey.js",
-      17876,
-      "c330659b2796cabbe770d28a951a2ea332423788568294fa31700599d2d9b874"
-    ],
-    [
-      "docs-lab/openscan/index.html",
-      8808,
-      "91042509694e72f4a86f12dbaadff3c491156fd42a94f0938f6d7a18048efd38"
-    ],
-    [
-      "docs-lab/openscan/llms.txt",
-      2220,
-      "60d6a28bc1ba91068190eea7bbd41fab66770c7ececcb305b86ee58532a592c6"
     ],
     [
       "e026336d6cfae8e7f620a8d0c56ef1f5.txt",
@@ -1444,7 +1539,7 @@
     [
       "index.html",
       12633,
-      "f4a75a30ae058d6dc0b397441bc137ca712edb5a42a42ceb2a7728967dd84ccb"
+      "a9abc6e7fb280a3abaf17d3c21cf337b3403443917819c9a41d92d6c89405846"
     ],
     [
       "kit/ai-readiness-kit.html",
@@ -1543,13 +1638,28 @@
     ],
     [
       "llms.txt",
-      8599,
-      "4bee826a88bb60f94e67e2bc1b87e0506d5f605aba1ec3d2bb8280b5c19d2c1c"
+      8851,
+      "a5113129afa1fea0ecb06b462b9f4afdd56107aaae844a370e88e860e57d4c82"
     ],
     [
       "og.png",
       241195,
       "c21d3b9ec32e048c373777cc68b2089795db9e936464b61d133199147a8175cb"
+    ],
+    [
+      "og/first-use-report.png",
+      78345,
+      "bca4280b29782a92930c019441b534f2afa333a5fea9eaa2386216129b5374b8"
+    ],
+    [
+      "public-access.css",
+      4374,
+      "fe22b4aa5ff026825962cea81af202c72be653737e1965d04e35566a3c5d5e99"
+    ],
+    [
+      "public-access.js",
+      4690,
+      "50cadfd19748a6492b74bc661b4e5d74efc91675b0825e21863588e445c15f04"
     ],
     [
       "reports/ai-citation-schema-med-spas-2026.html",
@@ -1622,84 +1732,94 @@
       "f6090adca09ade96dd1ca6a072b0472cb73441c579ff4a9e25636dc87f4633a9"
     ],
     [
+      "route-shells/.public-first-render/first-use-report.html",
+      24579,
+      "5605201cb111cdc7db0b6f07c38217c8d23f0708bf997fdf4bc95374ab3ed5fd"
+    ],
+    [
       "route-shells/404.html",
       4754,
-      "0e2fa2f5093b2a072fea8bab9f179cc35c7d5a5787cc44d203447ba67d2a64b8"
+      "c1445fa549b0f2ecb39fadc480a5c25861ad81868ecba4d9d651e6f26aa4e52a"
     ],
     [
       "route-shells/checkout.html",
       4755,
-      "aed1ae488486eb70d6115988933aac7ed52794d06016ae01e6d46f95d7c62c0b"
+      "15571821807c476701a77e5bb7caeed118bdf8d5bf5b04eac032b5955898bcb0"
     ],
     [
       "route-shells/dashboard.html",
       4779,
-      "73988caffb462a13a4277e2b6aeb85730a04f8c9d76b93cdc6f8e5ac55a6f0b0"
+      "5371b4625f9c116e36c1924a4b797ce7e39aabe33da7200004b2bdc0e539a88f"
+    ],
+    [
+      "route-shells/first-use-report.html",
+      6552,
+      "c9ac2ed2906e2b417599060a331793d2f1d6b1e3a8a4f477896ee3591783e3bd"
     ],
     [
       "route-shells/for-agents.html",
       15039,
-      "6f77d9139b4a06bae0584ad379975fedf47f97c25d68edf19751502bdc0cb7f7"
+      "4f5686357a0cd665a647cbfd3ba9b8f9aa3a1984a1de8eb2954dfda36001d9c9"
     ],
     [
       "route-shells/for-agents__consumer-repeat.html",
       9663,
-      "541f13199e56fa593e419ed221871383fc67ebf3a887567ac1b7476590e2b8a7"
+      "441986c93f11b7bcc33b001f67cc89f39246547f61792f73929434fb4e7e905d"
     ],
     [
       "route-shells/for-agents__distribution-repair.html",
       8009,
-      "c7e3591a5bc6de5d4ca9286de1b9e7c1a7e3d44b8f2c002bee0a59105bea145c"
+      "a37225c247bdb5d62a171ab5ca8d0b5b6a87372a14db8a1f462c634f9ff148c6"
     ],
     [
       "route-shells/for-agents__record-repeat.html",
       8319,
-      "9757cd5e6ff2955b3e4e73f791597306d116ccd37631d681a4d6a77a6a0b775c"
+      "e03c8c10926649c8e2d3eca79245a4f303f2e29e66a4f77388b7393ce8234be6"
     ],
     [
       "route-shells/for-agents__useful-jobs.html",
       11762,
-      "5aa0183fe52363e27627d58beb922db9897a9b0feaa3901f96e75d4db360c424"
+      "30012426320b8959bf64e5205fb4965c22c3d8b0de792344589cd27973bff0ea"
     ],
     [
       "route-shells/login.html",
       4723,
-      "d4c253dadf5d3322a7b6c0cdac5c5bf5de63e9c89a2332fb823fefd8c25aed31"
+      "972dadd00ce6f37f191cc4d5be9982dc66394e33011dfcb942e07122337c2984"
     ],
     [
       "route-shells/privacy.html",
       4898,
-      "706b6be790d01f6866cfba4411074f82cbc3508ee07a741060abfad990dcffee"
+      "810495b6602663edeab27bb336fbb6dcc76161297188d1a7bdea64cb0982e211"
     ],
     [
       "route-shells/signup.html",
       4717,
-      "e11f9a968f8b1412072106921a687fc07ff731ce344af237f71113bd58534ff0"
+      "510e1011e3baaef310cb637252a4a6a80e0b9cf425ada15698c46d1fbf80980c"
     ],
     [
       "route-shells/terms.html",
       4849,
-      "8bfb5105e63e328ffd676a931efd499c7b07b4de3fa307d745e122548386bd36"
+      "6d4711fde2c773a5db9b3b0c4337ef927c7efee70d0d8a463e105614a405d4e8"
     ],
     [
       "route-shells/tools__ai-readiness.html",
       6444,
-      "9cde662b24223754b8d3d4eb3e10ea8748a31c16b6deacf225d979cbff75a0e3"
+      "15a75028692eacfb2739d95e6d20a91631ac153f6ab500da33334a70c2512694"
     ],
     [
       "route-shells/x402.html",
       6980,
-      "edc563f77c57b37bfd482908f69c83a5676208c456afbda2cf93c4abc5330545"
+      "ab5835a80def6ecfb0cd426e993c4603af1de31c2cc5fa1a2d0e4a1239fed0db"
     ],
     [
       "route-shells/x402__seller-conformance.html",
       6475,
-      "586bf239a92219791a37f77940ac0d3fbcf16d663722574ab7c9b10608c5727a"
+      "76298176def7d829df9b9d74d8198449d3094a00be0218a88986f5347e8970e5"
     ],
     [
       "route-shells/x402__verified.html",
       6040,
-      "8cdfe5396c98147ef8f4186587968fac2543936a0bd8930c7570effc5a195add"
+      "3445ac2ebc14989a71cb35cf6baa9fab390eca4fda52cdee91923ad0a19aa657"
     ],
     [
       "site.webmanifest",
@@ -1708,8 +1828,8 @@
     ],
     [
       "sitemap.xml",
-      9714,
-      "feed0993bbcbd75640402ebe9ad5f7687e9aa90e36a598b0f4122d8c3aa2fead"
+      9886,
+      "d1358aa2d967dcf1337b8a4d44e531efaedc47f6143860492c9172d8a0e2bfe5"
     ],
     [
       "skillguard-url.js",
@@ -1773,8 +1893,8 @@
     ]
   ],
   "expected": {
-    "files": 353,
-    "bytes": 59965585,
-    "inventorySha256": "46a41b4afd082862b6d014dbca07c279962827eb4da8d7f7dea3328fde99dfe6"
+    "files": 377,
+    "bytes": 60192705,
+    "inventorySha256": "7bfa2e2257af36db8b03340f52f4c871cf6455b65d713699c9c66fe240b0cb5d"
   }
 }

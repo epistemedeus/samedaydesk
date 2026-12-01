@@ -9,6 +9,7 @@
 - Agent-Ready MCP Server: $349.
 - x402 and native MPP Payment Route: $499.
 - Agent Commerce Storefront: $999.
+- Watch an AI agent use your tool (Agent first-use report): 49 USD. An outside agent tries one task on your public tool, API or MCP server; you receive the recording, where it stuck, the fix and a short report. https://samedaydesk.com/first-use-report
 - [Free AI Readiness Checker](https://samedaydesk.com/tools/ai-readiness): Check crawler access, metadata, structured data, sitemap, and llms.txt.
 - [Resources](https://samedaydesk.com/resources.html): Original research, practical guides, and free AI-search tools.
 
