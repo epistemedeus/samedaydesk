@@ -5,8 +5,8 @@
   "site": "sds",
   "source": {
     "files": 451,
-    "bytes": 59792665,
-    "inventorySha256": "45ec52e783fb6f28113c9e9afcff4c84ae4da4f299b021e4bd6cf336730d6fb2"
+    "bytes": 59792992,
+    "inventorySha256": "23da3d6947170e046b61d2dd031cb67076ecf12ab43d11d3adfd773c1759ab80"
   },
   "members": [
     [
@@ -1551,8 +1551,8 @@
     ],
     [
       "index.html",
-      12573,
-      "1f754c2473e2ad4cc4dc8867d20b42dffcf7e572ba20aaf8daf3efbfe8d6d341"
+      12900,
+      "e5d5f77352c3e4a7aead2c91c7d1dba7e810159525ec5d0388ef3542265bbb5b"
     ],
     [
       "kit/ai-readiness-kit.html",
@@ -1811,8 +1811,8 @@
     ],
     [
       "route-shells/.public-first-render/home.html",
-      121702,
-      "c8d723521d517ae8773b772df96cf66e04313232c5f2394be0aba1f84b481ed1"
+      122029,
+      "cf38b784b3d012828f65b75814592d4e35f213bfd529b340708cc49785e23729"
     ],
     [
       "route-shells/.public-first-render/privacy.html",
@@ -2327,7 +2327,7 @@
   ],
   "expected": {
     "files": 463,
-    "bytes": 61278430,
-    "inventorySha256": "51fba41cfdec637692dc5fa9638df21669dc4c32bb5d742cb09cf3375bfc4f5c"
+    "bytes": 61279084,
+    "inventorySha256": "e59aeadb594c3727f4b218712c8e9052e71b5c394592ca2110bfca7811f9123b"
   }
 }

@@ -306,7 +306,7 @@
     "server/routes/resend-webhook.js": "b4b78b2ec212e2ae98c73703fb425d24538fdb2ee51492877a5c07a0d3f79352",
     "server/routes/scan.js": "8a45d4ade819e535374e2d11d2b79567d400ec46973a224b6f1f4d04bbbcff35",
     "server/routes/stripe-webhook.js": "36b0837d0e16a96f4da098044c2f9861703b6fcd86a71a1cacd62d21efe3872a",
-    "server/routes/tools.js": "2be766b7c2d585dae060a4133c53df2cb590c47d29a1d0f978656464e646b362",
+    "server/routes/tools.js": "fb66ce372a6767aa568039d895ec461f573b3e6a0f804076944196d3fda02215",
     "server/routes/x402-quote.js": "11caf4fa157443aa171e567a5308dea21e64b161c178300d3c0eb4259be97903",
     "server/scripts/fixtures/hosted-synthetic-upload-100511.json": "b2956cd3f1c2f4bd2b551d216f7aa2b9a627280f8077b00d13756a26e448664a",
     "server/scripts/qualify-contributor-https-edge.mjs": "9068044c60b26037ab346468da68663ca4013bd49b76f47a5ca7ece194e3d16b",
@@ -1947,6 +1947,11 @@
       "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:e1e84fa41957cbb397c3420e222513fa287e96d37fdd38b3a2c060ab5b400ca2"
+    },
+    {
+      "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:de4da29e855e8787f543afd7cb8a107db487ca11ac31d4f95de5aaa975ba0046"
     }
   ]
 }
