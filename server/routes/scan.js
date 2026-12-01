@@ -63,29 +63,28 @@ router.get("/", async (req, res) => {
   if (!urlParam) {
     return res.send(shell(
       "Free AI-search readiness scan",
-      "Paste a URL and see whether ChatGPT, Perplexity, Claude and Google AI can crawl and understand the site.",
+      "Review public page content and search crawler rules for a URL.",
       `<p class="eyebrow">SameDayDesk · Free scan</p><h1>Is a site visible to AI search?</h1>
-       <p class="muted">See whether ChatGPT, Perplexity, Claude and Google AI can crawl and understand any site, with the exact fixes.</p>${form()}`
+       <p class="muted">Review public page content and search crawler rules, with suggested fixes.</p>${form()}`
     ));
   }
   try {
     const r = await runCheck(urlParam);
-    const fails = r.checks.filter((c) => c.status !== "pass");
+    const fixes = r.checks.filter((c) => c.fix);
     const host = (() => { try { return new URL(r.url).hostname.replace(/^www\./, ""); } catch { return r.url; } })();
-    const headline = r.grade === "A"
-      ? `${host} is in good shape for AI search (${r.score}/100)`
-      : `${host} scored ${r.score}/100 for AI search`;
+    const headline = `${host} scored ${r.score}/100 on the readiness checks`;
     const ctaTitle = r.grade === "A"
       ? "Solid. Want the deep audit?"
-      : `${fails.length} thing${fails.length === 1 ? "" : "s"} ${fails.length === 1 ? "is" : "are"} holding ${host} back`;
+      : fixes.length ? "Review the suggested fixes" : "Explore the full report";
     const ctaText = r.grade === "A"
       ? "The technical basics look good. The AI-Search Visibility Audit goes further: it tests whether ChatGPT, Perplexity and Google AI actually cite you for your buyer queries and benchmarks you vs competitors."
-      : "The 39 USD Fix Pack gives you copy-paste JSON-LD, a corrected robots.txt, a sitemap, and clean title/meta/Open Graph tags built for your site.";
+      : "The 39 USD Fix Pack gives you copy-paste JSON-LD, a review of your robots.txt, a sitemap, and clean title/meta/Open Graph tags built for your site.";
 
     const body = `
       <p class="eyebrow">SameDayDesk · AI-search readiness</p>
       <h1>${esc(headline)}</h1>
       <div class="score ${esc(r.grade)}"><span class="big">${esc(String(r.score))}</span><div><b>Grade ${esc(r.grade)}</b><div class="muted">${esc(r.url)}</div></div></div>
+      <p class="muted">${esc(r.scoring.meaning)}</p>
       <ul class="checks">
         ${r.checks.map((c) => `<li class="c ${esc(c.status)}"><span class="ic">${ICON[c.status]}</span><div><b>${esc(c.label)}</b><span class="muted">${esc(c.detail)}</span>${c.fix ? `<div class="fix"><b>Fix:</b> ${esc(c.fix)}</div>` : ""}</div></li>`).join("")}
       </ul>
@@ -98,7 +97,7 @@ router.get("/", async (req, res) => {
       </div>
       <p class="muted">Check another site:</p>${form()}
       <p class="muted">Snapshot of the homepage + robots.txt, ${esc(new Date(r.checkedAt).toISOString().slice(0, 10))}.</p>`;
-    res.send(shell(headline, `${host} scored ${r.score}/100 for AI search. See the gaps and fixes.`, body));
+    res.send(shell(headline, `${host} scored ${r.score}/100 on the readiness checks. Review the findings.`, body));
   } catch (e) {
     res.status(e.status || 502).send(shell(
       "Couldn't scan that site",

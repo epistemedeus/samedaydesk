@@ -80,14 +80,8 @@ function formatReport(r) {
     lines.push(`[${String(c.status).toUpperCase()}] ${c.label}: ${c.detail}`);
     if (c.fix) lines.push(`       fix: ${c.fix}`);
   }
-  lines.push("");
-  const gaps = (r.checks || []).filter((c) => c.status !== "pass").length;
-  lines.push(
-    gaps > 0
-      ? `${gaps} gap(s) found. Get the complete, ready-to-paste Fix Pack instantly: buy the 39 USD Fix Pack at ${FIXPACK_LINK} ` +
-          `(you'll be shown a license code), then call generate_complete_fix_pack with url + that license. Full report: https://samedaydesk.com/scan?url=${encodeURIComponent(r.url)}`
-      : `Clean bill of health. For deep citation testing vs competitors, see the AI-Search Visibility Audit at https://samedaydesk.com/`,
-  );
+  lines.push("", r.scoring.meaning,
+    `Full report: https://samedaydesk.com/scan?url=${encodeURIComponent(r.url)}`);
   return lines.join("\n");
 }
 
@@ -183,7 +177,7 @@ async function handle(msg, ctx = {}) {
           let starter = "";
           try {
             starter =
-              "\n\nMeanwhile, here's a free starter (Organization JSON-LD + AI-crawler robots.txt). The paid Fix Pack adds the full FAQ, sitemap, and meta/OG, tailored:\n\n"
+              "\n\nMeanwhile, here's a free starter with Organization markup and a robots.txt review. The paid Fix Pack adds an FAQ draft, a sitemap and page metadata guidance:\n\n"
               + (await generateStarterFixPack(url));
           } catch { /* ignore */ }
           const why = license

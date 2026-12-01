@@ -4,7 +4,7 @@ import { excerpt } from './facts.js';
 // Weights were frozen before calibration. A Problem loses points on reading, understanding or
 // answering and this business can fix it; an Upgrade is a new agent capability; what this run
 // could not measure is unknown, never an invented failure. Every deduction cites its evidence.
-export const RULE_VERSION = '2.1.1';
+export const RULE_VERSION = '2.1.2';
 export const RULES = [
   ['https', 'access', 2, 'HTTPS'], ['redirects', 'access', 1, 'Redirect chain'],
   ['latency', 'access', 2, 'Initial response time'], ['fetch', 'access', 3, 'Public page fetch'],
@@ -76,19 +76,19 @@ export function evaluateReport(observation) {
     add('fetch', ok ? 'pass' : 'problem', ok ? `The page answered HTTP ${page.status}.` : `An ordinary request for ${source} got HTTP ${page.status}${page.challenge ? ' and a bot challenge' : ''}${page.oversize ? ' and a page too large to read' : ''}. An assistant reading the page for a buyer sees the same wall, not ${name}.`, ev('http-status', page.status), { fix: page.challenge ? 'Let ordinary reads of public pages through the bot check; challenge only logins and checkouts.' : 'Serve the public homepage to an ordinary request.' });
   } else for (const id of ['redirects', 'latency', 'fetch']) unknown(id, 'The page could not be reached from this checker.');
   const search = policies.filter((policy) => policy.purpose === 'search');
-  if (!search.length || search.some((policy) => policy.allowed === null)) unknown('robots', 'robots.txt could not be read.');
+  const directive = [page?.headers?.['x-robots-tag'], doc?.robots].filter(Boolean).join(' ');
+  const noindex = /(?:^|[,;\s])noindex(?:$|[,;\s])/i.test(directive);
+  if (noindex) add('robots', 'problem', 'This page declares noindex. Search engines that honor it can exclude the page from results.', ev('noindex-directive', directive), { fix: 'Remove noindex from pages you want found.' });
+  else if (!search.length || search.some((policy) => policy.allowed === null)) unknown('robots', 'robots.txt could not be read.');
   else {
-    const directive = `${page?.headers?.['x-robots-tag'] || ''} ${doc?.robots || ''}`;
-    const noindex = /(?:^|[,;\s])noindex(?:$|[,;\s])/i.test(directive);
     const blocked = search.filter((policy) => !policy.allowed).map((policy) => policy.agent);
     const policyEvidence = ev('robots-policy', search.map((policy) => `${policy.agent}: ${policy.allowed ? 'allowed' : 'disallowed'}`).join('; '), observation.robotsUrl);
-    if (noindex) policyEvidence.push(...ev('noindex-directive', directive));
-    add('robots', noindex || blocked.length ? 'problem' : 'pass', noindex ? `This page tells search engines not to index it (noindex), so AI search cannot cite it.` : blocked.length ? `robots.txt blocks ${blocked.join(', ')} from this page, so ${blocked.length === 1 ? 'that search engine' : 'those search engines'} cannot show ${name} in AI answers.` : 'robots.txt lets the AI search crawlers read this page.', policyEvidence, { fix: noindex ? 'Remove noindex from pages you want found.' : `Allow ${blocked.join(', ')} in robots.txt. Training crawlers can stay blocked.` });
+    add('robots', blocked.length ? 'problem' : 'pass', blocked.length ? `robots.txt disallows ${blocked.join(', ')} on this page.` : 'robots.txt allows the sampled search crawlers to read this page.', policyEvidence, { fix: `Allow ${blocked.join(', ')} in robots.txt for pages you want those services to find. Training crawlers can stay blocked.` });
   }
-  const searchRequests = bots.filter((bot) => ['OAI-SearchBot', 'PerplexityBot', 'Googlebot', 'Bingbot', 'ChatGPT-User', 'Claude-User'].includes(bot.agent));
+  const searchRequests = bots.filter((bot) => bot.purpose === 'search');
   // These requests carry a crawler's name from this checker's address. Sites that verify crawlers by
   // address rightly refuse them, so a refusal says nothing about the real crawler: Not verified.
-  const botEvidence = ev('user-agent-http', bots.map((bot) => `${bot.agent}: ${bot.status}${bot.challenge ? ' challenge' : ''}`).join('; '));
+  const botEvidence = ev('user-agent-http', searchRequests.map((bot) => `${bot.agent}: ${bot.status}${bot.challenge ? ' challenge' : ''}`).join('; '));
   if (searchRequests.length && searchRequests.every((bot) => bot.status >= 200 && bot.status < 400 && !bot.challenge)) add('bot-fetches', 'pass', 'Requests named as the AI search crawlers received the page.', botEvidence);
   else unknown('bot-fetches', searchRequests.some((bot) => bot.status >= 400 || bot.challenge) ? 'crawler access (a request named as a crawler was refused, which sites that verify crawlers by address do correctly)' : 'crawler access');
   if (!doc) {

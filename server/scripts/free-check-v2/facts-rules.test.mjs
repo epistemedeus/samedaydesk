@@ -70,9 +70,9 @@ test('network binding preserves the EVM boundary and refuses a Solana key on EVM
   assert.equal(parseX402Challenge(encode(evm)).error, undefined);
   evm.accepts[0].payTo = base.accepts[0].payTo; assert.ok(parseX402Challenge(encode(evm)).error);
 });
-test('a noindex directive is an explicit search finding, not an indexing lookup', () => {
+test('an observed noindex stays a search finding when robots.txt is unavailable', () => {
   const seen = observation(); seen.page.headers['x-robots-tag'] = 'noindex';
-  seen.policies = [{ agent: 'Googlebot', purpose: 'search', allowed: true }];
+  seen.policies = [{ agent: 'Googlebot', purpose: 'search', allowed: null }];
   const finding = evaluateReport(seen).checks.find((item) => item.id === 'robots');
   assert.equal(finding.status, 'problem'); assert.match(finding.detail, /noindex/);
 });
@@ -82,8 +82,13 @@ test('a readable contract must contain actionable structure, not a bare marketin
   assert.equal(protocolValidity('a2a', response('{"name":"Marketing"}')), false);
   assert.equal(protocolValidity('openapi', response('{"openapi":"3.1.0","paths":{"/read":{"get":{"responses":{"200":{}}}}}}')), true);
 });
-test('intentional training-only user-agent refusals do not deduct search access points', () => {
-  const seen = observation(); seen.bots = [{ agent: 'GPTBot', status: 403 }, { agent: 'OAI-SearchBot', status: 200 }];
+test('training and user-request refusals leave the search user-agent result intact', () => {
+  const seen = observation();
+  seen.bots = [
+    { agent: 'GPTBot', purpose: 'training', status: 403 },
+    { agent: 'ChatGPT-User', purpose: 'user-request', status: 403 },
+    { agent: 'OAI-SearchBot', purpose: 'search', status: 200 },
+  ];
   assert.equal(evaluateReport(seen).checks.find((item) => item.id === 'bot-fetches').status, 'pass');
 });
 
@@ -99,7 +104,7 @@ test('controls hidden from assistive technology need no label; title and placeho
 });
 test('initial-scale=1 counts as a mobile viewport; a refused crawler-name request stays unverified', () => {
   const seen = observation(html.replace('width=device-width, initial-scale=1', 'initial-scale=1,user-scalable=yes'));
-  seen.bots = [{ agent: 'Googlebot', status: 403, challenge: true }, { agent: 'OAI-SearchBot', status: 200 }];
+  seen.bots = [{ agent: 'Googlebot', purpose: 'search', status: 403, challenge: true }, { agent: 'OAI-SearchBot', purpose: 'search', status: 200 }];
   const report = evaluateReport(seen);
   assert.equal(report.checks.find((finding) => finding.id === 'viewport').status, 'pass');
   assert.equal(report.checks.find((finding) => finding.id === 'bot-fetches').status, 'unknown');
