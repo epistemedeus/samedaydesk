@@ -15,12 +15,15 @@ from public.profiles where id=:'verified_profile_id'::uuid
 on conflict (profile_digest) do update set scope=excluded.scope;
 ```
 
-4. After receiving the runtime and verified exclusions, set the function's owner-managed coverage date to the first complete UTC day under the received producers. With the existing owner in `psql`, supply `first_full_utc_day` as an explicit `YYYY-MM-DD` variable and apply:
+4. Receive the exact managed capture release and the verified owner, test and sponsored exclusions. Preserve that receipt with the protected migration record. For an already installed callable, apply the forward enrollment with the existing project owner and verify-full libpq profile. Pass only the next UTC day at application time, after both receipts are held. Restore a prior valid marker by reading the existing comment and its enrollment receipt. The forward script accepts the same date idempotently and refuses to move or backdate it.
 
-```sql
-select format('comment on function samedaydesk_care.daily_site_counts(date) is %L',
-              'coverage-from:' || :'first_full_utc_day'::date::text) \gexec
+```sh
+psql -X -v ON_ERROR_STOP=1 -v capture_received=true -v exclusions_received=true \
+  -v first_full_utc_day="$FIRST_FULL_UTC_DAY" \
+  -f supabase/private-migrations/0027_enroll_daily_site_counts.psql
 ```
+
+The original 0026 install starts pending. The forward script changes only the existing function comment and preserves ownership and ACLs. Run the enrolled reader on the first admitted day after it closes. Keep earlier received receipts in place.
 
 5. From the existing reader profile, feed the exact closed day to the ordinary reader or its underlying SQL. The output has one aggregate object and no row identity. Confirm a wrong role cannot execute and the reader cannot select from the exclusions table, `public.profiles`, `public.orders` or `auth.users`.
 
