@@ -1,0 +1,131 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import express from "express";
+import {
+  createChecksHandler,
+  createChecksSnapshot,
+  readChecksSnapshot,
+  renderCheckBadge,
+  renderChecksMarkdown,
+  writeChecksSnapshot,
+} from "../index.mjs";
+import { MCP, X402, NOW, PRIVATE_TEXT } from "./fixtures.mjs";
+
+const checkedAt = new Date(NOW).toISOString();
+const rows = [
+  { ...MCP, status: "checked", httpStatus: 200, protocolVersion: "2025-11-25", checkedAt },
+  { ...X402, status: "checked", httpStatus: 402, x402Version: 2, route: "/extract", checkedAt },
+];
+
+function snapshot(evidence = "fixture", observations = rows) {
+  return createChecksSnapshot(observations, { evidence, now: NOW });
+}
+
+async function localFile(t) {
+  const dir = await mkdtemp(join(tmpdir(), "directory-checks-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  return { dir, file: join(dir, "checks.json") };
+}
+
+async function mount(t, file) {
+  const app = express();
+  app.get("/api/directory/checks.json", createChecksHandler({ file, now: () => NOW }));
+  const server = await new Promise((resolve) => {
+    const listening = app.listen(0, "127.0.0.1", () => resolve(listening));
+  });
+  t.after(() => new Promise((resolve) => {
+    server.closeAllConnections();
+    server.close(resolve);
+  }));
+  return `http://127.0.0.1:${server.address().port}/api/directory/checks.json`;
+}
+
+test("snapshot shares the directory subject and scoped observations without copying payload fields", async (t) => {
+  const { file } = await localFile(t);
+  const captured = snapshot();
+  Object.assign(captured.mcp[0], { customer: PRIVATE_TEXT, certification: true, scope: ["unsafe"] });
+  Object.assign(captured.x402[0].observations[0], { rawHeader: PRIVATE_TEXT, route: "/secret", network: PRIVATE_TEXT });
+  await writeFile(file, JSON.stringify(captured));
+  const shown = await readChecksSnapshot(file, { allowFixtures: true, now: NOW });
+  assert.deepEqual(shown.mcp[0].subject, { org: "example", repo: "tools", host: "directory.example.com" });
+  assert.deepEqual(shown.mcp[0].scope, ["mcp.tools.list"]);
+  assert.equal(shown.mcp[0].certification, false);
+  assert.equal(shown.mcp[0].livePayment, false);
+  assert.equal(shown.x402[0].observations[0].route, undefined);
+  assert.doesNotMatch(JSON.stringify(shown), /buyer@example|unsafe|\/secret/);
+  await assert.rejects(readChecksSnapshot(file, { now: NOW }), /Invalid directory checks/);
+});
+
+test("missing, malformed, oversize and symlink snapshots are refused and the next write recovers", async (t) => {
+  const { file, dir } = await localFile(t);
+  await assert.rejects(readChecksSnapshot(file, { now: NOW }), { code: "ENOENT" });
+  for (const invalid of [
+    '{"broken":',
+    " ".repeat(128 * 1024 + 1),
+    JSON.stringify({ ...snapshot(), generatedAt: "2026-12-02T00:00:00Z" }),
+    JSON.stringify({ ...snapshot(), x402: [snapshot().x402[0], snapshot().x402[0]] }),
+  ]) {
+    await writeFile(file, invalid);
+    await assert.rejects(readChecksSnapshot(file, { allowFixtures: true, now: NOW }));
+  }
+  await writeChecksSnapshot(file, snapshot());
+  const previous = await readFile(file, "utf8");
+  const invalidRecord = snapshot();
+  invalidRecord.x402[0].observations[0].httpStatus = 200;
+  await assert.rejects(writeChecksSnapshot(file, invalidRecord));
+  assert.equal(await readFile(file, "utf8"), previous);
+  await symlink(file, join(dir, "alias.json"));
+  await assert.rejects(readChecksSnapshot(join(dir, "alias.json"), { allowFixtures: true }), { code: "ELOOP" });
+  assert.deepEqual((await readdir(dir)).sort(), ["alias.json", "checks.json"]);
+});
+
+test("the real Express handler negotiates Markdown and recovers from missing or rejected files", async (t) => {
+  const { file } = await localFile(t);
+  const url = await mount(t, file);
+  const absent = await fetch(url);
+  assert.equal(absent.status, 503);
+  assert.equal(absent.headers.get("cache-control"), "no-store");
+  await writeChecksSnapshot(file, snapshot());
+  assert.equal((await fetch(url)).status, 503, "fixture evidence cannot be mounted");
+
+  // Synthetic contract control. This file models the shape an operator would mount.
+  const syntheticPublicRead = snapshot("public-read");
+  await writeChecksSnapshot(file, syntheticPublicRead);
+  const response = await fetch(url);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("vary"), "Accept");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.deepEqual(await response.json(), syntheticPublicRead);
+
+  const md = await fetch(url, { headers: { accept: "application/json;q=0.3, text/markdown;q=0.8" } });
+  assert.equal(md.status, 200);
+  assert.match(md.headers.get("content-type"), /^text\/markdown; charset=utf-8$/i);
+  const markdown = await md.text();
+  assert.match(markdown, /First page of the tool list \(MCP\) · List received · 2026-12-01/);
+  assert.match(markdown, /Unsigned GET challenge \(x402\) at `\/extract` · Challenge received · 2026-12-01/);
+  assert.doesNotMatch(markdown, /certified|buyer@example|[–—]/);
+  assert.equal((await fetch(url, { headers: { accept: "image/svg+xml" } })).status, 406);
+  assert.equal((await fetch(url, { method: "HEAD" })).status, 200);
+  await writeFile(file, "bad");
+  assert.equal((await fetch(url)).status, 503);
+  await writeChecksSnapshot(file, syntheticPublicRead);
+  assert.equal((await fetch(url)).status, 200);
+});
+
+test("dates remain visible across successful, refused and historical badges", () => {
+  const old = "2026-10-01T00:00:00.000Z";
+  const data = snapshot("fixture", [
+    rows[0],
+    { ...rows[1], status: "protocol-refused", httpStatus: 402, reason: "challenge", checkedAt: old },
+  ]);
+  const checked = renderCheckBadge(data.mcp[0]);
+  const historical = renderCheckBadge(data.x402[0]);
+  assert.match(checked, /List received · 2026-12-01/);
+  assert.match(checked, /First page of the tool list/);
+  assert.match(historical, /Protocol response needs review · 2026-10-01 · Historical/);
+  assert.match(historical, /Unsigned GET challenge/);
+  assert.doesNotMatch(checked + historical + renderChecksMarkdown(data), /certified|certificate|[–—]|<script/);
+});
