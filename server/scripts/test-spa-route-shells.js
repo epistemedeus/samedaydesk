@@ -22,6 +22,7 @@ import {
   generateRouteShellsFromIndex,
   inspectHtmlShell,
   publicFirstRenderPath,
+  shellFilePath,
   writeRouteShells,
 } from "../lib/spa-route-shells.js";
 import {
@@ -373,8 +374,8 @@ test("generator derives route shells from the built index.html without rewriting
   assert.match(seller.noscript, /Find out why AI agents can't pay you, and fix it/);
   const verified = inspectHtmlShell(readFileSync(join(dist, written[2].relativeFile), "utf8"));
   assert.match(verified.noscript, /Every paid route, checked as an agent meets it/);
-  const tool = inspectHtmlShell(readFileSync(join(dist, written[3].relativeFile), "utf8"));
-  assert.match(tool.noscript, /No\s+email required/);
+  const tool = inspectHtmlShell(readFileSync(shellFilePath(dist, "/tools/ai-readiness"), "utf8"));
+  assert.match(tool.noscript, /Free, with no signup or email/);
   for (const routePath of ["/login", "/signup", "/dashboard", "/checkout"]) {
     const item = written.find((entry) => entry.path === routePath);
     assert.equal(inspectHtmlShell(readFileSync(join(dist, item.relativeFile), "utf8")).robots, "noindex,follow");
