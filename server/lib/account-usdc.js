@@ -6,21 +6,29 @@ import { supabaseAdmin } from "./supabase-admin.js";
 import { sendReceipt } from "./notify.js";
 import { recordCommerceJourney } from "./commerce-journey.js";
 import { projectRailChange } from "./order-rail-state.js";
+import { firstUseUsdcEnabled, firstUseUsdcOrderId, selectFirstUseUsdc } from "./first-use-usdc.js";
 
 const root = "https://agents.samedaydesk.com/order-payments/sds/";
 const conflict = () => new CareError(409, "Your current payment must be confirmed before opening another method.");
 
 export function accountRailQuote(row) {
   const offer = getOffer(row.offer);
-  if (!offer || row.offer === AGENT_FIRST_USE_REPORT || !row.intake_hash || row.currency !== "usd" || row.checkout_rail !== "usdc") throw conflict();
-  const created = Date.parse(row.created_at);
+  if (!offer || !row.intake_hash || row.currency !== "usd" || row.checkout_rail !== "usdc") throw conflict();
+  const firstUse = row.offer === AGENT_FIRST_USE_REPORT;
+  const { quotedAt, test, ...state } = row.rail_state ?? {};
+  const created = firstUse ? quotedAt : Date.parse(row.created_at);
+  if (firstUse) {
+    firstUseUsdcOrderId(row);
+    if (!Number.isSafeInteger(created) || created <= 0) throw conflict();
+  }
   const version = createHash("sha256").update(JSON.stringify([row.id, row.user_id, row.facts_hash, row.intake_hash,
     row.rail_id, row.offer, row.amount, row.currency])).digest("hex");
   return { id: row.rail_id, resource: root + row.rail_id, cents: row.amount, version, created, expires: created + 2 * 3600000,
-    state: "waiting", ...row.rail_state };
+    state: "waiting", ...(firstUse ? state : row.rail_state) };
 }
 
-export function accountUsdc({ getAdmin = supabaseAdmin, stripe, enabled, live = true, prepareIntake = preparePaymentIntake, receipt = sendReceipt, journey = recordCommerceJourney }) {
+export function accountUsdc({ getAdmin = supabaseAdmin, stripe, enabled, live = true, firstUseEnabled = firstUseUsdcEnabled(),
+  prepareIntake = preparePaymentIntake, receipt = sendReceipt, journey = recordCommerceJourney }) {
   const get = async (query) => {
     const { data, error } = await query.maybeSingle();
     if (error) throw error;
@@ -37,19 +45,27 @@ export function accountUsdc({ getAdmin = supabaseAdmin, stripe, enabled, live = 
     const keys = ["checkout_started"];
     if (row.status === "succeeded") keys.push("payment_verified","receipt");
     if (row.rail_state?.state === "refunded") keys.push("payment_refunded");
+    const orderId = row.offer === AGENT_FIRST_USE_REPORT ? firstUseUsdcOrderId(row) : "order_" + row.id;
     for (const key of keys) {
       if (row.rail_delivery?.[key]?.acknowledged || !await mark(key,false)) continue;
       const received = key === "receipt" ? await receipt({ to: row.stripe_create_params.receipt_email,
-        amount: row.amount, label: getOffer(row.offer).label, orderId: "order_" + row.id }) :
+        amount: row.amount, label: getOffer(row.offer).label, orderId }) :
         await journey(key, { key: "usdc/" + row.rail_id, orderId: row.id, sessionId: row.rail_id, live,
           utm: { payment_method: "base_usdc" } });
       if (received) await mark(key,true);
     }
   }
-  async function start({ uid, paymentAttemptId, intake }) {
+  async function start({ uid, paymentAttemptId, intake, offer }) {
     if (!enabled || typeof paymentAttemptId !== "string") throw conflict();
     let row = await byId(paymentAttemptId);
-    if (!row || row.user_id !== uid || row.offer === AGENT_FIRST_USE_REPORT || row.amount !== getOffer(row.offer)?.amount) throw conflict();
+    if (!row || row.user_id !== uid || (offer && row.offer !== offer) || row.amount !== getOffer(row.offer)?.amount) throw conflict();
+    if (row.offer === AGENT_FIRST_USE_REPORT) {
+      row = await selectFirstUseUsdc({ row, intake, stripe, live, enabled: firstUseEnabled,
+        select: async (attempt, railState) => await get(table().update({ rail_id: randomUUID(), checkout_rail: "usdc", rail_state: railState })
+          .eq("id", attempt.id).eq("user_id", uid).eq("status", "open").eq("checkout_rail", "stripe")
+          .eq("stripe_payment_intent", attempt.stripe_payment_intent).eq("intake_hash", attempt.intake_hash).select("*")) ?? await byId(attempt.id),
+      });
+    }
     if (row.checkout_rail === "stripe" && row.status === "open") {
       const prepared = await prepareIntake({ stripeClient: stripe, uid, paymentAttemptId, intake });
       if (!prepared.ok) throw new CareError(prepared.status, prepared.error);
