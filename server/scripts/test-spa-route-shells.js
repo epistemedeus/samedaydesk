@@ -69,6 +69,17 @@ const BUNDLE_SRC = "/assets/index-8f3a1b2c.js";
 const BUNDLE_CSS = "/assets/index-8f3a1b2c.css";
 const HOME_H1 = "SameDayDesk: make your business usable by AI";
 
+test("the AI search guide CTA links only to the free checker and the current catalog", () => {
+  for (const directory of ["public", "dist"]) {
+    const html = readFileSync(join(here, "../../client", directory, "guides/get-cited-by-ai-search.html"), "utf8");
+    const cta = html.match(/<div class="cta">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(cta, directory);
+    assert.deepEqual([...cta.matchAll(/\bhref="([^"]+)"/g)].map(([, href]) => href),
+      ["/tools/ai-readiness", "https://samedaydesk.com/"], directory);
+    assert.doesNotMatch(cta, /Fix Pack|Visibility Audit|Readiness Kit|SchemaForge|\b\d+\s+USD\b/i, directory);
+  }
+});
+
 test("sitemap lists canonical documentation introductions, not their duplicate directory indexes", () => {
   const publicDir = join(here, "../../client/public");
   const sitemap = readFileSync(join(publicDir, "sitemap.xml"), "utf8");

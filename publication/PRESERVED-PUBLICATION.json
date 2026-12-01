@@ -5,8 +5,8 @@
   "site": "sds",
   "source": {
     "files": 457,
-    "bytes": 59908278,
-    "inventorySha256": "e7eba0b26f86e13397e803166962f44e8d1025781de15abc499d564e9b0ae1b6"
+    "bytes": 59907362,
+    "inventorySha256": "0d4001b5706ca93636a013c0882f6a87e95455939cbe94bfc075e162a9321e29"
   },
   "members": [
     [
@@ -1506,8 +1506,8 @@
     ],
     [
       "guides/get-cited-by-ai-search.html",
-      9265,
-      "f5c878e2c1d8d32d06251883fe58e4105d8745685e9bb553be23b2b0fa39908a"
+      8349,
+      "546674f92fc2f507639b618f57df1aa27d67539721b377023994af65cdea36a7"
     ],
     [
       "guides/how-to-add-json-ld-structured-data-for-ai-2026.html",
@@ -2357,7 +2357,7 @@
   ],
   "expected": {
     "files": 469,
-    "bytes": 61417539,
-    "inventorySha256": "f34bd41e8cdf0cee8a526fe5271cc7db2c9d607c6fffa969493193d8a7730dc5"
+    "bytes": 61416623,
+    "inventorySha256": "d3148e3fefadd58890e03601255fdd86cea417184af5eb828766cbc59820f439"
   }
 }
