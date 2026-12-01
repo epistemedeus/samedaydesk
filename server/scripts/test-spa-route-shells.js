@@ -572,7 +572,7 @@ test("compiled homepage and payment setup use their own metadata and purchase en
   }
 });
 
-test("production entrypoint serves the apex A2A card from the tool inventory", async (t) => {
+test("production entrypoint serves the apex A2A card and protects account checkout shells", async (t) => {
   const dist = mkdtempSync(join(tmpdir(), "route-shells-entrypoint-"));
   t.after(() => rmSync(dist, { recursive: true, force: true }));
   writeFileSync(join(dist, "index.html"), asBuiltIndex());
@@ -596,6 +596,17 @@ test("production entrypoint serves the apex A2A card from the tool inventory", a
     await exited;
   });
   await waitForServer(child, `[samedaydesk] listening on :${port}`);
+
+  for (const method of ["GET", "HEAD"]) {
+    for (const route of ["/checkout?offer=agent_first_use_report", "/dashboard?paid=1", "/login", "/signup", "/care/buy"]) {
+      const page = await request(port, route, method);
+      assert.equal(page.status, 200, route);
+      assert.equal(page.headers["cache-control"], "no-store", route);
+      assert.equal(page.headers["referrer-policy"], "no-referrer", route);
+      assert.equal(page.headers["x-robots-tag"], "noindex, nofollow", route);
+    }
+    assert.equal((await request(port, "/first-use-report", method)).headers["cache-control"], "no-cache");
+  }
 
   const card = await request(port, "/.well-known/agent-card.json");
   assert.equal(card.status, 200);

@@ -266,7 +266,7 @@ app.use((req, res, next) => {
 // 4) Exact SPA route shells, then static files, then history fallback.
 //    Route shells run first so /x402 is not a directory redirect to /x402/.
 if (isProd) {
-  app.use("/care", (_req, res, next) => {
+  app.use(["/care", "/checkout", "/dashboard", "/login", "/signup"], (_req, res, next) => {
     res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow" });
     next();
   });

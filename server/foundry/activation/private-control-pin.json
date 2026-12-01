@@ -18,7 +18,7 @@
     "package-lock.json": "e925a74416eb507923c5dd5130919c0f1bd67a52141b80d84c2cf1cc0fadac59",
     "package.json": "b3f17960de279ab0c884d984ebc97a40351806c4f4a3d6d9dbf1c5112eca8a25",
     "release/offers.json": "0d49c8851c67ec633255cf7ec76c704da846f0cb7389d7ba8803f244299068c7",
-    "server/app.js": "5edad8e98f174ae50de7d7c5e6481eeb8062f3f27e9360029998a067cca51206",
+    "server/app.js": "6e95c45efefd3bb69182b9fad255ad92d657f8da401d39b47adbf96bbcb2de8f",
     "server/conformance/badge.js": "717b280947297534563ff0ca664ec70698fd6143cdc61ddee53ebd157270e2cf",
     "server/conformance/catalog.js": "90339268a505609e1dd3d0fba48f68f4e8d72fcf8eea4f8431f5f6704a58f87e",
     "server/conformance/privacy.js": "55631162edac6d51e4986b6d5333dfd07e1096fa43068b8310c15f69cb752fff",
