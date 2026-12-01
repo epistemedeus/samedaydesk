@@ -17,8 +17,8 @@ const EXPECTED_PROOF = {
   ok: true,
   viteInvoked: false,
   files: 377,
-  bytes: 60192705,
-  inventorySha256: "7bfa2e2257af36db8b03340f52f4c871cf6455b65d713699c9c66fe240b0cb5d",
+  bytes: 60193890,
+  inventorySha256: "7dd2006a81c216b552c4d9a355626e8288fb4278dc014f4e3e1f7519ffc68fa1",
 };
 
 function runPublisher(cwd) {
