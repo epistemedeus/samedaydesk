@@ -1,6 +1,6 @@
 {
   "schema": "sds.foundry.private-control-source.v1",
-  "base": "3d4ccefdac51ea38d80bae7e636cd94fe9266e7d",
+  "base": "87d45dae9abda917ace1a0515be4d7f1b2145bed",
   "files": {
     "client/package-lock.json": "c36b4c5fdba2179b9d948c75d3fa86e30657525e026271e3ce83c922198b0e7c",
     "client/public/discovery/original-task-correspondence.json": "4c4f85571c4370d4668e1a8ba876f137806363786157768b6db08184904ee119",
@@ -10,10 +10,23 @@
     "client/src/data/readinessPage.mjs": "d0b89badfdfaf4f16b175989ef7063be0976cc476562e6d353111c35462d2a6b",
     "client/src/data/receiptPages.mjs": "92705522d6c767523b6bedc356b60e1e364d6d20efa237f90a9d6e3950160d23",
     "client/src/data/receipts.json": "09c3e7065672b8d62a3a5fbc1641ad170aea74c1a88c0ba48b86e5143f737821",
+    "client/src/data/sellerConformanceCrawl.json": "b3c481ae060d7aa1d66e01903c6d5b69c10144d6535d82d0a10bd032dca7082f",
+    "fixtures/presence/meta.json": "360243cabd434082c49e25dc0abf6bddbc07c53f045aff7e826930b15261446a",
+    "fixtures/presence/listings/mcp-registry.json": "b64c051c3ea47a6b0d0ce4cdeaf1051e7546234b112f65374f313f6120b611e0",
+    "fixtures/presence/listings/mcp-initialize.json": "423e47c07ade9b09be3c57980162736b4552c925a6333671d0ff192e3b2f2e10",
+    "fixtures/presence/catalog/x402.json": "ca5d55d2b0fb5a35ec158cdcd2c49db53a618b428ca7a5f2090b75091b60071d",
     "package-lock.json": "e925a74416eb507923c5dd5130919c0f1bd67a52141b80d84c2cf1cc0fadac59",
     "package.json": "b3f17960de279ab0c884d984ebc97a40351806c4f4a3d6d9dbf1c5112eca8a25",
     "release/offers.json": "7c2e06c89c86d51b7a28b69822c2c72a5a9778a94f6b05db070b80f4deced062",
-    "server/app.js": "115a754160109be6c115a047699281563c0ad15601ed90d8378e363ad33b1176",
+    "server/app.js": "5edad8e98f174ae50de7d7c5e6481eeb8062f3f27e9360029998a067cca51206",
+    "server/conformance/badge.js": "717b280947297534563ff0ca664ec70698fd6143cdc61ddee53ebd157270e2cf",
+    "server/conformance/catalog.js": "90339268a505609e1dd3d0fba48f68f4e8d72fcf8eea4f8431f5f6704a58f87e",
+    "server/conformance/privacy.js": "55631162edac6d51e4986b6d5333dfd07e1096fa43068b8310c15f69cb752fff",
+    "server/conformance/records.js": "bf8ceb185bc93efa0a3073397cf79546a215f4e2e9c2348c9a57ba9b4ef978a8",
+    "server/conformance/render.js": "2330d3595385461c810373b4fedc6b4e12134dc232e98e2a0acebaa32febe707",
+    "server/conformance/routes.js": "c6ebcb670784348483fddb48b9b8623a672d66e616b419a67d8e5406bfc1401e",
+    "server/conformance/scorecard.js": "d7a5eb23877ee0cbf6aff574221628b95d26f8b1f126df158ed6461d48df9c65",
+    "server/conformance/subjects.js": "dd44fb887290588fd55f7ba3a4db4e34fc8c81e37de7c9edfb0820dd43635b04",
     "server/contributor-desk-host.mjs": "a491467e92ea0de1f931dbdd53b0b83f3819e8a6cc8c9c10533820761e7956cb",
     "server/foundry/activation/remote-private-journey.mjs": "d0ea01701c3e598a4358509b7f52d90313c30d498ab2c583d57f2db0236a940c",
     "server/foundry/bounded-child.mjs": "13dbfa82e3482d764a384bdf9e2f399cc2d4e836eaeb72697d411144d4ff6e1f",
@@ -1919,6 +1932,11 @@
       "base": "dc000af08b37ce4702984e42b4b5345f55ca0160",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:8a9d5246407627af4a9fb026eeda869309f3e66648841af2c32c30aa64421b33"
+    },
+    {
+      "base": "3d4ccefdac51ea38d80bae7e636cd94fe9266e7d",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:8822895afc248dbb76fb87806c7bc202c04f4380ee762bbc0c6db431601f8988"
     }
   ]
 }
