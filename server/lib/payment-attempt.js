@@ -208,7 +208,26 @@ export async function createOfferPaymentIntent({
   const complete = () => ({ ok: false, status: 409, error: "This payment is already complete. Open your orders." });
   const inProgress = () => ({ ok: false, status: 409, error: "Payment is in progress. Finish it or check your orders before changing this task." });
   const unreceived = () => ({ ok: false, status: 503, error: "Payment status was not received. Resume the same payment later." });
-  if (requested && requested.id !== attempt?.id && (!attempt || !sameFirstUse(attempt))) return changedTask();
+  if (requested && requested.id !== attempt?.id) {
+    if (attempt) {
+      if (!sameFirstUse(attempt)) return changedTask();
+    } else {
+      // The prior request may have closed the old row before its replacement
+      // insert failed. A stale resume of the old task still cannot reopen it.
+      if (requested.status !== PAYMENT_ATTEMPT_STATUS.CANCELED || requested.checkout_rail !== "stripe" ||
+          requested.facts_hash !== factsHash || !storedFirstUseIntake(requested) || sameFirstUse(requested)) {
+        return changedTask();
+      }
+      const { intent } = await resolveReusableIntent(stripeClient, requested);
+      if (intent?.id !== requested.stripe_payment_intent || !firstUseIntentMatches(intent, requested, live)) {
+        return unreceived();
+      }
+      if (intent.status === "succeeded") return complete();
+      if (intent.status !== "canceled" || intent.amount_received !== 0 || intent.amount_capturable !== 0) {
+        return unreceived();
+      }
+    }
+  }
   if (firstUse && selectedRail(attempt)) return unreceived();
   if (selectedRail(attempt)) return { ok: true, rail: attempt.checkout_rail, railId: attempt.rail_id, attemptId: attempt.id,
     intakeSnapshot: attempt.intake_snapshot, offer };

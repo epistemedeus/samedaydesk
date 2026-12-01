@@ -299,6 +299,41 @@ test("Q49 through signed fixture webhook, account checkout, operating queue and 
   assert.equal((await store.getById(replacement.body.paymentAttemptId)).intake_snapshot.details, revised.details);
   assert.equal((await create({}, editingToken)).status, 409);
 
+  const recoveringBuyer = "00000000-0000-0000-0000-000000000006";
+  const recoveringToken = await sign(recoveringBuyer, true);
+  const initial = (await create({}, recoveringToken)).body;
+  const change = { payment_attempt_id: initial.paymentAttemptId, intake: revised };
+  const insert = store.insert;
+  try {
+    store.insert = async () => { throw new Error("fixture rejected replacement insert"); };
+    assert.equal((await create(change, recoveringToken)).status, 502);
+  } finally {
+    store.insert = insert;
+  }
+  assert.equal(intents.get(initial.paymentIntentId).status, "canceled");
+  const closed = await store.getById(initial.paymentAttemptId);
+  assert.equal(closed.status, "canceled");
+  assert.equal(closed.intake_snapshot.details, intake.details);
+  assert.equal(await store.findOpenByOffer({ userId: recoveringBuyer, offer }), null);
+  assert.equal((await create({ payment_attempt_id: initial.paymentAttemptId }, recoveringToken)).status, 409);
+
+  const retrieve = stripe.paymentIntents.retrieve;
+  const createCount = creates;
+  try {
+    stripe.paymentIntents.retrieve = async () => { throw new Error("fixture unavailable cancellation readback"); };
+    assert.equal((await create(change, recoveringToken)).status, 503);
+    assert.equal(creates, createCount);
+  } finally {
+    stripe.paymentIntents.retrieve = retrieve;
+  }
+  const recovered = await create(change, recoveringToken);
+  assert.equal(recovered.status, 200);
+  assert.notEqual(recovered.body.paymentIntentId, initial.paymentIntentId);
+  assert.deepEqual(recovered.body.intakeSnapshot, { ...revised, uploadPath: "" });
+  assert.equal((await create(change, recoveringToken)).body.paymentIntentId, recovered.body.paymentIntentId);
+  assert.equal((await create({ ...change, intake: { ...intake, details: "Another task" } }, recoveringToken)).status, 409);
+  assert.equal(creates, createCount + 1);
+
   const quiet = "00000000-0000-0000-0000-000000000004";
   const quietToken = await sign(quiet, true);
   const quietCreated = (await create({}, quietToken)).body;
