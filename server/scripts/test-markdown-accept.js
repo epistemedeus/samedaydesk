@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { gunzipSync } from "node:zlib";
-import { prefersMarkdown, START_GUIDE_LINK } from "../lib/start-guide.js";
+import { discoveryOffers, prefersMarkdown, startGuideMarkdown, START_GUIDE_LINK } from "../lib/start-guide.js";
 
 const BROWSER_ACCEPT = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
 const MARKDOWN_ACCEPT = { accept: "text/markdown" };
@@ -55,6 +55,21 @@ test("Markdown requires an explicit, acceptable media range with priority over H
   }
 });
 
+test("machine offer projection follows enabled checkout and keeps both report prices distinct", () => {
+  const configured = {
+    STRIPE_SECRET_KEY: "fixture", SUPABASE_URL: "https://example.invalid",
+    SUPABASE_SERVICE_ROLE_KEY: "fixture", SDS_CARE_CHECKOUT: "1",
+  };
+  const offers = discoveryOffers(configured);
+  assert.equal(offers.find(offer => offer.id === "agent_workflow").cents, 14900);
+  assert.equal(offers.find(offer => offer.id === "keep_it_working").interval, "month");
+  assert.equal(offers.find(offer => offer.id === "seller_conformance_report").cents, 49000);
+  assert.equal(offers.some(offer => offer.id === "agent_first_use_report"), false);
+  const firstUse = discoveryOffers({ ...configured, SDS_AGENT_FIRST_USE_REPORT: "1" });
+  assert.equal(firstUse.find(offer => offer.id === "agent_first_use_report").cents, 4900);
+  assert.deepEqual(discoveryOffers({ SDS_PRIVATE_PREVIEW: "1" }), []);
+});
+
 test("the production app negotiates GET and HEAD without changing HTML or canonical routes", async (t) => {
   const dist = mkdtempSync(join(tmpdir(), "markdown-accept-"));
   t.after(() => rmSync(dist, { recursive: true, force: true }));
@@ -75,11 +90,20 @@ test("the production app negotiates GET and HEAD without changing HTML or canoni
   const { server, port } = await listen(createSdsApp({ care: null }));
   t.after(() => new Promise((resolve) => server.close(resolve)));
 
-  const guide = readFileSync(new URL("../../client/public/start.md", import.meta.url));
+  const guideSource = readFileSync(new URL("../../client/public/start.md", import.meta.url), "utf8");
+  const guide = Buffer.from(startGuideMarkdown(discoveryOffers(process.env, false)));
   const canonical = await request(port, { path: "/start.md", headers: { accept: "text/html" } });
   assert.equal(canonical.status, 200);
   assert.equal(canonical.headers["content-type"], "text/markdown; charset=utf-8");
   assert.deepEqual(canonical.body, guide);
+  assert.ok(guide.toString().includes(guideSource.trimEnd()));
+  const card = JSON.parse((await request(port, { path: "/.well-known/agent-card.json" })).body);
+  for (const { name, url } of card["x-offers"]) {
+    const listed = `[${name}](${url})`;
+    for (const path of ["/start.md", "/llms.txt", "/skill.md"]) {
+      assert.ok((await request(port, { path })).body.toString().includes(listed), path);
+    }
+  }
 
   const html = await request(port, { headers: { accept: BROWSER_ACCEPT, "accept-encoding": "gzip" } });
   assert.equal(html.status, 200);
