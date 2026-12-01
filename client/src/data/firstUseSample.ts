@@ -6,7 +6,7 @@ const ADOPTED_SHA = "69bbdc8842623b4e21ba30801f626f77cd9c3d67";
 
 export const FIRST_USE_SAMPLE = {
   tool: "Praman Desk",
-  toolKind: "Invoice reconciliation API and MCP server",
+  toolKind: "an invoice reconciliation API and MCP server",
   toolUrl: "https://praman-desk.vercel.app/",
   task: "Reconcile an invoice against a ledger and report the difference.",
   ranOn: "November 9, 2026",

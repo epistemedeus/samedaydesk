@@ -71,7 +71,7 @@ export default function FirstUseReport() {
 
           <article className={styles.sheet}>
             <dl className={styles.sheetMeta}>
-              <div><dt>Tool</dt><dd><a href={sample.toolUrl} target="_blank" rel="noopener noreferrer">{sample.tool}</a>, {sample.toolKind.toLowerCase()}</dd></div>
+              <div><dt>Tool</dt><dd><a href={sample.toolUrl} target="_blank" rel="noopener noreferrer">{sample.tool}</a>: {sample.toolKind}</dd></div>
               <div><dt>Task</dt><dd>{sample.task}</dd></div>
               <div><dt>Run</dt><dd>{sample.ranOn}</dd></div>
               <div><dt>Fixed</dt><dd>{sample.fixedOn}, by the maintainer</dd></div>
@@ -89,9 +89,11 @@ export default function FirstUseReport() {
                 <pre><code>{sample.stuck.before}</code></pre>
               </div>
               <div className={styles.after}>
-                <span className={styles.callLabel}>The reply, {sample.checkedOn}</span>
+                <span className={styles.callHead}>
+                  <span className={styles.callLabel}>The reply, {sample.checkedOn}</span>
+                  <span className={styles.pass}>Fixed</span>
+                </span>
                 <pre><code>{sample.stuck.after}</code></pre>
-                <span className={styles.pass}>Fixed</span>
               </div>
             </div>
 
