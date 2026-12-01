@@ -16,6 +16,8 @@ export const HOME_CANONICAL = `${SITE_ORIGIN}/`;
 export const HOME_DESCRIPTION =
   "When people ask ChatGPT or Claude to book, buy or look something up, your service answers and gets paid. Fixed prices from 149 USD, working the same day.";
 
+export const BUY_PATH = "/care/buy";
+
 const PUBLIC_SHELLS = [
   {
     path: FOR_AGENTS_SHELL.path,
@@ -74,12 +76,15 @@ const ACCOUNT_SHELLS = [
   ["/signup", "Create an account | SameDayDesk", "Create a SameDayDesk account."],
   ["/dashboard", "Account dashboard | SameDayDesk", "Open the SameDayDesk account dashboard."],
   ["/checkout", "Checkout | SameDayDesk", "Complete an authenticated SameDayDesk order."],
-].map(([routePath, title, description]) => ({
+  [BUY_PATH, "Choose a service | SameDayDesk", "Choose a SameDayDesk service.", "noindex,nofollow"],
+  ["/care/intake", "Your receipt | SameDayDesk", "Open the link from your receipt to continue.", "noindex,nofollow"],
+  ["/care/subscription", "Manage your subscription | SameDayDesk", "Open the link from your receipt to continue.", "noindex,nofollow"],
+].map(([routePath, title, description, robots = "noindex,follow"]) => ({
   path: routePath,
   title,
   description,
   canonical: `${SITE_ORIGIN}${routePath}`,
-  robots: "noindex,follow",
+  robots,
   crawlerHtml: `<h1>${title.replace(" | SameDayDesk", "")}</h1><p>${description}</p>`,
 }));
 
@@ -176,7 +181,6 @@ export function publicFirstRenderPath(clientDist, routePath) {
 
 // The buy page is one route whose content is chosen by ?offer=. Each offer the page sells gets its
 // own first render, served only for that exact query.
-export const BUY_PATH = "/care/buy";
 export function buyFirstRenderPath(clientDist, offer) {
   if (!/^[a-z][a-z0-9_]{1,40}$/.test(String(offer))) throw new Error(`route-shells: invalid offer ${offer}`);
   return path.join(clientDist, ROUTE_SHELL_DIR, PUBLIC_FIRST_RENDER_DIR, `care__buy--${offer}.html`);

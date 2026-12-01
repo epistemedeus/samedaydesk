@@ -5,8 +5,8 @@
   "site": "sds",
   "source": {
     "files": 451,
-    "bytes": 59798179,
-    "inventorySha256": "67f3ecf77f27540fb6005f98aae2adc16961b4ccc839a41676e99e28d033fa51"
+    "bytes": 59796743,
+    "inventorySha256": "1815afc30ace277e0dbb2764b951fffffda43bcd56ff561d5c0b94161d67c42d"
   },
   "members": [
     [
@@ -1551,8 +1551,8 @@
     ],
     [
       "index.html",
-      13204,
-      "266307187fc311f4333c5f62aa1ad6fd895a59d61db79b3392249520ddf6b529"
+      13218,
+      "17829774d1c99d19d2da23dfe6438f337947958d479046c1e44980c84db23ac2"
     ],
     [
       "kit/ai-readiness-kit.html",
@@ -1651,8 +1651,8 @@
     ],
     [
       "llms.txt",
-      4140,
-      "4544fc3ba0c5c73df8d6a18c414aa52efb94da5f1221a5e2a7ca24b07b65808c"
+      2880,
+      "1e63250c7ab446a288ee301302e67976dafadc5223cea4a6e73d2e4b5e2b0665"
     ],
     [
       "og.png",
@@ -1766,23 +1766,23 @@
     ],
     [
       "route-shells/.public-first-render/care__buy--agent_front_door.html",
-      24521,
-      "c81ef4b60502d1651cdf957552a1b4f59dd5589e9bb9319e79ff82513bd47e31"
+      16636,
+      "0ddc2705860f115f6cebcdeaadab7a6734ccd49879901875fc345f8a9b5acc17"
     ],
     [
       "route-shells/.public-first-render/care__buy--agent_storefront.html",
-      24455,
-      "00571fed5de2e1c8f9a8f559722cb16ea6db66798fb4d8ca3f3f573649ed7c2d"
+      16472,
+      "74708f6d41f542b69e711ff3d0b4c2d69c438d9b77b7d75f2a27f958b595257a"
     ],
     [
       "route-shells/.public-first-render/care__buy--keep_it_working.html",
-      24517,
-      "5efd86c44a67af8abba701ed252f95cffbba998bf7a97c1ca8190160845b722f"
+      16538,
+      "1ebe3b2928c460807d1a1a2bbf688eb534d21b2d7677d5eb90b43ad28537506f"
     ],
     [
       "route-shells/.public-first-render/care__buy--machine_payment_route.html",
-      24479,
-      "0fa0c87e046e2b07659d45f308c0b0f8d4171026909bef3066da7bec6028666e"
+      16544,
+      "7491f64324cd292392516cc8aee9fa43a57f5ccef6007283a49de8b9a1a725bf"
     ],
     [
       "route-shells/.public-first-render/for-agents.html",
@@ -1811,8 +1811,8 @@
     ],
     [
       "route-shells/.public-first-render/home.html",
-      122333,
-      "d58467801efdabfb6cfb9f18890ee9a7bd48f8f82b7895aa4c1875f88db2c0ae"
+      122347,
+      "ba7e5e77839178adc0085bec216ea5a6e190b8d23db26a1175601b561718dd84"
     ],
     [
       "route-shells/.public-first-render/privacy.html",
@@ -1853,6 +1853,21 @@
       "route-shells/404.html",
       5096,
       "7ad20353b118f3a2533c2d14656a6061fbac1a14971a0ebf4d8dc2fba137dd08"
+    ],
+    [
+      "route-shells/care__buy.html",
+      5064,
+      "7e9269891f9b3515c49ef797db953a51619804bea0a95d6ba8dfc8280ba8beed"
+    ],
+    [
+      "route-shells/care__intake.html",
+      5131,
+      "e4c98dddd36e68bd8a63ecdde8488adfa618a6fe3dcd162678553970c4643c9b"
+    ],
+    [
+      "route-shells/care__subscription.html",
+      5215,
+      "53ddf10fb66fe11ed8fb3c38beec00ebf76e21ba9e79915e22b3a713958500ba"
     ],
     [
       "route-shells/checkout.html",
@@ -2256,8 +2271,8 @@
     ],
     [
       "start.md",
-      2311,
-      "b2dbca798c2cfcb60f3f04fb5fa24c167042649e124942788e7988c2b0646faa"
+      1662,
+      "9812ff059204d2fe6bbeb2e930f6df044330fae391d99fef721ff57ef034cdfe"
     ],
     [
       "tools/ai-crawler-checker.html",
@@ -2311,8 +2326,8 @@
     ]
   ],
   "expected": {
-    "files": 460,
-    "bytes": 61301406,
-    "inventorySha256": "aa0524fae63ed38f446e18d82e878c467d933c1883c7e661c06b5967db4c53c8"
+    "files": 463,
+    "bytes": 61283153,
+    "inventorySha256": "888a02b03c193b683ab7549be39b1532540fa0e6a3c2340f81b6aba9fe0b22fb"
   }
 }

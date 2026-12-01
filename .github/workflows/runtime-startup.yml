@@ -50,6 +50,7 @@ jobs:
           git diff --exit-code -- client
           npm run test:spa-route-shells
           node --test server/scripts/test-skillguard-page.mjs
+          node --test server/scripts/test-markdown-accept.js server/scripts/test-conformance-directory.js
       - run: npm run test:funnel-evidence
       - run: node --test server/scripts/test-compressed-request-parsing.js
       - run: node --test server/scripts/test-postgres-bin.mjs

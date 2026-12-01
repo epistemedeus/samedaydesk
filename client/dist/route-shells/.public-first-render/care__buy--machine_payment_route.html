@@ -49,25 +49,25 @@
 <link rel="preload" as="font" href="/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2" type="font/woff2" crossorigin>
     <meta
       name="description"
-      content="When people ask ChatGPT or Claude to book, buy or look something up, your service answers and gets paid. Fixed prices from 149 USD, working the same day."
+      content="Agents pay you each time they use your service. No sign-up, no invoice."
     />
-    <link rel="canonical" href="https://samedaydesk.com/" />
+    <link rel="canonical" href="https://samedaydesk.com/care/buy" />
 
     <!-- Open Graph / social preview (static, works for crawlers without JS) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SameDayDesk" />
-    <meta property="og:title" content="SameDayDesk: make your business usable by AI" />
+    <meta property="og:title" content="Get paid by AI agents | SameDayDesk" />
     <meta
       property="og:description"
-      content="Agent-ready workflows, MCP servers, machine payment routes, and storefronts, delivered with working evidence."
+      content="Agents pay you each time they use your service. No sign-up, no invoice."
     />
-    <meta property="og:url" content="https://samedaydesk.com/" />
+    <meta property="og:url" content="https://samedaydesk.com/care/buy" />
     <meta property="og:image" content="https://samedaydesk.com/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="SameDayDesk: make your business usable by AI" />
+    <meta name="twitter:title" content="Get paid by AI agents | SameDayDesk" />
     <meta
       name="twitter:description"
-      content="Agent-ready workflows, MCP servers, machine payment routes, and storefronts, delivered with working evidence."
+      content="Agents pay you each time they use your service. No sign-up, no invoice."
     />
     <meta name="twitter:image" content="https://samedaydesk.com/og.png" />
 
@@ -78,123 +78,48 @@
 
     <!-- Structured data: helps AI search engines classify and cite the business + its services. -->
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": "https://samedaydesk.com/#org",
-          "name": "SameDayDesk",
-          "url": "https://samedaydesk.com/",
-          "email": "contact@samedaydesk.com",
-          "description": "Agent commerce implementation for workflows, MCP servers, x402 and MPP payment routes, and machine storefronts.",
-          "sameAs": [
-            "https://github.com/epistemedeus",
-            "https://x.com/samedaydesk"
-          ]
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://samedaydesk.com/#site",
-          "url": "https://samedaydesk.com/",
-          "name": "SameDayDesk",
-          "publisher": { "@id": "https://samedaydesk.com/#org" }
-        },
-        {
-          "@type": "ProfessionalService",
-          "@id": "https://samedaydesk.com/#service",
-          "name": "SameDayDesk",
-          "url": "https://samedaydesk.com/",
-          "image": "https://samedaydesk.com/og.png",
-          "priceRange": "$$",
-          "areaServed": "Worldwide",
-          "parentOrganization": { "@id": "https://samedaydesk.com/#org" },
-          "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Agent commerce builds",
-            "itemListElement": [
-              { "@type": "Offer", "priceCurrency": "USD", "price": "149", "url": "https://buy.stripe.com/7sY3cw8025np9dd282eZ20B", "itemOffered": { "@type": "Service", "name": "Hand one job to AI" } },
-              { "@type": "Offer", "priceCurrency": "USD", "price": "349", "url": "https://buy.stripe.com/eVq7sMdkmaHJ1KL6oieZ20C", "itemOffered": { "@type": "Service", "name": "Put your app inside ChatGPT and Claude" } },
-              { "@type": "Offer", "priceCurrency": "USD", "price": "499", "url": "https://buy.stripe.com/eVqfZibce2bd2OP7smeZ20D", "itemOffered": { "@type": "Service", "name": "Get paid by AI agents" } },
-              { "@type": "Offer", "priceCurrency": "USD", "price": "999", "url": "https://buy.stripe.com/dRm4gAdkmbLN4WX7smeZ20E", "itemOffered": { "@type": "Service", "name": "A shop AI agents can buy from" } },
-              { "@type": "Offer", "priceCurrency": "USD", "price": "249", "url": "https://buy.stripe.com/9B6bJ2gwyaHJ899h2WeZ20I", "itemOffered": { "@type": "Service", "name": "One line for your customers' AI" } },
-              { "@type": "Offer", "priceCurrency": "USD", "price": "100", "url": "https://buy.stripe.com/5kQ4gAgwyaHJbll8wqeZ20J", "itemOffered": { "@type": "Service", "name": "Keep it working, monthly" } }
-            ]
-          }
-        }
-      ]
+      "@type": "Organization",
+      "@id": "https://samedaydesk.com/#org",
+      "name": "SameDayDesk",
+      "url": "https://samedaydesk.com/"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://samedaydesk.com/care/buy#webpage",
+      "url": "https://samedaydesk.com/care/buy",
+      "name": "Get paid by AI agents | SameDayDesk",
+      "description": "Agents pay you each time they use your service. No sign-up, no invoice.",
+      "isPartOf": {
+        "@id": "https://samedaydesk.com/#site"
+      },
+      "publisher": {
+        "@id": "https://samedaydesk.com/#org"
+      }
     }
+  ]
+}
     </script>
     <script type="module" crossorigin src="/assets/index-Bcw_JGNF.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/preload-helper-zJ_50EbN.js">
     <link rel="modulepreload" crossorigin href="/assets/auth-DFXG3F-C.js">
     <link rel="stylesheet" crossorigin href="/assets/index-CKg1GdiK.css">
+      <meta name="robots" content="noindex,nofollow">
   <meta name="sdd-buy-first-render" content="machine_payment_route">
 <link rel="stylesheet" crossorigin href="/assets/index-CKg1GdiK.css">
 <link rel="modulepreload" crossorigin href="/assets/preload-helper-zJ_50EbN.js">
 <link rel="modulepreload" crossorigin href="/assets/auth-DFXG3F-C.js">
 <link rel="modulepreload" crossorigin href="/assets/index-Bcw_JGNF.js">
-<meta name="robots" content="noindex">
 <link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
   <body>
     <!-- Crawler-visible content for engines that don't execute JS (GPTBot, ClaudeBot,
          PerplexityBot, CCBot). The React app below replaces #root for real users; this
          noscript block gives AI search engines real prose + services to read and cite. -->
     <noscript>
-      <h1>SameDayDesk: make your business usable by AI</h1>
-      <p>
-        When people ask ChatGPT or Claude to book, buy or look something up, your service answers and
-        gets paid: workflows, MCP servers, x402 and MPP payment routes, and agent storefronts. Fixed
-        prices, working the same day, and it works or we keep fixing it.
-      </p>
-      <h2>Services and flat prices</h2>
-      <ul>
-        <li>Hand one job to AI: 149 USD</li>
-        <li>Put your app inside ChatGPT and Claude: 349 USD</li>
-        <li>Get paid by AI agents: 499 USD</li>
-        <li>A shop AI agents can buy from: 999 USD</li>
-        <li>One line for your customers' AI: 249 USD</li>
-        <li>Keep it working: 100 USD a month</li>
-      </ul>
-      <h2>Free tool: AI Readiness Checker</h2>
-      <p>
-        Check whether AI search engines like ChatGPT, Perplexity, Claude and Google AI can crawl and
-        understand your website. No signup. It scores AI crawler access, JSON-LD structured data,
-        title and meta, Open Graph, your XML sitemap and llms.txt, with concrete fixes. Try it at
-        <a href="https://samedaydesk.com/tools/ai-readiness">samedaydesk.com/tools/ai-readiness</a>.
-      </p>
-      <h2>More free tools</h2>
-      <ul>
-        <li><a href="https://samedaydesk.com/tools/ai-crawler-checker.html">AI Crawler &amp; robots.txt Checker</a>: see which AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended) your site allows or blocks, and how to fix it.</li>
-        <li><a href="https://samedaydesk.com/tools/meta-tag-generator.html">Meta Tag &amp; Open Graph Generator</a>: generate title, meta description, Open Graph and Twitter Card tags with a live preview.</li>
-        <li><a href="https://samedaydesk.com/tools/schema-generator.html">JSON-LD Schema Generator</a>: copy-paste Organization and FAQ structured data for AI search.</li>
-        <li><a href="https://samedaydesk.com/tools/sitemap-generator.html">XML Sitemap Generator</a>: paste your URLs, get a valid sitemap.xml.</li>
-        <li><a href="https://samedaydesk.com/tools/schema-validator.html">JSON-LD / Schema Validator</a>: catch the structured-data errors AI engines silently ignore.</li>
-        <li><a href="https://samedaydesk.com/tools/llms-txt-generator.html">llms.txt Generator</a>: build a clean llms.txt map of your site for AI agents.</li>
-        <li><a href="https://samedaydesk.com/tools/free-seo-ai-tools.html">All free SEO &amp; AI-search tools</a>: the full toolkit in one place.</li>
-      </ul>
-      <h2>Agent interfaces</h2>
-      <ul>
-        <li><a href="https://samedaydesk.com/llms.txt">SameDayDesk llms.txt</a>: a concise machine-readable map of the site, services, research and interfaces.</li>
-        <li><a href="https://samedaydesk.com/mcp">Remote MCP server</a>: use the AI-readiness checker through Streamable HTTP.</li>
-        <li><a href="https://agents.samedaydesk.com/.well-known/x402">x402 resource manifest</a>: twenty-two canonical paid actions on Base mainnet using USDC, with x402 and native MPP.</li>
-        <li><a href="https://samedaydesk.com/docs/x402-sdk/">x402 SDK integration reference</a>: Sourcey API docs and production notes for the SDK family behind the live data gateway.</li>
-        <li><a href="https://samedaydesk.com/x402/seller-conformance">Seller audit</a>: we call your paid endpoint as a buying agent does and send you the fixes. Agent402 bought one and repaired 557 routes.</li>
-        <li><a href="https://samedaydesk.com/x402/verified">Routes we checked</a>: feed of unpaid 402 terms and whether OpenAPI, the unpaid 402 output schema, and the CDP Bazaar row agree.</li>
-        <li><a href="https://samedaydesk.com/research/agent402-seller-integrity-validation-2026-08-29.json">Agent402 payment receipt</a>: the paid audit and the result it delivered.</li>
-      </ul>
-      <h2>Guides &amp; answers</h2>
-      <ul>
-        <li><a href="https://samedaydesk.com/guides/how-to-get-cited-by-ai-search-2026.html">How to get cited by ChatGPT, Perplexity &amp; Google AI (2026)</a>: the answer-first playbook: Bing index via IndexNow, JSON-LD, AI-crawler access, answer-first content.</li>
-        <li><a href="https://samedaydesk.com/guides/chatgpt-vs-perplexity-vs-google-ai-readability-2026.html">ChatGPT vs Perplexity vs Google AI: which can read your site (2026)</a>: how each engine crawls, indexes and cites, side by side.</li>
-        <li><a href="https://samedaydesk.com/guides/does-llms-txt-work-2026.html">Is llms.txt worth it? We checked the data (2026)</a>: what actually drives AI citations vs the llms.txt hype.</li>
-        <li><a href="https://samedaydesk.com/guides/ai-readiness-checkers-compared-2026.html">AI search readiness checkers compared (2026)</a>: what an AI readiness tool can check, and what it cannot prove.</li>
-        <li><a href="https://samedaydesk.com/guides/why-site-not-showing-up-in-chatgpt-2026.html">Why isn't my site showing up in ChatGPT? (2026)</a>: OpenAI's documented control is OAI-SearchBot, not GPTBot.</li>
-        <li><a href="https://samedaydesk.com/guides/how-to-add-json-ld-structured-data-for-ai-2026.html">How to add JSON-LD structured data for AI search (2026)</a>: copy-paste Organization &amp; Article schema for the #1 gap.</li>
-        <li><a href="https://samedaydesk.com/guides/ai-crawler-list-2026.html">AI crawler list 2026</a>: the robots.txt tokens OpenAI, Anthropic, Perplexity, and Google publish, and which job each one does.</li>
-        <li><a href="https://samedaydesk.com/guides/generative-engine-optimization-checklist-2026.html">Generative Engine Optimization (GEO) checklist (2026)</a>: the do-this-now list to get cited by AI search.</li>
-        <li><a href="https://samedaydesk.com/guides/is-your-site-ready-for-ai-shopping-agents-2026.html">Is your site ready for AI shopping agents? (2026)</a>: the fundamentals AI agents need to read and recommend you.</li>
-      </ul>
+<h1>Get paid by AI agents</h1><p>Agents pay you each time they use your service. No sign-up, no invoice.</p>
     </noscript>
     <div id="root"><div class="_frame_a9dtm_1" aria-hidden="true"><span class="_mark_a9dtm_8 _tl_a9dtm_24"></span><span class="_mark_a9dtm_8 _tr_a9dtm_25"></span><span class="_mark_a9dtm_8 _bl_a9dtm_26"></span><span class="_mark_a9dtm_8 _br_a9dtm_27"></span></div><header class="_nav_1y6hx_1"><div class="container _inner_1y6hx_16"><a class="_brand_1y6hx_22" aria-label="SameDayDesk home" href="/" data-discover="true"><svg class="_mark_1y6hx_31" viewBox="0 0 100 100" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect class="bm-tile" x="6" y="6" width="88" height="88" rx="20"></rect><path class="bm-chev" d="M33 29 L51 50 L33 71 Z"></path><path class="bm-chev" d="M53 29 L71 50 L53 71 Z"></path></svg><span>SameDayDesk</span></a><nav class="_links_1y6hx_36" aria-label="Primary"><a href="/#services" data-discover="true">Services</a><a href="/#how" data-discover="true">How it works</a><a href="/tools/ai-readiness" data-discover="true">Free tool</a><div class="_desk_oxfkf_4 _inNav_oxfkf_156"><button type="button" class="_trigger_oxfkf_5" popoverTarget="agent-_R_29c_" data-agent-trigger="true" style="anchor-name:--agent-_R_29c_">For AI agents<svg class="_chevron_oxfkf_19" width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M.75.75 4.5 4.5 8.25.75" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></button><div id="agent-_R_29c_" popover="auto" class="_callout_oxfkf_20 " style="position-anchor:--agent-_R_29c_" aria-labelledby="agent-_R_29c_-fig"><span class="_leader_oxfkf_60" aria-hidden="true"></span><p id="agent-_R_29c_-fig" class="_fig_oxfkf_81">Fig. A / Agent access</p><p class="_person_oxfkf_93">Using ChatGPT, Claude or another assistant? Give it one of these.</p><ol class="_rows_oxfkf_95"><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Tell your assistant</span><span class="_prompt_oxfkf_110" aria-hidden="true">›</span><code class="_value_oxfkf_111">Read https://samedaydesk.com/start.md, then run the free route check on my service and tell me which build fits.</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Command line</span><span class="_prompt_oxfkf_110" aria-hidden="true">$</span><code class="_value_oxfkf_111">npx -y github:epistemedeus/ai-readiness yoursite.com</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Connect as a tool</span><span class="_prompt_oxfkf_110" aria-hidden="true">mcp://</span><code class="_value_oxfkf_111">https://samedaydesk.com/mcp</code><button type="button" class="_chip_oxfkf_112">Copy</button></li></ol><span class="_status_oxfkf_130" role="status" aria-live="polite"></span><a class="_more_oxfkf_131" href="/for-agents" data-discover="true">Everything for AI agents <span aria-hidden="true">→</span></a></div></div></nav><div class="_actions_1y6hx_46"><a class="_x402_1y6hx_47" aria-label="Agent payments and x402 data gateway" href="/x402" data-discover="true"><span class="_x402Code_1y6hx_67">x402</span><span class="_x402Label_1y6hx_72">Agent payments</span></a><button type="button" class="_toggle_18byn_1" aria-pressed="true" aria-label="Switch to Engineered Speed (dark) theme" title="Switch to Engineered Speed (dark) theme"><span class="_icon_18byn_18"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.4A8.2 8.2 0 0 1 9.6 4 8.3 8.3 0 1 0 20 14.4Z"></path></svg></span></button><button type="button" class="_menuButton_1y6hx_84" popoverTarget="sdd-menu" data-menu-toggle="true"><span class="_menuGlyph_1y6hx_97" aria-hidden="true"></span>Menu</button><a class="_signin_1y6hx_73" href="/login" data-discover="true">Sign in</a><a class="_btn_1b0s4_1 _primary_1b0s4_21 _cta_1y6hx_81" href="/signup" data-discover="true"><span class="_inner_1b0s4_12">Get started</span></a></div></div><div id="sdd-menu" popover="auto" class="_sheet_1y6hx_106"><nav class="_sheetLinks_1y6hx_121" aria-label="Menu"><a href="/#services" data-discover="true">Services</a><a href="/#how" data-discover="true">How it works</a><a href="/tools/ai-readiness" data-discover="true">Free tool</a><a href="/x402" data-discover="true">Agent payments <span class="_x402Code_1y6hx_67">x402</span></a><a href="/receipts" data-discover="true">Receipts</a></nav><section class="_inline_oxfkf_144" aria-labelledby="agent-_R_ac_-title"><h2 id="agent-_R_ac_-title" class="_inlineTitle_oxfkf_145">For AI agents</h2><p class="_person_oxfkf_93">Using ChatGPT, Claude or another assistant? Give it one of these.</p><ol class="_rows_oxfkf_95"><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Tell your assistant</span><span class="_prompt_oxfkf_110" aria-hidden="true">›</span><code class="_value_oxfkf_111">Read https://samedaydesk.com/start.md, then run the free route check on my service and tell me which build fits.</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Command line</span><span class="_prompt_oxfkf_110" aria-hidden="true">$</span><code class="_value_oxfkf_111">npx -y github:epistemedeus/ai-readiness yoursite.com</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Connect as a tool</span><span class="_prompt_oxfkf_110" aria-hidden="true">mcp://</span><code class="_value_oxfkf_111">https://samedaydesk.com/mcp</code><button type="button" class="_chip_oxfkf_112">Copy</button></li></ol><span class="_status_oxfkf_130" role="status" aria-live="polite"></span><a class="_more_oxfkf_131" href="/for-agents" data-discover="true">Everything for AI agents <span aria-hidden="true">→</span></a></section><div class="_sheetActions_1y6hx_131"><a class="_sheetSecondary_1y6hx_132" href="/login" data-discover="true">Sign in</a><a class="_sheetPrimary_1y6hx_132" href="/signup" data-discover="true">Get started</a></div></div></header><main id="main" class="_shell_jeuhn_1 _inSite_jeuhn_3"><section class="_ticket_jeuhn_7" aria-labelledby="care-title"><h1 id="care-title">Get paid by AI agents</h1><p>Agents pay you each time they use your service. No sign-up, no invoice.</p><p><strong>499<!-- --> USD</strong> once</p><dl class="_terms_jeuhn_4"><dt>What you get</dt><dd>Pay-per-use on one part of your service. Payments in digital dollars, straight to you. A receipt for every payment. Tests that prove it works<!-- -->.</dd><dt>When</dt><dd>After payment, tell us what to build or check. Before we start, we write down what must work.</dd><dt>The guarantee</dt><dd>If what we deliver does not do it, we fix it at no extra charge. If we cannot make it work, you get your money back.</dd></dl><button type="button">Continue to pay 499 USD</button></section></main><footer class="_footer_1h7r3_1"><div class="container _inner_1h7r3_7"><div><a class="_brand_1h7r3_13" aria-label="SameDayDesk home" href="/" data-discover="true"><svg class="_mark_1h7r3_22" viewBox="0 0 100 100" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect class="bm-tile" x="6" y="6" width="88" height="88" rx="20"></rect><path class="bm-chev" d="M33 29 L51 50 L33 71 Z"></path><path class="bm-chev" d="M53 29 L71 50 L53 71 Z"></path></svg> SameDayDesk</a><p class="_tag_1h7r3_23">Agent commerce, built and shipped.</p><a class="_contact_1h7r3_24" href="mailto:contact@samedaydesk.com">contact@samedaydesk.com</a><div class="_tag_1h7r3_23"><div class="_desk_oxfkf_4 _inFooter_oxfkf_158"><button type="button" class="_trigger_oxfkf_5" popoverTarget="agent-_R_25s_" data-agent-trigger="true" style="anchor-name:--agent-_R_25s_">For AI agents<svg class="_chevron_oxfkf_19" width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M.75.75 4.5 4.5 8.25.75" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></button><div id="agent-_R_25s_" popover="auto" class="_callout_oxfkf_20 _up_oxfkf_78" style="position-anchor:--agent-_R_25s_" aria-labelledby="agent-_R_25s_-fig"><span class="_leader_oxfkf_60" aria-hidden="true"></span><p id="agent-_R_25s_-fig" class="_fig_oxfkf_81">Fig. A / Agent access</p><p class="_person_oxfkf_93">Using ChatGPT, Claude or another assistant? Give it one of these.</p><ol class="_rows_oxfkf_95"><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Tell your assistant</span><span class="_prompt_oxfkf_110" aria-hidden="true">›</span><code class="_value_oxfkf_111">Read https://samedaydesk.com/start.md, then run the free route check on my service and tell me which build fits.</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Command line</span><span class="_prompt_oxfkf_110" aria-hidden="true">$</span><code class="_value_oxfkf_111">npx -y github:epistemedeus/ai-readiness yoursite.com</code><button type="button" class="_chip_oxfkf_112">Copy</button></li><li class="_row_oxfkf_95"><span class="_rowLabel_oxfkf_109">Connect as a tool</span><span class="_prompt_oxfkf_110" aria-hidden="true">mcp://</span><code class="_value_oxfkf_111">https://samedaydesk.com/mcp</code><button type="button" class="_chip_oxfkf_112">Copy</button></li></ol><span class="_status_oxfkf_130" role="status" aria-live="polite"></span><a class="_more_oxfkf_131" href="/for-agents" data-discover="true">Everything for AI agents <span aria-hidden="true">→</span></a></div></div></div></div><nav class="_col_1h7r3_34" aria-label="Services"><h3 class="_colhead_1h7r3_35">Services</h3><a href="/#services" data-discover="true">Agent workflows</a><a href="/#services" data-discover="true">MCP servers</a><a href="/#services" data-discover="true">Machine payments</a><a href="/#services" data-discover="true">Custom work</a></nav><nav class="_col_1h7r3_34" aria-label="Free tools &amp; resources"><h3 class="_colhead_1h7r3_35">Free tools</h3><a href="/tools/ai-readiness" data-discover="true">AI visibility checker</a><a href="/x402" data-discover="true">x402 data gateway</a><a href="/tools/free-seo-ai-tools.html">All free tools</a><a href="/resources.html">Guides &amp; reports</a><a href="/receipts" data-discover="true">Receipts</a><a href="/#how" data-discover="true">How it works</a><a href="/#guarantee" data-discover="true">Guarantee</a><a href="/terms" data-discover="true">Terms</a><a href="/privacy" data-discover="true">Privacy</a></nav></div><div class="container _base_1h7r3_46"><span class="mono">© <!-- -->2026<!-- --> SameDayDesk</span></div></footer></div>
   </body>

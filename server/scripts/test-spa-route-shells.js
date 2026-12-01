@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { gatewayGuideBlock, readGatewayState } from "../lib/paid-gateway-availability.js";
+import { gatewayAvailability, gatewayGuideBlock, readGatewayState } from "../lib/paid-gateway-availability.js";
 import { spawn } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -191,6 +191,7 @@ test("catalog is exact, unique, and sufficient to add another public SPA route",
       "/for-agents/consumer-repeat",
       "/for-agents/useful-jobs",
       "/terms", "/privacy", "/login", "/signup", "/dashboard", "/checkout",
+      "/care/buy", "/care/intake", "/care/subscription",
     ],
   );
   for (const route of SPA_ROUTE_SHELLS) {
@@ -214,7 +215,7 @@ test("catalog is exact, unique, and sufficient to add another public SPA route",
   assert.equal(html.includes("<!doctype html>"), true);
 });
 
-test("apex machine documentation separates free and paid MCP and keeps homepage SKUs", () => {
+test("apex machine documentation separates free and paid MCP and points to current offers", () => {
   assert.match(LLMS_TXT, /Free MCP server\]\(https:\/\/samedaydesk\.com\/mcp\)/);
   assert.match(LLMS_TXT, /^- \[Start file for agents\]\(https:\/\/samedaydesk\.com\/start\.md\)/m);
   assert.match(LLMS_TXT, /https:\/\/agents\.samedaydesk\.com\/mcp/);
@@ -227,9 +228,7 @@ test("apex machine documentation separates free and paid MCP and keeps homepage 
   assert.match(LLMS_TXT, /https:\/\/samedaydesk\.com\/for-agents/);
   assert.match(LLMS_TXT, /local comparison/);
   assert.equal(LLMS_TXT.includes("Twenty-two canonical"), false);
-  for (const sku of ["Agent Workflow Integration", "Agent-Ready MCP Server", "Agent Commerce Storefront"]) {
-    assert.match(LLMS_TXT, new RegExp(sku));
-  }
+  assert.doesNotMatch(LLMS_TXT, /buy\.stripe\.com/);
 });
 
 test("for-agents shell, React route, and machineEntry share one copy authority", () => {
@@ -525,6 +524,50 @@ test("a buy page first render is served only for its exact offer query", async (
   }
 });
 
+test("compiled homepage and payment setup use their own metadata and purchase entry", async (t) => {
+  const dist = join(here, "../../client/dist");
+  const app = express();
+  mountProductionClient(app, dist);
+  const { server, port } = await listen(app);
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+
+  const home = await request(port, "/");
+  assert.equal(home.status, 200);
+  assert.match(home.body, /name="sdd-public-first-render" content="\/"/);
+  const homeMeta = inspectHtmlShell(home.body);
+  assert.equal(homeMeta.canonical, HOME_CANONICAL);
+  const offers = homeMeta.jsonLdRaw.map((raw) => JSON.parse(raw)).flatMap((doc) => doc["@graph"] ?? [])
+    .find((item) => item.hasOfferCatalog).hasOfferCatalog.itemListElement;
+  assert.deepEqual(offers.map(({ price }) => Number(price)), [149, 349, 499, 999, 249, 100]);
+  const purchase = "/care/buy?offer=machine_payment_route";
+  assert.equal(offers.find(({ price }) => price === "499").url, new URL(purchase, HOME_CANONICAL).href);
+  assert.match(home.body, /<li>Get paid by AI agents: 499 USD<\/li>/);
+
+  const buy = await request(port, purchase);
+  assert.equal(buy.status, 200);
+  assert.match(buy.body, /name="sdd-buy-first-render" content="machine_payment_route"/);
+  assert.match(buy.body, /Continue to pay 499 USD/);
+  const buyMeta = inspectHtmlShell(buy.body);
+  assert.equal(buyMeta.title, "Get paid by AI agents | SameDayDesk");
+  assert.equal(buyMeta.canonical, new URL("/care/buy", HOME_CANONICAL).href);
+  assert.equal(buyMeta.ogUrl, buyMeta.canonical);
+  assert.equal(buyMeta.robots, "noindex,nofollow");
+  assert.doesNotMatch(buyMeta.jsonLdRaw.join(""), /hasOfferCatalog/);
+  const returned = await request(port, purchase + "&left=1");
+  assert.equal(inspectHtmlShell(returned.body).canonical, buyMeta.canonical);
+  assert.equal(inspectHtmlShell(returned.body).robots, buyMeta.robots);
+  assert.doesNotMatch(returned.body, /sdd-buy-first-render/);
+
+  const sitemap = await request(port, "/sitemap.xml");
+  assert.equal(sitemap.status, 200);
+  const locations = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+  for (const route of SPA_ROUTE_SHELLS.filter(({ robots }) => robots?.includes("noindex"))) {
+    const document = await request(port, route.path);
+    assert.equal(inspectHtmlShell(document.body).robots, route.robots, route.path);
+    assert.ok(!locations.includes(route.path), route.path);
+  }
+});
+
 test("production entrypoint serves the apex A2A card from the tool inventory", async (t) => {
   const dist = mkdtempSync(join(tmpdir(), "route-shells-entrypoint-"));
   t.after(() => rmSync(dist, { recursive: true, force: true }));
@@ -557,7 +600,10 @@ test("production entrypoint serves the apex A2A card from the tool inventory", a
   assert.deepEqual(body.skills.map((skill) => skill.id), [...MCP_TOOL_NAMES]);
   assert.equal(body.skills.some((skill) => skill.id === "check_agent_readiness"), true);
   assert.equal(card.body.includes('"skills":[]'), false);
-  assert.match(body.description, /agents\.samedaydesk\.com\/\.well-known\/agent-card\.json/);
+  const gateway = gatewayAvailability();
+  assert.deepEqual(body["x-paid-gateway"], gateway);
+  assert.match(body.description, /https:\/\/samedaydesk\.com\/start\.md/);
+  assert.ok(body.description.includes(gateway.nextAction));
 });
 
 
