@@ -10,8 +10,8 @@ Get a free website review and specific fixes, get the current price to extract s
 | LangGraph | `langgraph 1.2.25`, Python 3.12 | [ToolNode](https://github.com/langchain-ai/langgraph/blob/main/libs/prebuilt/langgraph/prebuilt/tool_node.py) |
 | CrewAI | `crewai 1.15.47`, Python 3.12 | [Custom tools](https://docs.crewai.com/en/learn/create-custom-tools) |
 | Pydantic AI | `pydantic-ai-slim 2.77.0`, Python 3.12 | [TestModel and FunctionModel](https://ai.pydantic.dev/testing/) |
-| OpenClaw | `2026.11.13`, Node 24.16 | [Plugin setup and tool registration](https://github.com/openclaw/openclaw/blob/v2026.11.13/docs/plugins/building-plugins.md) |
-| n8n | Nodes `2.49.9`, workflow runtime `2.49.7`, Node 24.16 | [HTTP Request node](https://github.com/n8n-io/n8n/blob/n8n%402.49.9/packages/nodes-base/nodes/HttpRequest/HttpRequest.node.ts) |
+| OpenClaw | `2026.11.13`, Node 24.22.1 | [Plugin setup and tool registration](https://github.com/openclaw/openclaw/blob/v2026.11.13/docs/plugins/building-plugins.md) |
+| n8n | Nodes `2.49.9`, workflow runtime `2.49.7`, Node 24.22.1 | [HTTP Request node](https://github.com/n8n-io/n8n/blob/n8n%402.49.9/packages/nodes-base/nodes/HttpRequest/HttpRequest.node.ts) |
 
 Keep this folder together. For JavaScript, run `npm ci --ignore-scripts` from this folder. For Python, run `uv sync --locked` from [python](python), then use its `.venv` and see the [Python examples](python/README.md). CrewAI's dependency ranges require MCP SDK 1.x, Pydantic 2.12.x and HTTPX 0.28.x for this environment.
 
@@ -46,7 +46,7 @@ openclaw plugins install ./openclaw --link
 openclaw plugins inspect samedaydesk-tools --runtime --json
 ```
 
-If your installation uses a plugin allowlist, include `samedaydesk-tools` and allow its tools in the agent's tool policy. Enable the tools you want the agent to use.
+Review the local plugin source and approve the listed tool capabilities when OpenClaw prompts. If your installation uses a plugin allowlist, include `samedaydesk-tools` and allow its tools in the agent's tool policy. Enable the tools you want the agent to use.
 
 ### n8n
 
@@ -74,4 +74,4 @@ The prepared request retains the bytes and caller key. Use a clone for inspectio
 - n8n: `NODE_PATH=<host-node-modules> node --test n8n/smoke.mjs`. Point to the pinned n8n installation's `node_modules` with the nodes and workflow packages available. The tests instantiate the workflow, evaluate expressions and execute actual node implementations with an injected HTTP helper.
 - OpenClaw: `SDS_OPENCLAW_PACKAGE=<path-to-openclaw-package> node --test openclaw/smoke.mjs`. Use the pinned host installation and its Node runtime. The fixture inspects registration and runs each registered tool with an injected HTTP transport.
 
-With both host paths configured and the locked JavaScript and Python dependencies installed, use `npm run test:all` with Node 24.16 to run the full suite.
+With both host paths configured and the locked JavaScript and Python dependencies installed, use `npm run test:all` with Node 24.22.1 to run the full suite.
