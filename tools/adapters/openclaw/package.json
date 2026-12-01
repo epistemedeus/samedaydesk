@@ -1,0 +1,22 @@
+{
+  "name": "@samedaydesk/openclaw-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "peerDependencies": {
+    "openclaw": "2026.11.13"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.mjs"
+    ],
+    "compat": {
+      "pluginApi": "2026.11.13",
+      "minGatewayVersion": "2026.11.13"
+    },
+    "build": {
+      "openclawVersion": "2026.11.13",
+      "pluginSdkVersion": "2026.11.13"
+    }
+  }
+}

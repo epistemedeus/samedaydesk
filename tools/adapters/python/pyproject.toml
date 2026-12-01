@@ -1,0 +1,15 @@
+[project]
+name = "samedaydesk-framework-adapters"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "crewai==1.15.47",
+  "httpx==0.28.1",
+  "langgraph==1.2.25",
+  "mcp==1.30.0",
+  "pydantic==2.12.5",
+  "pydantic-ai-slim==2.77.0",
+]
+
+[tool.uv]
+package = false

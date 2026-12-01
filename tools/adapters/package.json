@@ -1,0 +1,26 @@
+{
+  "name": "@samedaydesk/framework-adapters",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./src/samedaydesk.mjs",
+    "./vercel": "./src/vercel.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:python": "cd python && .venv/bin/python -m unittest discover -s tests -v",
+    "test:openclaw": "node --test openclaw/smoke.mjs",
+    "test:n8n": "node --test n8n/smoke.mjs",
+    "test:all": "npm test && npm run test:python && npm run test:openclaw && npm run test:n8n"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@x402/core": "2.33.0",
+    "ai": "7.0.187",
+    "zod": "4.4.3"
+  }
+}
