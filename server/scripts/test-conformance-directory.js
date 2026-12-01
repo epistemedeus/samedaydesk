@@ -395,6 +395,7 @@ test("served badges require complete, current evidence and ignore caller claims"
     { observations: [listing, { ...initialize, osPassRates: {} }] },
     { observations: [listing, { ...initialize, osPassRates: { windows: 1, macos: 1, linux: 0 } }] },
     { observations: [listing, { ...initialize, protocolVersion: "2099-01-01" }] },
+    { observations: [listing, { ...initialize, protocolVersion: ["2025-03-26"] }] },
     { observations: [listing, { ...initialize, status: "unavailable" }] },
     { observations: [listing, { ...initialize, status: "failed" }] },
     { observations: [listing, { ...initialize, serverVersion: undefined }] },

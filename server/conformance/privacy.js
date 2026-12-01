@@ -58,7 +58,8 @@ export function publicObservation(item) {
   const registryVersion = version(item.registryVersion);
   const serverVersion = version(item.serverVersion);
   const registrySchema = publicRegistrySchema(item.registrySchema);
-  const protocolVersion = publicTime(`${item.protocolVersion}T00:00:00Z`) ? item.protocolVersion : null;
+  const protocolVersion = typeof item.protocolVersion === "string" && publicTime(`${item.protocolVersion}T00:00:00Z`)
+    ? item.protocolVersion : null;
   if (registryVersion) facts.registryVersion = registryVersion;
   if (serverVersion) facts.serverVersion = serverVersion;
   if (registrySchema) facts.registrySchema = registrySchema;
