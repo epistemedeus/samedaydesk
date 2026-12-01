@@ -5,8 +5,8 @@
   "site": "sds",
   "source": {
     "files": 451,
-    "bytes": 59796743,
-    "inventorySha256": "1815afc30ace277e0dbb2764b951fffffda43bcd56ff561d5c0b94161d67c42d"
+    "bytes": 59792665,
+    "inventorySha256": "45ec52e783fb6f28113c9e9afcff4c84ae4da4f299b021e4bd6cf336730d6fb2"
   },
   "members": [
     [
@@ -1491,8 +1491,8 @@
     ],
     [
       "guides/get-cited-by-ai-search.html",
-      11782,
-      "2cb3f7534eabc5cce38b6484785f37d42fd1360c53acfa2998231be6095c3893"
+      8349,
+      "546674f92fc2f507639b618f57df1aa27d67539721b377023994af65cdea36a7"
     ],
     [
       "guides/how-to-add-json-ld-structured-data-for-ai-2026.html",
@@ -1551,8 +1551,8 @@
     ],
     [
       "index.html",
-      13218,
-      "17829774d1c99d19d2da23dfe6438f337947958d479046c1e44980c84db23ac2"
+      12573,
+      "1f754c2473e2ad4cc4dc8867d20b42dffcf7e572ba20aaf8daf3efbfe8d6d341"
     ],
     [
       "kit/ai-readiness-kit.html",
@@ -1811,8 +1811,8 @@
     ],
     [
       "route-shells/.public-first-render/home.html",
-      122347,
-      "ba7e5e77839178adc0085bec216ea5a6e190b8d23db26a1175601b561718dd84"
+      121702,
+      "c8d723521d517ae8773b772df96cf66e04313232c5f2394be0aba1f84b481ed1"
     ],
     [
       "route-shells/.public-first-render/privacy.html",
@@ -2257,7 +2257,7 @@
     [
       "sitemap.xml",
       9714,
-      "560f3aa38c60b240a1a49aee6b500831826768c62e77ae9423e9b9085a48067e"
+      "8b0cbeb4e3b40221fbbd01b1a729d5307b15f934e8ff2f8d315b88458817360d"
     ],
     [
       "skillguard-url.js",
@@ -2327,7 +2327,7 @@
   ],
   "expected": {
     "files": 463,
-    "bytes": 61283153,
-    "inventorySha256": "888a02b03c193b683ab7549be39b1532540fa0e6a3c2340f81b6aba9fe0b22fb"
+    "bytes": 61278430,
+    "inventorySha256": "51fba41cfdec637692dc5fa9638df21669dc4c32bb5d742cb09cf3375bfc4f5c"
   }
 }
