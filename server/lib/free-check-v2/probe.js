@@ -120,7 +120,7 @@ export async function collectObservation(raw, { signal, onProgress = () => {}, f
     const sameOrigin = (link) => new URL(link.url).origin === origin;
     const jobs = AGENTS.map((item) => async () => {
       const result = await read(page.finalUrl, { userAgent: `${item.requestAgent || item.agent}/1.0`, maxBytes: 100_000 });
-      observation.bots.push({ agent: item.agent, requestedAs: item.requestAgent || item.agent, status: result.status, challenge: result.challenge || false });
+      observation.bots.push({ agent: item.agent, purpose: item.purpose, requestedAs: item.requestAgent || item.agent, status: result.status, challenge: result.challenge || false });
     });
     for (const [key, regex] of [['about', /\babout\b|\/about(?:\/|$)/i], ['contact', /\bcontact\b|\/contact(?:\/|$)/i], ['pricing', /pricing|services|plans/i]]) {
       const link = doc.links.find((item) => sameOrigin(item) && regex.test(`${item.label} ${item.url}`));

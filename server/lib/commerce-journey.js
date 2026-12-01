@@ -10,6 +10,12 @@ const visitKey = (session, path) => `${session}/${createHash('sha256').update(pa
 const events = new Set(["visit", "checkout_started", "payment_verified", "payment_refunded", "receipt_sent", "return"]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+export function commerceUtm(source) {
+  return Object.fromEntries(["utm_source", "utm_medium", "utm_campaign"]
+    .filter((key) => typeof source?.[key] === "string" && /^[a-zA-Z0-9_.-]{1,96}$/.test(source[key]))
+    .map((key) => [key, source[key]]));
+}
+
 async function insert(row) {
   const pool = sharedCarePool();
   if (pool) {
@@ -77,9 +83,7 @@ export async function commerceVisit(req, res, next) {
       { httpOnly: true, sameSite: "lax", secure: process.env.SDS_PRIVATE_PREVIEW !== "1", maxAge: 30 * 60_000 });
     let referrer = null;
     try { referrer = new URL(req.headers.referer).origin; } catch { /* absent or invalid */ }
-    const utm = Object.fromEntries(["utm_source", "utm_medium", "utm_campaign"]
-      .filter((key) => typeof req.query[key] === "string" && /^[a-zA-Z0-9_.-]{1,96}$/.test(req.query[key]))
-      .map((key) => [key, req.query[key]]));
+    const utm = commerceUtm(req.query);
     // Wait for the observation before finishing this request; a passing response
     // cannot stand in for a still-pending write during preview readback.
     await recordCommerceJourney("visit", { sessionId, key: visitKey(sessionId, req.path), referrer, utm, traffic: requestTraffic(req, req.path),
@@ -104,8 +108,7 @@ export async function commerceBrowser(req, res) {
   const path = pagePath(body.path);
   let referrer = null;
   try { referrer = new URL(req.body?.referrer).origin; } catch { /* no URL payload is retained */ }
-  const source = req.body?.utm;
-  const utm = Object.fromEntries(['utm_source','utm_medium','utm_campaign'].filter(k => typeof source?.[k] === 'string' && /^[a-zA-Z0-9_.-]{1,96}$/.test(source[k])).map(k => [k, source[k]]));
+  const utm = commerceUtm(req.body?.utm);
   const stored = await recordCommerceJourney('visit', { sessionId, key: visitKey(sessionId, path), referrer, utm,
     traffic: requestTraffic(req, path, body) });
   return res.sendStatus(stored ? 204 : 503);
