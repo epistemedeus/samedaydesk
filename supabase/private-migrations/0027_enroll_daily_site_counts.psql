@@ -1,0 +1,54 @@
+-- Owner-only enrollment of the existing callable. Run with psql ON_ERROR_STOP.
+-- The release receipt must independently verify both the managed capture and
+-- existing private profile exclusions before supplying the two confirmation flags.
+begin;
+set local search_path = pg_catalog, pg_temp;
+set local timezone = 'UTC';
+select set_config('sds.daily_counts_capture', :'capture_received', true) as capture_ready,
+       set_config('sds.daily_counts_exclusions', :'exclusions_received', true) as exclusions_ready,
+       set_config('sds.daily_counts_first_day', :'first_full_utc_day', true) as first_requested_day
+\gset
+
+do $enroll$
+declare
+  target regprocedure := 'samedaydesk_care.daily_site_counts(date)'::regprocedure;
+  requested text := current_setting('sds.daily_counts_first_day');
+  previous text := obj_description(target, 'pg_proc');
+begin
+  if current_user <> 'postgres'
+     or not exists (
+       select 1 from pg_proc where oid = target and prosecdef and provolatile = 's'
+         and proowner = 'postgres'::regrole and prorettype = 'jsonb'::regtype
+     )
+     or not has_function_privilege('samedaydesk_demand_reader', target, 'EXECUTE')
+     or exists (
+       select 1 from pg_proc p
+       cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+       where p.oid = target and
+         (a.grantee not in ('postgres'::regrole, 'samedaydesk_demand_reader'::regrole)
+          or a.grantee = 'samedaydesk_demand_reader'::regrole and a.is_grantable)
+     ) then
+    raise exception 'Actual daily count owner and callable boundary required';
+  end if;
+  if current_setting('sds.daily_counts_capture') <> 'true'
+     or current_setting('sds.daily_counts_exclusions') <> 'true' then
+    raise exception 'Capture and verified exclusions must both be received';
+  end if;
+  if requested !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
+    raise exception 'An explicit first full UTC day is required';
+  end if;
+  -- Serialize first enrollment and preserve the existing start after release.
+  perform pg_advisory_xact_lock(target::oid::bigint);
+  previous := obj_description(target, 'pg_proc');
+  if previous = 'coverage-from:' || requested then return; end if;
+  if previous is distinct from 'coverage-pending' then
+    raise exception 'Existing daily count enrollment must be preserved';
+  end if;
+  if requested <> to_char((statement_timestamp() at time zone 'UTC')::date + 1, 'YYYY-MM-DD') then
+    raise exception 'Enrollment must start on the next full UTC day';
+  end if;
+  execute format('comment on function samedaydesk_care.daily_site_counts(date) is %L', 'coverage-from:' || requested);
+end
+$enroll$;
+select obj_description('samedaydesk_care.daily_site_counts(date)'::regprocedure, 'pg_proc') as daily_count_coverage;
+commit;

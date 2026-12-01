@@ -4,7 +4,7 @@ cd "$(dirname "$0")/../.."
 pg_bin="$(pg_config --bindir)"
 fixture="$(mktemp -d)"
 "$pg_bin/initdb" -U postgres -A trust -D "$fixture/data" >/dev/null
-"$pg_bin/pg_ctl" -D "$fixture/data" -l "$fixture/log" -o "-F -p 55493 -k $fixture -c listen_addresses=''" -w start >/dev/null
+"$pg_bin/pg_ctl" -D "$fixture/data" -l "$fixture/log" -o "-F -p 55493 -k $fixture -c listen_addresses='' -c jit=off" -w start >/dev/null
 trap '"$pg_bin/pg_ctl" -D "$fixture/data" -m immediate -w stop >/dev/null' EXIT
 sql=(psql -X -qAt -v ON_ERROR_STOP=1 -h "$fixture" -p 55493 -d postgres)
 "${sql[@]}" -U postgres <<'SQL'
@@ -56,6 +56,24 @@ SQL
 query() { "${sql[@]}" -U samedaydesk_demand_reader -c "$1"; }
 counts() { query "begin read only; select samedaydesk_care.daily_site_counts('$1'::date); commit;"; }
 counts 2026-01-02 | jq -e '.accountsCreated==null and .ordersStarted==null and .ordersPaid==null and .coverage.ordersPaid.retainedCount==2' >/dev/null
+enroll() {
+  local role="$1" target="$2" capture="$3" exclusions="$4"
+  "${sql[@]}" -U "$role" -v first_full_utc_day="$target" -v capture_received="$capture" \
+    -v exclusions_received="$exclusions" -f supabase/private-migrations/0027_enroll_daily_site_counts.psql
+}
+tomorrow=$("${sql[@]}" -U postgres -c "select ((now() at time zone 'UTC')::date + 1)::text")
+if enroll postgres 2026-01-02 true true > "$fixture/enroll.log" 2>&1 ||
+   enroll postgres "$tomorrow" true false > "$fixture/enroll.log" 2>&1 ||
+   enroll samedaydesk_demand_reader "$tomorrow" true true > "$fixture/enroll.log" 2>&1; then
+  printf 'Unexpected enrollment accepted.\n' >&2; exit 1
+fi
+enroll postgres "$tomorrow" true true | grep -qx "coverage-from:$tomorrow"
+enroll postgres "$tomorrow" true true | grep -qx "coverage-from:$tomorrow"
+if enroll postgres 2026-01-02 true true > "$fixture/enroll.log" 2>&1; then
+  printf 'Existing enrollment changed.\n' >&2; exit 1
+fi
+counts 2026-01-02 | jq -e --arg tomorrow "$tomorrow" '.accountsCreated==null and .coverage.coverageFrom==$tomorrow' >/dev/null
+# A fixture-only comment simulates elapsed days for the retained count cases.
 "${sql[@]}" -U postgres -c "comment on function samedaydesk_care.daily_site_counts(date) is 'coverage-from:2026-01-02'"
 counts 2026-01-02 | jq -e '.accountsCreated==1 and .ordersStarted==3 and .ordersPaid==2 and .lettersSigned==null and .letterChecks==null' >/dev/null
 counts 2026-01-03 | jq -e '.accountsCreated==1 and .ordersStarted==0 and .ordersPaid==0' >/dev/null
