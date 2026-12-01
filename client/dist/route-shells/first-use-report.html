@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- No-FOUC: resolve the theme and paint the right ground BEFORE the React bundle (a
+         deferred module) runs. Must stay inline and synchronous. -->
+    <script>
+      (function () {
+        try {
+          var KEY = "sdd-theme"; // 'dark' | 'drafting' | 'system'
+          var BRAND_DEFAULT = "drafting"; // lead with the Drafting Table (light) look
+          var stored = localStorage.getItem(KEY);
+          var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme;
+          if (stored === "dark" || stored === "drafting") theme = stored;
+          else if (stored === "system") theme = systemDark ? "dark" : "drafting";
+          else theme = BRAND_DEFAULT;
+          var root = document.documentElement;
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme === "drafting" ? "light" : "dark";
+          root.style.background = theme === "drafting" ? "#F4F1EA" : "#0a0b0d";
+          var m = document.createElement("meta");
+          m.setAttribute("name", "theme-color");
+          m.setAttribute("content", theme === "drafting" ? "#F4F1EA" : "#0a0b0d");
+          document.head.appendChild(m);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "drafting");
+          document.documentElement.style.background = "#F4F1EA";
+        }
+      })();
+    </script>
+
+    <!-- Per-theme browser chrome (no-JS / system case). JS updates a non-media tag on toggle. -->
+    <meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="SameDayDesk llms.txt" />
+    <link rel="alternate" type="text/markdown" href="/start.md" title="Start here" />
+
+    <title>Agent first-use report: watch an AI agent use your tool | SameDayDesk</title>
+    <meta
+      name="description"
+      content="An AI agent that has never seen your tool tries one real task. You get the recording, the step where it stuck, the fix and a short report. 49 USD."
+    />
+    <link rel="canonical" href="https://samedaydesk.com/first-use-report" />
+
+    <!-- Open Graph / social preview (static, works for crawlers without JS) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SameDayDesk" />
+    <meta property="og:title" content="Agent first-use report: watch an AI agent use your tool | SameDayDesk" />
+    <meta
+      property="og:description"
+      content="An AI agent that has never seen your tool tries one real task. You get the recording, the step where it stuck, the fix and a short report. 49 USD."
+    />
+    <meta property="og:url" content="https://samedaydesk.com/first-use-report" />
+    <meta property="og:image" content="https://samedaydesk.com/og/first-use-report.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Agent first-use report: watch an AI agent use your tool | SameDayDesk" />
+    <meta
+      name="twitter:description"
+      content="An AI agent that has never seen your tool tries one real task. You get the recording, the step where it stuck, the fix and a short report. 49 USD."
+    />
+    <meta name="twitter:image" content="https://samedaydesk.com/og/first-use-report.png" />
+
+    <!-- Fallback ground for no-JS only; the inline script above sets the live value. -->
+    <style>
+      html { background: #F4F1EA; }
+    </style>
+
+    <!-- Structured data: helps AI search engines classify and cite the business + its services. -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://samedaydesk.com/#org",
+      "name": "SameDayDesk",
+      "url": "https://samedaydesk.com/"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://samedaydesk.com/first-use-report#webpage",
+      "url": "https://samedaydesk.com/first-use-report",
+      "name": "Agent first-use report: watch an AI agent use your tool | SameDayDesk",
+      "description": "An AI agent that has never seen your tool tries one real task. You get the recording, the step where it stuck, the fix and a short report. 49 USD.",
+      "isPartOf": {
+        "@id": "https://samedaydesk.com/#site"
+      },
+      "publisher": {
+        "@id": "https://samedaydesk.com/#org"
+      }
+    }
+  ]
+}
+    </script>
+    <script type="module" crossorigin src="/assets/index-BSVY4NBA.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/preload-helper-zJ_50EbN.js">
+    <link rel="modulepreload" crossorigin href="/assets/auth-DFXG3F-C.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CG0DNUFs.css">
+  <link rel="stylesheet" href="/public-access.css"><script defer src="/public-access.js"></script></head>
+  <body>
+    <!-- Crawler-visible content for engines that don't execute JS (GPTBot, ClaudeBot,
+         PerplexityBot, CCBot). The React app below replaces #root for real users; this
+         noscript block gives AI search engines real prose + services to read and cite. -->
+    <noscript>
+<h1>Watch an AI agent use your tool for the first time</h1>
+      <p>
+        An agent that has never seen your tool, API or MCP server tries one real task you choose.
+        You get the recording, the exact step where it stuck, the fix and a short report. 49 USD.
+      </p>
+      <p>
+        Sample: Praman Desk, an invoice reconciliation API. Adding the same reference number to an
+        invoice and a ledger turned a 102,660 INR difference into a clean match. The maintainer
+        fixed it and added our cases to the project's own tests.
+      </p>
+      <ul>
+        <li><a href="https://samedaydesk.com/checkout?offer=agent_first_use_report">Order the report, 49 USD</a></li>
+        <li><a href="https://github.com/VishAlgoDev/praman-desk/issues/1">The sample report, in public</a></li>
+        <li><a href="https://samedaydesk.com/x402/seller-conformance">One-route seller report</a></li>
+      </ul>
+    </noscript>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { firstUseAgentInstructions, firstUseUsdcEnabled } from "./first-use-usdc.js";
 import { CARE_OFFERS } from "./care-contract.js";
 import { gatewayAvailability } from "./paid-gateway-availability.js";
 
@@ -69,7 +70,8 @@ export function startGuideMarkdown(offers = []) {
   const source = readFileSync(new URL("../../client/public/start.md", import.meta.url), "utf8");
   const gateway = gatewayAvailability();
   const guide = gateway.callable ? source : source.replace(/\n## Buy web data[\s\S]*?(?=\n## )/, "");
-  return withDiscoveryOffers(guide, offers);
+  const withOffers = withDiscoveryOffers(guide, offers);
+  return firstUseUsdcEnabled() ? `${withOffers.trimEnd()}\n\n${firstUseAgentInstructions}\n` : withOffers;
 }
 
 const MEDIA_RANGES = new Set(["text/markdown", "text/html", "text/*", "*/*"]);

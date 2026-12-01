@@ -303,7 +303,9 @@ test("caller closure binds original-task runtime and retains received callers", 
     "server/lib/spa-route-shells.js", "server/lib/start-guide.js", "server/lib/apex-agent-card.js",
     "server/lib/apex-declarations.js", "client/src/data/machineEntry.mjs",
     "client/src/data/receipts.json", "client/public/kit/ai-readiness-kit.html",
-    "server/lib/hosted-rail.js", "server/routes/checkout.js"]) {
+    "server/lib/hosted-rail.js", "server/routes/checkout.js", "server/lib/payment-attempt.js",
+    "server/lib/payment-attempt-store.js", "server/lib/first-use-usdc.js",
+    "supabase/migrations/0026_first_use_account_usdc.sql"]) {
     assert.ok(pin.files[name], name);
     const member = path.join(root, name);
     const original = await readFile(member);

@@ -1,5 +1,6 @@
 import { AGENT_FIRST_USE_REPORT, CURRENCY, firstUseCheckoutEnabled, getOffer } from "../pricing.js";
 import { CareError } from "./care-contract.js";
+import { TOOLS } from "./mcp-tool-inventory.js";
 import { firstUseIntake, firstUseIntentMatches, intakeDigest, storedFirstUseIntake } from "./first-use-intake.js";
 import { orderIdForPaymentIntent } from "./fulfill.js";
 import { createOfferPaymentIntent } from "./payment-attempt.js";
@@ -126,4 +127,8 @@ export function firstUsePaymentInstructions() {
       method: "GET", urlField: "paymentUrl" },
     delivery: { method: "GET", urlTemplate: origin + "/api/checkout/orders/{orderId}/delivery", auth: "order-account" },
   };
+}
+
+export function mcpTools(env = process.env) {
+  return firstUseUsdcEnabled(env) ? [...TOOLS, firstUsePaymentTool] : TOOLS;
 }

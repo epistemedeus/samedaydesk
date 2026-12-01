@@ -305,13 +305,34 @@ function PayForm({ offerSlug, paymentAttemptId, intake, intakeBusy, busy, setBus
       setBusy(false);
       return;
     }
+    const reportPayment = offerSlug === FIRST_USE_REPORT.slug;
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: `${window.location.origin}/dashboard?paid=1` },
+      confirmParams: { return_url: `${window.location.origin}/dashboard${reportPayment ? "" : "?paid=1"}` },
       redirect: "if_required",
     });
     if (error) {
       setErr(error.message || "Payment failed. Please try again.");
+      setBusy(false);
+      return;
+    }
+    if (reportPayment && paymentIntent) {
+      if (paymentIntent.status === "processing") {
+        setErr("Payment is processing. Check your orders before trying again.");
+      } else if (paymentIntent.status === "succeeded") {
+        try {
+          const response = await authedFetch("/api/checkout/verify", {
+            method: "POST", body: JSON.stringify({ paymentIntentId: paymentIntent.id }),
+          });
+          const received = await response.json();
+          if (!response.ok || received.verified !== true) throw new Error("Payment has not been verified.");
+          track("payment_succeeded", { paymentIntentId: paymentIntent.id, paymentAttemptId });
+          onPaid?.();
+          navigate("/dashboard", { replace: true });
+        } catch {
+          setErr("Payment status was not received. Check your orders before trying again.");
+        }
+      }
       setBusy(false);
       return;
     }
@@ -356,18 +377,22 @@ function ReportCheckout() {
   const appearance = useMemo(() => appearanceFor(theme), [theme]);
   const [intake, setIntake] = useState<ReportIntake>({ targetUrl: "", details: "" });
   const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [usdcAvailable, setUsdcAvailable] = useState(false);
+  const [usdcUrl, setUsdcUrl] = useState<string | null>(null);
+  const [paymentReceived, setPaymentReceived] = useState(false);
   const [paymentAttemptId, setPaymentAttemptId] = useState<string | null>(null);
   const [frozen, setFrozen] = useState(false);
   const [starting, setStarting] = useState(false);
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  async function start(next: ReportIntake, attemptId: string | null) {
+  async function start(next: ReportIntake, attemptId: string | null, method?: "base_usdc") {
     const problem = reportIntakeProblem(next);
     if (problem) { setErr(problem); return; }
     setStarting(true); setErr(null);
     const body: Record<string, unknown> = { offer: slug, intake: { targetUrl: next.targetUrl.trim(), details: next.details.trim() } };
     if (attemptId) body.payment_attempt_id = attemptId;
+    if (method) { body.method = method; setClientSecret(null); }
     journey("checkout_started", { offer: slug });
     try {
       const r = await authedFetch("/api/checkout/create-payment-intent", { method: "POST", body: JSON.stringify(body) });
@@ -379,6 +404,9 @@ function ReportCheckout() {
       setIntake(saved);
       setFrozen(true);
       setClientSecret(d.clientSecret || null);
+      setUsdcAvailable(Boolean(d.usdcAvailable));
+      setUsdcUrl(d.paymentUrl || null);
+      setPaymentReceived(d.paymentReceived === true);
       if (typeof d.paymentAttemptId === "string" && d.paymentAttemptId) {
         setPaymentAttemptId(d.paymentAttemptId);
         rememberReport(user?.id, d.paymentAttemptId, saved);
@@ -407,12 +435,13 @@ function ReportCheckout() {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!starting && !frozen) void start(intake, null);
+    if (!starting && !frozen) void start(intake, paymentAttemptId);
   }
 
   function editTask() {
     setFrozen(false);
     setClientSecret(null);
+    setUsdcAvailable(false);
     setErr(null);
   }
 
@@ -477,7 +506,7 @@ function ReportCheckout() {
               </>
             )}
           </form>
-          {frozen && (
+          {frozen && !usdcUrl && (
             <button className={styles.editTask} type="button" onClick={editTask} disabled={paymentBusy || starting}>
               Edit your task
             </button>
@@ -493,10 +522,14 @@ function ReportCheckout() {
                     intakeBusy={starting} busy={paymentBusy} setBusy={setPaymentBusy} onPrepared={() => setFrozen(true)}
                     onPaid={() => forgetReport(user?.id)} label={`Pay ${offer.price} USD and start the run`} />
                 </Elements>
-              ) : !err ? (
+              ) : !err && !usdcUrl && !usdcAvailable ? (
                 <p className={styles.loading}>Preparing secure checkout…</p>
               ) : null}
-              <p className={styles.secure}>Card payments are processed by Stripe.</p>
+              {paymentReceived ? <p><Link to="/dashboard">Open your desk</Link></p> :
+                usdcUrl ? <p><a href={usdcUrl + "/wallet?return=/dashboard"}>Open wallet payment on Base</a></p> :
+                usdcAvailable && <button type="button" onClick={() => void start(intake, paymentAttemptId, "base_usdc")}
+                  disabled={paymentBusy || starting || !paymentAttemptId}>Pay {offer.price} USDC on Base</button>}
+              {!usdcUrl && <p className={styles.secure}>Card payments are processed by Stripe.</p>}
             </>
           )}
         </section>

@@ -216,10 +216,9 @@ test("the configured SDS consumer settles the 49 USDC report and existing 490 US
   delete process.env.RESEND_API_KEY;
   delete process.env.SDS_AGENT_FIRST_USE_REPORT_USDC;
   const [{ createSdsApp }, { stripe }, { createCareService }, { createCareStore }, { sellerRepairFindingIds },
-    { orderIdForPaymentIntent, fulfillFromIntent }, { deliverFirstUseReport, firstUseWorkQueue }, { openFirstUseUsdc },
-    { accountOrderRail }] = await Promise.all([
+    { orderIdForPaymentIntent, fulfillFromIntent }, { deliverFirstUseReport, firstUseWorkQueue }] = await Promise.all([
     import("../app.js"), import("../lib/stripe.js"), import("../lib/care-service.js"), import("../lib/care-store.js"), import("../lib/pulse.js"),
-    import("../lib/fulfill.js"), import("../lib/first-use-delivery.js"), import("../lib/first-use-usdc.js"), import("../routes/checkout.js"),
+    import("../lib/fulfill.js"), import("../lib/first-use-delivery.js"),
   ]);
   const intents = new Map();
   let cancels = 0;
@@ -250,13 +249,30 @@ test("the configured SDS consumer settles the 49 USDC report and existing 490 US
     headers: { ...(token && { authorization: "Bearer " + token }), ...(body && { "content-type": "application/json" }) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  const mcp = async (method, params) => (await (await api("/mcp", {
+    token: null, body: { jsonrpc: "2.0", id: 1, method, params },
+  })).json());
+  const firstUseTool = "get_first_use_report_checkout";
+  assert.equal((await mcp("tools/list")).result.tools.some(tool => tool.name === firstUseTool), false);
   const createPath = "/api/checkout/create-payment-intent";
   const walletPath = "/api/checkout/usdc";
   const card = await (await api(createPath, { body: { offer, intake } })).json();
   assert.equal(card.amount, 4900);
+  assert.equal(card.usdcAvailable, false);
+  assert.deepEqual((await (await api("/api/checkout/offers/" + offer)).json()).methods, ["card"]);
+  assert.equal((await api(createPath, { body: { offer, intake, method: "base_usdc" } })).status, 409);
+  assert.equal(intents.size, 1);
   const stage = { payment_attempt_id: card.paymentAttemptId, intake };
   assert.equal((await api(walletPath, { body: stage })).status, 409);
   process.env.SDS_AGENT_FIRST_USE_REPORT_USDC = "1";
+  assert.deepEqual((await (await api("/api/checkout/offers/" + offer)).json()).methods, ["card", "base_usdc"]);
+  assert.equal((await mcp("tools/list")).result.tools.some(tool => tool.name === firstUseTool), true);
+  const tool = (await mcp("tools/call", { name: firstUseTool, arguments: {} })).result;
+  assert.equal(tool.structuredContent.checkout.url, "https://samedaydesk.com" + createPath);
+  assert.equal(tool.structuredContent.checkout.paymentMethod, "base_usdc");
+  assert.equal(tool.structuredContent.payment.amount, "49000000");
+  assert.equal(intents.size, 1);
+
   assert.equal((await api(walletPath, { body: stage, token: unverified })).status, 403);
   assert.equal((await api(walletPath, { body: stage, token: otherToken })).status, 409);
   assert.equal((await api(walletPath, { body: { ...stage, intake: { ...intake, details: "Changed task" } } })).status, 409);
@@ -266,13 +282,21 @@ test("the configured SDS consumer settles the 49 USDC report and existing 490 US
   assert.equal(cancels, 0);
   intents.get(card.paymentIntentId).status = "requires_payment_method";
 
-  const opened = await openFirstUseUsdc({ stripe, rail: accountOrderRail(), uid: buyer, email: "fixture@example.test", input: intake,
-    paymentAttemptId: card.paymentAttemptId });
+  const selected = await api(createPath, { body: { ...stage, offer, method: "base_usdc" } });
+  assert.equal(selected.status, 200);
+  const opened = await selected.json();
+  assert.equal(opened.paymentAttemptId, card.paymentAttemptId);
+  assert.equal(opened.paymentReceived, false);
+  assert.equal(intents.size, 1);
   assert.equal(cancels, 1);
   assert.equal(opened.orderId, orderIdForPaymentIntent({ id: card.paymentIntentId }));
   assert.equal(opened.clientSecret, undefined);
   delete process.env.SDS_AGENT_FIRST_USE_REPORT_USDC;
   assert.equal((await (await api(walletPath, { body: stage })).json()).paymentUrl, opened.paymentUrl);
+  const resumed = await (await api(createPath, { body: { ...stage, offer } })).json();
+  assert.equal(resumed.paymentUrl, opened.paymentUrl);
+  assert.equal(resumed.clientSecret, undefined);
+  assert.equal(resumed.paymentReceived, false);
   assert.equal(cancels, 1);
   assert.equal((await gateway.read(opened.paymentUrl + "/wallet?return=/dashboard")).status, 200);
 

@@ -18,7 +18,8 @@ import {
 import { publicDeploymentBody } from "./public-readiness-mount.js";
 import { buildTaskMarketDelegationPlan } from "./taskmarket.js";
 import { parseNetworkInfo } from "./taskmarket-networks.js";
-import { SERVER_INFO, SUPPORTED_PROTOCOL_VERSIONS, TOOLS } from "../routes/mcp.js";
+import { SERVER_INFO, SUPPORTED_PROTOCOL_VERSIONS } from "../routes/mcp.js";
+import { mcpTools } from "./first-use-usdc.js";
 import { MCP_BATCH_MIN, MCP_BATCH_MAX, MCP_BATCH_PROTOCOL_VERSIONS, MCP_BODY_LIMIT, rpcMessageSchema, rpcIdSchema, rpcBatchSchema } from "./mcp-admission.js";
 
 export const PAID_ORIGIN = "https://agents.samedaydesk.com";
@@ -158,7 +159,7 @@ function planCallBody(args = PLAN_ARGUMENTS, id = "plan-1") {
   return jsonRpc(id, "tools/call", { name: "plan_taskmarket_delegation", arguments: args });
 }
 
-export function mcpToolDeclarations(tools = TOOLS) {
+export function mcpToolDeclarations(tools = mcpTools()) {
   return tools.map((tool) => {
     const authority = TOOL_AUTHORITY[tool.name];
     if (!authority) throw new Error(`No apex authority for MCP tool ${tool.name}`);
@@ -928,7 +929,7 @@ export function apexOpenApiDocument(env = process.env) {
         },
       },
     },
-    "x-mcp-tools": mcpToolDeclarations(),
+    "x-mcp-tools": mcpToolDeclarations(mcpTools(env)),
     "x-protocol-versions": [...SUPPORTED_PROTOCOL_VERSIONS],
     "x-copyable-no-key-examples": copyableNoKeyExamples(),
     "x-useful-negatives": usefulNegativeExamples(),
@@ -960,7 +961,7 @@ function lookup(value, path) {
   return String(path).split(".").reduce((current, key) => (current == null ? undefined : current[key]), value);
 }
 
-export function machineDeclarationProblems(openapi, skillMarkdown, catalog, tools = TOOLS) {
+export function machineDeclarationProblems(openapi, skillMarkdown, catalog, tools = mcpTools()) {
   const problems = [];
   const fail = (message) => problems.push(message);
   if (!openapi || openapi.openapi !== "3.1.0") fail("openapi version must be 3.1.0");
