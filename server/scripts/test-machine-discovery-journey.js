@@ -591,14 +591,41 @@ test("public checkout cards lead to the chooser and retain approved prices and c
   assert.doesNotMatch(html, /USD[0-9]/);
 });
 
-test("machine offer prices lead to the current checkout or durable task form", () => {
-  const text = readFileSync(new URL("../../client/public/llms.txt", import.meta.url), "utf8");
-  for (const [amount, slug] of [[149,"agent_workflow"],[349,"agent_mcp_server"],[499,"machine_payment_route"],[999,"agent_storefront"],[249,"agent_front_door"],[100,"keep_it_working"]]) {
-    const line = text.split("\n").find(line => line.includes(`offer=${slug}`));
-    assert.ok(line, slug); assert.ok(line.includes(`${amount} USD`), slug);
+test("machine offer prices lead to the current checkout or durable task form", async (t) => {
+  const env = { STRIPE_SECRET_KEY: "sk_test_discovery_fixture", SUPABASE_URL: "https://discovery.invalid",
+    SUPABASE_SERVICE_ROLE_KEY: "fixture-only", SDS_AGENT_FIRST_USE_REPORT: "0" };
+  const previous = Object.fromEntries(Object.keys(env).map((name) => [name, process.env[name]]));
+  Object.assign(process.env, env);
+  t.after(() => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  const app = express();
+  app.set("sdsCare", {});
+  mountApexDeclarations(app);
+  const { server, port } = await listen(app);
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const manifest = JSON.parse(readFileSync(new URL("../../release/offers.json", import.meta.url), "utf8"));
+  for (const path of ["/llms.txt", "/start.md", "/skill.md"]) {
+    const response = await request(port, { path });
+    assert.equal(response.status, 200, path);
+    for (const slug of ["agent_workflow", "agent_mcp_server", "machine_payment_route", "agent_storefront", "agent_front_door", "keep_it_working"]) {
+      const qualified = manifest.offers.find(({ id }) => id === slug);
+      const url = new URL(qualified.entry, "https://samedaydesk.com");
+      const line = response.body.split("\n").find((row) => row.includes(url.href));
+      assert.ok(line?.includes(`${qualified.cents / 100} USD`), `${path}: ${slug}`);
+    }
+    assert.doesNotMatch(response.body, /offer=agent_first_use_report/);
+    if (path === "/llms.txt") {
+      assert.match(response.body, /https:\/\/samedaydesk\.com\/#task/);
+      assert.doesNotMatch(response.body, /Ask by email|same[ -]day|\d+ to \d+ days|working this week/);
+    }
   }
-  assert.ok(text.includes("https://samedaydesk.com/#task"));
-  assert.doesNotMatch(text, /Ask by email|same[ -]day|\d+ to \d+ days|working this week/);
+  app.set("sdsCare", null);
+  const inactive = await request(port, { path: "/llms.txt" });
+  assert.doesNotMatch(inactive.body, /\/care\/buy\?offer=/);
 });
 
 test("an apex client follows the homepage link to the live machine start guide", async (t) => {
