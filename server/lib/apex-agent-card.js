@@ -3,6 +3,7 @@ import { gatewayAvailability } from "./paid-gateway-availability.js";
 import { MCP_TOOL_NAMES } from "./mcp-tool-inventory.js";
 import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery } from "./query-key-discovery.mjs";
+import { discoveryOffers } from "./start-guide.js";
 
 export const APEX_ORIGIN = "https://samedaydesk.com";
 
@@ -17,10 +18,11 @@ const SKILL_TEXT = {
 };
 
 export function apexAgentCard(env = process.env) {
+  const gateway = gatewayAvailability();
   return {
     protocolVersion: "0.3.0",
     name: "SameDayDesk",
-    description: `Free apex agent tools for AI readiness and agent readiness. ${gatewayAvailability().summary} Paid gateway identity: https://agents.samedaydesk.com/.well-known/agent-card.json. The original-task correspondence interface is a no-spend next action, not an MCP skill and not a payment tool.`,
+    description: `Check whether an AI agent can read and use your website, free. Choose a service and see the price at ${APEX_ORIGIN}/start.md. ${gateway.summary} ${gateway.nextAction}`,
     url: `${APEX_ORIGIN}/mcp`,
     version: "1.2.0",
     interfaces: [
@@ -40,7 +42,8 @@ export function apexAgentCard(env = process.env) {
       }] : []),
     ],
     "x-query-key-caller": queryKeyDiscovery(env),
-    "x-paid-gateway": gatewayAvailability(),
+    "x-paid-gateway": gateway,
+    "x-offers": discoveryOffers(env),
     skills: MCP_TOOL_NAMES.map((name) => ({
       id: name,
       name,
