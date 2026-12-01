@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { RECEIPT_SHELLS } from "../../client/src/data/receiptPages.mjs";
 import { READINESS_SHELL } from "../../client/src/data/readinessPage.mjs";
+import { FIRST_USE_SHELL } from "../../client/src/data/firstUsePage.mjs";
 import { CONSUMER_REPEAT_SHELL, DISTRIBUTION_REPAIR_SHELL, FOR_AGENTS_SHELL, RECORD_REPEAT_SHELL, USEFUL_JOBS_SHELL, X402_SHELL } from "../../client/src/data/machineEntry.mjs";
 
 // Exact public SPA paths that must return their own crawler-readable HTML.
@@ -17,6 +18,7 @@ export const HOME_DESCRIPTION =
   "When people ask ChatGPT or Claude to book, buy or look something up, your service answers and gets paid. Fixed prices from 149 USD, working the same day.";
 
 const PUBLIC_SHELLS = [
+  { ...FIRST_USE_SHELL },
   {
     path: FOR_AGENTS_SHELL.path,
     title: FOR_AGENTS_SHELL.title,

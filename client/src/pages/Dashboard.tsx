@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { getSupabase, authedFetch } from "../lib/supabase";
-import { CATEGORIES, careCheckoutFromAccount } from "../lib/services";
+import { CATEGORIES, FIRST_USE_REPORT_SLUG, careCheckoutFromAccount } from "../lib/services";
 import { authHandoff } from "../lib/authHandoff";
 import styles from "./Dashboard.module.css";
 
 type Me = { uid: string; email: string; emailVerified: boolean };
-type Order = { id: string; label: string; amount: number; status: string; created_at: string };
+type Order = { id: string; offer?: string | null; label: string; amount: number; status: string; created_at: string };
+type Delivery = { reportUrl: string; recordingUrl: string; fixPrUrl: string | null };
 
 export default function Dashboard() {
   const { user, signOut } = useAuth();
@@ -26,7 +27,7 @@ export default function Dashboard() {
     try {
       const sb = await getSupabase();
       if (!sb) throw new Error("Sign-in required");
-      const { data, error } = await sb.from("orders").select("id,label,amount,status,created_at").order("created_at", { ascending: false });
+      const { data, error } = await sb.from("orders").select("id,offer,label,amount,status,created_at").order("created_at", { ascending: false });
       if (error) throw error;
       setOrders(data ?? []);
     } catch { setOrdersError(true); }
@@ -70,6 +71,7 @@ export default function Dashboard() {
                   </p>
                 </div>
                 <span className={styles.status}>{o.status === "intake_required" ? "Paid · task intake needs review. Contact support before delivery." : o.status.replaceAll("_", " ")}</span>
+                {o.offer === FIRST_USE_REPORT_SLUG && o.status === "delivered" && <ReportDelivery orderId={o.id} />}
               </li>
             ))}
           </ul>
@@ -87,5 +89,37 @@ export default function Dashboard() {
         )}
       </section>
     </main>
+  );
+}
+
+// The report link is signed for five minutes, so it is fetched when the buyer asks for it.
+function ReportDelivery({ orderId }: { orderId: string }) {
+  const [delivery, setDelivery] = useState<Delivery | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function open() {
+    setBusy(true); setFailed(false);
+    try {
+      const r = await authedFetch(`/api/checkout/orders/${encodeURIComponent(orderId)}/delivery`);
+      const d = await r.json();
+      if (!r.ok || !d.delivery?.reportUrl) throw new Error("not delivered");
+      setDelivery({ reportUrl: d.delivery.reportUrl, recordingUrl: d.delivery.recordingUrl, fixPrUrl: d.delivery.fixPrUrl ?? null });
+    } catch { setFailed(true); }
+    finally { setBusy(false); }
+  }
+
+  if (delivery) return (
+    <p className={styles.delivery}>
+      <a href={delivery.reportUrl} target="_blank" rel="noopener noreferrer">Report (PDF)</a>
+      <a href={delivery.recordingUrl} target="_blank" rel="noopener noreferrer">Recording</a>
+      {delivery.fixPrUrl && <a href={delivery.fixPrUrl} target="_blank" rel="noopener noreferrer">The fix</a>}
+    </p>
+  );
+  return (
+    <p className={styles.delivery}>
+      <button type="button" onClick={() => void open()} disabled={busy}>{busy ? "Opening…" : "Open your report"}</button>
+      {failed && <span role="alert">Your report could not open. Please try again.</span>}
+    </p>
   );
 }

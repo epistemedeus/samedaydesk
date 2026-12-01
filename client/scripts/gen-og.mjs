@@ -21,6 +21,7 @@ export const CARDS = [
   { file: "og/for-agents.png", fig: "For AI agents", title: "Fresh web data for your agent.", line: "Five pages, the fields you need, one cent." },
   { file: "og/receipts.png", fig: "Receipts", title: "Work delivered, and paid for.", line: "Every line links its proof." },
   { file: "og/ai-readiness.png", fig: "Free tool", title: "Can ChatGPT find your site?", line: "A free check, in plain words." },
+  { file: "og/first-use-report.png", fig: "First-use report", title: "Watch an AI agent use your tool.", line: "The recording, where it stuck, the fix. 49 USD." },
 ];
 
 const RETICLE = (stroke, w) => `<g fill="none" stroke="${stroke}" stroke-width="${w}">

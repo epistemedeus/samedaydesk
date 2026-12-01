@@ -60,6 +60,8 @@
 .orders { display: grid; gap: var(--space-xs); }
 .order {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
   align-items: center;
   justify-content: space-between;
   padding: var(--space-s);
@@ -79,6 +81,31 @@
   padding: 0.3em 0.7em;
   border-radius: 99px;
 }
+.delivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--step--1);
+}
+.delivery a,
+.delivery button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5em 1em;
+  border: 1px solid var(--line-2);
+  border-radius: 99px;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.delivery a:hover,
+.delivery button:hover { border-color: var(--lime); }
+.delivery span { color: var(--ink-dim); }
 .empty { color: var(--ink-dim); }
 .quick { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-m); }
 .quickItem {

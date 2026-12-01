@@ -43,6 +43,7 @@ const DECLARED_REACT_ROUTES = Object.freeze([
   "/x402",
   "/x402/seller-conformance",
   "/x402/verified",
+  "/first-use-report",
   "/for-agents",
   "/for-agents/record-repeat",
   "/for-agents/distribution-repair",
@@ -183,7 +184,7 @@ test("catalog is exact, unique, and sufficient to add another public SPA route",
   assert.deepEqual(
     SPA_ROUTE_SHELLS.map((route) => route.path),
     [
-      "/x402", "/x402/seller-conformance", "/x402/verified", "/tools/ai-readiness", "/for-agents",
+      "/x402", "/x402/seller-conformance", "/x402/verified", "/tools/ai-readiness", "/first-use-report", "/for-agents",
       "/receipts",
       "/for-agents/record-repeat",
       "/for-agents/distribution-repair",

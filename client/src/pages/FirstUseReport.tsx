@@ -1,0 +1,169 @@
+import { useEffect } from "react";
+import Nav from "../components/Nav";
+import Footer from "../components/Footer";
+import { FIRST_USE_SAMPLE as sample } from "../data/firstUseSample";
+import { FIRST_USE_SHELL } from "../data/firstUsePage.mjs";
+import { FIRST_USE_REPORT, PAYMENT_LINKS } from "../lib/services";
+import { track } from "../lib/posthog";
+import base from "./SellerConformance.module.css";
+import styles from "./FirstUseReport.module.css";
+
+const BUY = PAYMENT_LINKS[FIRST_USE_REPORT.slug];
+const PRICE = `${FIRST_USE_REPORT.price} USD`;
+
+function BuyButton({ place }: { place: string }) {
+  return (
+    <a className={base.primary} href={BUY} onClick={() => track("first_use_report_clicked", { place })}>
+      Order the report · {PRICE}
+    </a>
+  );
+}
+
+export default function FirstUseReport() {
+  useEffect(() => {
+    const previous = document.title;
+    // eslint-disable-next-line react-hooks/immutability -- the page sets its own document title and restores it on unmount
+    document.title = FIRST_USE_SHELL.title;
+    return () => { document.title = previous; };
+  }, []);
+
+  return (
+    <>
+      <Nav />
+      <main id="main" className={base.wrap}>
+        <header className={base.hero}>
+          <p className="eyebrow">Agent first-use report · {PRICE}</p>
+          <h1 className={base.h1}>
+            Watch an AI agent use your tool <span className="lime">for the first time</span>
+          </h1>
+          <p className={base.lead}>
+            An agent that has never seen your tool, API or MCP server tries one real task you
+            choose. You get the recording, the exact step where it stuck, the fix and a short
+            report. {PRICE}.
+          </p>
+          <div className={base.actions}>
+            <BuyButton place="hero" />
+            <a className={base.secondary} href="#sample">Read a sample report</a>
+          </div>
+          <p className={styles.atButton}>Your tool needs a public https:// address. Send no password or key.</p>
+        </header>
+
+        <section className={base.section} aria-labelledby="get-title">
+          <div className={base.sectionHead}>
+            <p className="eyebrow">What you get</p>
+            <h2 id="get-title">Everything the agent saw, and what to change</h2>
+          </div>
+          <ul className={styles.receive}>
+            {FIRST_USE_REPORT.receive.map((item, index) => (
+              <li key={item}>
+                <span className={styles.receiveNo} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="sample" className={`${base.section} ${styles.sample}`} aria-labelledby="sample-title">
+          <div className={base.sectionHead}>
+            <p className="eyebrow">A sample report</p>
+            <h2 id="sample-title">{sample.tool}: the books balanced when they did not</h2>
+          </div>
+
+          <article className={styles.sheet}>
+            <dl className={styles.sheetMeta}>
+              <div><dt>Tool</dt><dd><a href={sample.toolUrl} target="_blank" rel="noopener noreferrer">{sample.tool}</a>, {sample.toolKind.toLowerCase()}</dd></div>
+              <div><dt>Task</dt><dd>{sample.task}</dd></div>
+              <div><dt>Run</dt><dd>{sample.ranOn}</dd></div>
+              <div><dt>Fixed</dt><dd>{sample.fixedOn}, by the maintainer</dd></div>
+            </dl>
+
+            <h3 className={styles.sheetHead}>Where it stuck</h3>
+            <p className={styles.sheetText}>{sample.stuck.summary}</p>
+            <div className={styles.callBox}>
+              <span className={styles.callLabel}>The call</span>
+              <pre><code>{sample.stuck.command}</code></pre>
+            </div>
+            <div className={styles.pair}>
+              <div className={styles.before}>
+                <span className={styles.callLabel}>The reply, {sample.ranOn}</span>
+                <pre><code>{sample.stuck.before}</code></pre>
+              </div>
+              <div className={styles.after}>
+                <span className={styles.callLabel}>The reply, {sample.checkedOn}</span>
+                <pre><code>{sample.stuck.after}</code></pre>
+                <span className={styles.pass}>Fixed</span>
+              </div>
+            </div>
+
+            <div className={styles.columns}>
+              <div>
+                <h3 className={styles.sheetHead}>What we found</h3>
+                <ol className={styles.list}>
+                  {sample.findings.map((item) => <li key={item}>{item}</li>)}
+                </ol>
+              </div>
+              <div>
+                <h3 className={styles.sheetHead}>The fix</h3>
+                <ol className={styles.list}>
+                  {sample.fix.map((item) => <li key={item}>{item}</li>)}
+                </ol>
+              </div>
+            </div>
+
+            <p className={styles.sheetLinks}>
+              {sample.links.map((link) => (
+                <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
+              ))}
+            </p>
+          </article>
+          <p className={styles.sampleNote}>
+            This sample shows the written part. Your report also carries the recording of the run.
+          </p>
+        </section>
+
+        <section className={base.section} aria-labelledby="how-title">
+          <div className={base.sectionHead}>
+            <p className="eyebrow">How it works</p>
+            <h2 id="how-title">Four steps, three of them ours</h2>
+          </div>
+          <ol className={styles.steps}>
+            <li><strong>You send the address and the task.</strong> The public address of your tool and one thing an agent should get done with it.</li>
+            <li><strong>An outside agent starts cold.</strong> No setup, no hints: it finds its way the way your next user&apos;s agent will, and the run is recorded.</li>
+            <li><strong>We find where it stuck, and why.</strong> Each problem with the exact request and reply, and the change that fixes it.</li>
+            <li><strong>It arrives in your desk.</strong> The report, the recording and, when the run finds a bug in public code, the fix as a pull request.</li>
+          </ol>
+        </section>
+
+        <section className={base.sellerOffer} aria-labelledby="order-title">
+          <div>
+            <p className="eyebrow">Order</p>
+            <h2 id="order-title">One run, one report, {PRICE}</h2>
+            <p>
+              Pay by card from your account. Your report, recording and any fix are delivered to
+              that account only.
+            </p>
+            <div className={base.actions}>
+              <BuyButton place="order" />
+            </div>
+            <p className={styles.atButton}>Your tool needs a public https:// address. Send no password or key.</p>
+          </div>
+          <div className={base.offerCard}>
+            <span>Technical details</span>
+            <ul>
+              <li>Works with an MCP server, a REST or OpenAPI API, or a web app at a public HTTPS address</li>
+              <li>The agent starts from your public address alone, with no setup or hints</li>
+              <li>Each problem comes with the exact request and reply, so it can be reproduced</li>
+              <li>The PDF report is private to your account; its link is signed and short-lived</li>
+            </ul>
+            <p>
+              Selling to AI agents with x402? The{" "}
+              <a href="/x402/seller-conformance">one-route seller report</a> checks the payment terms
+              your endpoint returns.
+            </p>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
