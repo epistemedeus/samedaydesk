@@ -98,8 +98,9 @@
       "cents": 4900,
       "currency": "usd",
       "mode": "payment",
-      "switchedOn": false,
-      "status": "unavailable"
+      "switchedOn": true,
+      "entry": "/checkout?offer=agent_first_use_report",
+      "endpoint": "POST /api/checkout/create-payment-intent"
     },
     {
       "id": "task_quote",

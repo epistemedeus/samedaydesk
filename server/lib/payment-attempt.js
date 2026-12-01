@@ -23,6 +23,8 @@ const REUSABLE_PI_STATUSES = new Set([
   "requires_capture",
   "processing",
 ]);
+const REPLACEABLE_REPORT_STATUSES = new Set(["requires_payment_method", "requires_confirmation"]);
+const CREATE_RETRY_WINDOW_MS = 23 * 60 * 60 * 1000;
 
 export function hashPaymentAttemptFacts({
   uid,
@@ -115,6 +117,38 @@ async function resolveReusableIntent(stripeClient, attempt) {
   }
 }
 
+function canRetryIntentCreate(attempt) {
+  const ageMs = Date.now() - Date.parse(attempt.created_at);
+  return attempt.stripe_create_params && Number.isFinite(ageMs) && ageMs < CREATE_RETRY_WINDOW_MS;
+}
+
+async function createAndBindIntent(stripeClient, store, attempt, { firstUse, live }) {
+  const idempotencyKey = buildPaymentAttemptIdempotencyKey({ attemptId: attempt.id });
+  const intent = await stripeClient.paymentIntents.create({
+    ...attempt.stripe_create_params,
+    metadata: { ...attempt.stripe_create_params.metadata, payment_attempt_id: attempt.id },
+  }, { idempotencyKey });
+  if (firstUse && (!intent?.id || !firstUseIntentMatches(intent, attempt, live))) return null;
+  const bound = await store.update(attempt.id, { stripe_payment_intent: intent.id });
+  if (firstUse && (bound?.status !== PAYMENT_ATTEMPT_STATUS.OPEN ||
+      bound.stripe_payment_intent !== intent.id || bound.checkout_rail !== "stripe" ||
+      !firstUseIntentMatches(intent, bound, live) || bound.intake_hash !== attempt.intake_hash ||
+      !storedFirstUseIntake(bound))) return null;
+  return { intent, idempotencyKey };
+}
+
+async function cancelUnpaidReport(stripeClient, intent) {
+  if (intent.status === "canceled") return intent;
+  try {
+    return await stripeClient.paymentIntents.cancel(intent.id, { cancellation_reason: "requested_by_customer" }, {
+      idempotencyKey: `sdd-pi-cancel:${intent.id}`,
+    });
+  } catch {
+    // A competing confirmation or a lost cancellation response must be read back.
+    return stripeClient.paymentIntents.retrieve(intent.id);
+  }
+}
+
 /**
  * Create or resume a server-priced PaymentIntent for a known offer slug.
  * Exported so route tests exercise the same path checkout.js uses.
@@ -142,8 +176,9 @@ export async function createOfferPaymentIntent({
   const firstUseDigest = firstUseSnapshot && intakeDigest(firstUseSnapshot);
   const sameFirstUse = row => !firstUse || (storedFirstUseIntake(row) && row.intake_hash === firstUseDigest && !row.upload_path &&
     (!row.checkout_rail || row.checkout_rail === "stripe"));
+  let requested;
   if (firstUse && paymentAttemptId) {
-    const requested = await store.getById(paymentAttemptId);
+    requested = await store.getById(paymentAttemptId);
     if (!requested || requested.user_id !== uid || requested.offer !== offerSlug) {
       return { ok: false, status: 404, error: "Payment attempt not found" };
     }
@@ -169,15 +204,38 @@ export async function createOfferPaymentIntent({
   });
 
   const selectedRail = row => row?.checkout_rail === "switching" || row?.checkout_rail === "usdc";
-  const changedTask = () => ({ ok: false, status: 409, error: "The saved task differs. Resolve that payment before continuing." });
+  const changedTask = () => ({ ok: false, status: 409, error: "Another checkout changed this payment. Continue with the task you want to use." });
+  const complete = () => ({ ok: false, status: 409, error: "This payment is already complete. Open your orders." });
+  const inProgress = () => ({ ok: false, status: 409, error: "Payment is in progress. Finish it or check your orders before changing this task." });
   const unreceived = () => ({ ok: false, status: 503, error: "Payment status was not received. Resume the same payment later." });
-  if (attempt && !sameFirstUse(attempt)) return changedTask();
+  if (requested && requested.id !== attempt?.id && (!attempt || !sameFirstUse(attempt))) return changedTask();
+  if (firstUse && selectedRail(attempt)) return unreceived();
   if (selectedRail(attempt)) return { ok: true, rail: attempt.checkout_rail, railId: attempt.rail_id, attemptId: attempt.id,
     intakeSnapshot: attempt.intake_snapshot, offer };
   if (attempt) {
-    const resolved = await resolveReusableIntent(stripeClient, attempt);
+    let resolved = await resolveReusableIntent(stripeClient, attempt);
     if (firstUse && resolved.intent && (resolved.intent.id !== attempt.stripe_payment_intent ||
         !firstUseIntentMatches(resolved.intent, attempt, live))) return unreceived();
+    if (!sameFirstUse(attempt)) {
+      if (attempt.checkout_rail !== "stripe" || !storedFirstUseIntake(attempt) ||
+          attempt.facts_hash !== factsHash) return changedTask();
+      let prior = resolved.intent;
+      if (!prior) {
+        // An unbound row may already have a Stripe intent. Recover it with its
+        // own frozen create and key before opening another payment.
+        if (attempt.stripe_payment_intent || !canRetryIntentCreate(attempt)) return unreceived();
+        prior = (await createAndBindIntent(stripeClient, store, attempt, { firstUse, live }))?.intent;
+        if (!prior) return unreceived();
+      }
+      if (prior.status === "succeeded") return complete();
+      if (prior.status !== "canceled" && (!REPLACEABLE_REPORT_STATUSES.has(prior.status) ||
+          prior.amount_received !== 0 || prior.amount_capturable !== 0)) return inProgress();
+      const canceled = await cancelUnpaidReport(stripeClient, prior);
+      if (canceled?.id !== prior.id || !firstUseIntentMatches(canceled, attempt, live)) return unreceived();
+      if (canceled.status === "succeeded") return complete();
+      if (canceled.status !== "canceled" || canceled.amount_received !== 0) return inProgress();
+      resolved = { intent: canceled, terminal: "canceled" };
+    }
     if (resolved.reusable && resolved.intent) {
       if (attempt.facts_hash !== factsHash) {
         return { ok: false, status: 409, error: "An existing payment has different purchase facts. Resolve or cancel it before starting a changed purchase." };
@@ -193,7 +251,7 @@ export async function createOfferPaymentIntent({
       };
     }
     if (resolved.terminal === "succeeded") {
-      if (firstUse) return { ok: false, status: 409, error: "This payment is already complete. Check your orders before starting again." };
+      if (firstUse) return complete();
       await markPaymentAttemptSucceeded({
         store,
         attemptId: attempt.id,
@@ -202,11 +260,12 @@ export async function createOfferPaymentIntent({
       attempt = null;
     } else if (resolved.terminal === "canceled") {
       const current = await store.getById(attempt.id);
-      if (selectedRail(current)) return { ok: true, rail: current.checkout_rail, railId: current.rail_id,
+      if (!firstUse && selectedRail(current)) return { ok: true, rail: current.checkout_rail, railId: current.rail_id,
         attemptId: current.id, intakeSnapshot: current.intake_snapshot, offer };
       const closed = await markPaymentAttemptCanceled({ store, attemptId: attempt.id });
-      if (selectedRail(closed)) return { ok: true, rail: closed.checkout_rail, railId: closed.rail_id, attemptId: closed.id,
+      if (!firstUse && selectedRail(closed)) return { ok: true, rail: closed.checkout_rail, railId: closed.rail_id, attemptId: closed.id,
         intakeSnapshot: closed.intake_snapshot, offer };
+      if (firstUse && closed?.status !== PAYMENT_ATTEMPT_STATUS.CANCELED) return unreceived();
       attempt = null;
     } else if (resolved.retrieveFailed && attempt.stripe_payment_intent) {
       return { ok: false, status: 503, error: "Payment status is temporarily unavailable. Retry this purchase later; no new payment was created." };
@@ -256,33 +315,17 @@ export async function createOfferPaymentIntent({
   // A create may have succeeded upstream while its response/save was lost.
   // After a conservative retry window, quarantine instead of reusing an expired
   // Stripe key. Keep the row open so later requests cannot silently bypass it.
-  const ageMs = Date.now() - Date.parse(attempt.created_at);
-  if (!attempt.stripe_create_params || !Number.isFinite(ageMs) || ageMs >= 23 * 60 * 60 * 1000) {
+  if (!canRetryIntentCreate(attempt)) {
     return { ok: false, status: 409, error: "This unresolved payment needs reconciliation before checkout can continue. No new payment was created." };
   }
-  const idempotencyKey = buildPaymentAttemptIdempotencyKey({ attemptId: attempt.id });
-  const intent = await stripeClient.paymentIntents.create(
-    {
-      ...attempt.stripe_create_params,
-      metadata: {
-        ...attempt.stripe_create_params.metadata,
-        payment_attempt_id: attempt.id,
-      },
-    },
-    { idempotencyKey },
-  );
-
-  if (firstUse && (!intent?.id || !firstUseIntentMatches(intent, attempt, live))) return unreceived();
-  const bound = await store.update(attempt.id, { stripe_payment_intent: intent.id });
-  if (firstUse && (bound?.stripe_payment_intent !== intent.id || bound.user_id !== uid ||
-      bound.offer !== offerSlug || !sameFirstUse(bound))) return unreceived();
+  const created = await createAndBindIntent(stripeClient, store, attempt, { firstUse, live });
+  if (!created) return unreceived();
 
   return {
     ok: true,
-    intent,
     offer,
     attemptId: attempt.id,
-    idempotencyKey,
+    ...created,
     resumed: false,
     intakeSnapshot: attempt.intake_snapshot || null,
   };

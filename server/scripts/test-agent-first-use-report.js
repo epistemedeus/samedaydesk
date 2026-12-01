@@ -30,10 +30,9 @@ test("Q49 is distinct from the seller report and validates public scope without 
   const watch = manifest.notInHarnessYet.find(item => item.id === "legacy_skill_watch");
   assert.equal(row.cents, 4900);
   assert.equal(row.kind, "account");
-  assert.equal(row.switchedOn, false);
-  assert.equal(row.status, "unavailable");
-  assert.equal(row.entry, undefined);
-  assert.equal(row.endpoint, undefined);
+  assert.equal(row.switchedOn, true);
+  assert.equal(row.entry, "/checkout?offer=agent_first_use_report");
+  assert.equal(row.endpoint, "POST /api/checkout/create-payment-intent");
   assert.equal(seller.cents, 49000);
   assert.equal(watch.cents, 1200);
   assert.equal(watch.interval, "month");
@@ -119,21 +118,36 @@ test("Q49 through signed fixture webhook, account checkout, operating queue and 
   const store = createMemoryPaymentAttemptStore();
   paymentAttemptStoreDeps.getStore = () => store;
   const intents = new Map(), intentKeys = new Map();
-  let creates = 0, loseStripeReply = false;
+  let creates = 0, cancels = 0, loseStripeReply = false, loseCancelReply = false, confirmDuringCancel = false;
   stripe.paymentIntents.create = async (params, { idempotencyKey }) => {
     creates++;
     if (intentKeys.has(idempotencyKey)) return intents.get(intentKeys.get(idempotencyKey));
     const saved = await store.getById(params.metadata.payment_attempt_id);
-    assert.deepEqual(saved.intake_snapshot, { ...intake, uploadPath: "" });
+    assert.ok(firstUseIntake(saved.intake_snapshot));
     assert.equal(saved.amount, 4900);
     const id = `pi_q49_${intents.size + 1}`;
-    const object = { id, ...params, client_secret: "fixture-client-secret", status: "requires_payment_method", livemode: false };
+    const object = { id, ...params, client_secret: "fixture-client-secret", status: "requires_payment_method",
+      livemode: false, amount_received: 0, amount_capturable: 0 };
     intents.set(id, object);
     intentKeys.set(idempotencyKey, id);
     if (loseStripeReply) { loseStripeReply = false; throw new Error("fixture lost create reply"); }
     return object;
   };
   stripe.paymentIntents.retrieve = async id => intents.get(id);
+  stripe.paymentIntents.cancel = async (id, params) => {
+    cancels++;
+    const intent = intents.get(id);
+    assert.equal(params.cancellation_reason, "requested_by_customer");
+    assert.equal(intent.status, "requires_payment_method");
+    if (confirmDuringCancel) {
+      confirmDuringCancel = false;
+      Object.assign(intent, { status: "succeeded", amount_received: 4900 });
+      throw new Error("fixture confirmation won the race");
+    }
+    intent.status = "canceled";
+    if (loseCancelReply) { loseCancelReply = false; throw new Error("fixture lost cancel reply"); }
+    return intent;
+  };
   const { default: checkout } = await import("../routes/checkout.js");
   const { default: webhook } = await import("../routes/stripe-webhook.js");
   const app = express();
@@ -189,7 +203,6 @@ test("Q49 through signed fixture webhook, account checkout, operating queue and 
   const prepare = (scope, auth = token) => call(root + "/prepare-payment", { body: { payment_attempt_id: attempt, intake: scope }, auth });
   assert.equal((await create({ payment_attempt_id: attempt }, otherToken)).status, 404);
   assert.equal((await prepare(intake, otherToken)).status, 404);
-  assert.equal((await create({ payment_attempt_id: attempt, intake: { ...intake, details: "Different task" } })).status, 409);
   assert.equal((await prepare({ ...intake, details: "Different task" })).status, 409);
   assert.equal((await prepare(intake)).status, 200);
   assert.equal((await call(root + "/usdc", { body: { payment_attempt_id: attempt, intake } })).status, 409);
@@ -224,6 +237,7 @@ test("Q49 through signed fixture webhook, account checkout, operating queue and 
   assert.deepEqual(orders.get(order).meta.intake, intake);
   const buyerDelivery = auth => call(root + "/orders/" + order + "/delivery", { auth });
   assert.equal((await buyerDelivery(otherToken)).status, 404);
+  assert.equal((await buyerDelivery("")).status, 401);
   assert.deepEqual((await buyerDelivery(token)).body, { orderId: order, status: "received", delivery: null });
 
   const run = (...args) => promisify(execFile)(process.execPath, ["server/scripts/agent-first-use-report.mjs", ...args]);
@@ -258,6 +272,32 @@ test("Q49 through signed fixture webhook, account checkout, operating queue and 
   writeFileSync(links, JSON.stringify({ ...refs, recordingUrl: "https://recording.example.com/view/changed" }));
   await assert.rejects(deliver());
   process.env.SDS_AGENT_FIRST_USE_REPORT = "1";
+  const editingToken = await sign("00000000-0000-0000-0000-000000000005", true);
+  const revised = { ...intake, details: "Try the same tool with the revised task" };
+  loseStripeReply = true;
+  assert.equal((await create({}, editingToken)).status, 502);
+  const unboundIntent = [...intents.values()].at(-1);
+  loseCancelReply = true;
+  const replacement = await create({ intake: revised }, editingToken);
+  assert.equal(replacement.status, 200);
+  assert.equal(replacement.body.amount, 4900);
+  assert.equal(unboundIntent.status, "canceled");
+  assert.equal(cancels, 1);
+  const abandoned = unboundIntent.metadata.payment_attempt_id;
+  assert.equal((await store.getById(abandoned)).status, "canceled");
+  assert.notEqual(replacement.body.paymentAttemptId, abandoned);
+  assert.deepEqual(replacement.body.intakeSnapshot, { ...revised, uploadPath: "" });
+  assert.equal((await create({ payment_attempt_id: abandoned }, editingToken)).status, 409);
+  const resumed = await create({ intake: revised }, editingToken);
+  assert.equal(resumed.body.paymentIntentId, replacement.body.paymentIntentId);
+
+  confirmDuringCancel = true;
+  assert.equal((await create({ payment_attempt_id: replacement.body.paymentAttemptId }, editingToken)).status, 409);
+  assert.equal(cancels, 2);
+  assert.equal(intents.get(replacement.body.paymentIntentId).status, "succeeded");
+  assert.equal((await store.getById(replacement.body.paymentAttemptId)).intake_snapshot.details, revised.details);
+  assert.equal((await create({}, editingToken)).status, 409);
+
   const quiet = "00000000-0000-0000-0000-000000000004";
   const quietToken = await sign(quiet, true);
   const quietCreated = (await create({}, quietToken)).body;

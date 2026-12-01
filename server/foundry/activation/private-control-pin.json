@@ -1,6 +1,6 @@
 {
   "schema": "sds.foundry.private-control-source.v1",
-  "base": "3d4ccefdac51ea38d80bae7e636cd94fe9266e7d",
+  "base": "42ad1bdeff4fec52acbdaf6c783a8c641d21eb71",
   "files": {
     "client/package-lock.json": "c36b4c5fdba2179b9d948c75d3fa86e30657525e026271e3ce83c922198b0e7c",
     "client/public/discovery/original-task-correspondence.json": "4c4f85571c4370d4668e1a8ba876f137806363786157768b6db08184904ee119",
@@ -12,7 +12,7 @@
     "client/src/data/receipts.json": "09c3e7065672b8d62a3a5fbc1641ad170aea74c1a88c0ba48b86e5143f737821",
     "package-lock.json": "e925a74416eb507923c5dd5130919c0f1bd67a52141b80d84c2cf1cc0fadac59",
     "package.json": "b3f17960de279ab0c884d984ebc97a40351806c4f4a3d6d9dbf1c5112eca8a25",
-    "release/offers.json": "7c2e06c89c86d51b7a28b69822c2c72a5a9778a94f6b05db070b80f4deced062",
+    "release/offers.json": "99a81e07aedef004f3cca4f0658efc67164cc15ef8c99e1dfa2f69fe4a535d71",
     "server/app.js": "115a754160109be6c115a047699281563c0ad15601ed90d8378e363ad33b1176",
     "server/contributor-desk-host.mjs": "a491467e92ea0de1f931dbdd53b0b83f3819e8a6cc8c9c10533820761e7956cb",
     "server/foundry/activation/remote-private-journey.mjs": "d0ea01701c3e598a4358509b7f52d90313c30d498ab2c583d57f2db0236a940c",
@@ -86,7 +86,7 @@
     "server/lib/free-check-v2/render-client.js": "fceb750b0d7ca83e23e05fe909150f6e90dbb6023092a93f2f72ef791d980e20",
     "server/lib/free-check-v2/rules.js": "73515a9e866bdfca809a6183dc4584e4a1a353c12d6eb9dfb032c9c77046fbe7",
     "server/lib/free-check-v2/store.js": "1a60a850dd00ca817e1c52746273357749970d5469415510fadd877d8c5ff62b",
-    "server/lib/fulfill.js": "b4fbd2c788c4429fa4003815a82e72abe73c1ba3b4e931ef83bd3bed0ba1e2e8",
+    "server/lib/fulfill.js": "208666a03dbd09aee22c22ed23d8d451cf19717bc4057d393e1735a4306afefe",
     "server/lib/funded-round-activation.js": "01acf58234f8aa10dcd5f1dddafe44863fb77f6780a1c313fa3433700576f06f",
     "server/lib/hosted-offer-catalog.js": "844b4c2e7736bd1f68f91fd95896c2524a78faad8786854b51adf102d80e470c",
     "server/lib/hosted-rail.js": "8908c5317ece7757c3e4a995f00a8ac9726850b89d2e06d8853fd00322f5dfd4",
@@ -272,8 +272,8 @@
     "server/lib/seller-repair-checkout.js": "ff785e9c2b07e7eb8c29a4d0040d46aab5d9d6ce7f4197d8ce5e2633ca4936c0",
     "server/lib/skill-watch.js": "a8cc471aa0b87f4b43ad7a5f65d8d57dc9dc07fe65c567e8332d9249259fa038",
     "server/lib/spa-client.js": "b0e9e9601a1bc847a55b88924a367d570b4dce65812de52a1ade31da748a3d6f",
-    "server/lib/spa-fallback.js": "f08ed6700a5f6a899bd6f0a475f15e825db67af45603ae6a047cef9c35fc90c9",
-    "server/lib/spa-route-shells.js": "9451da10b1ba1f347961d4507a614a5b34470df86b31db9a8e6fc074ec4b1878",
+    "server/lib/spa-fallback.js": "5590df320dd8838c3619404f53d1d5bd83d4db367565b72a01b09e4fa0da6a8e",
+    "server/lib/spa-route-shells.js": "6c76c5388eb6f809be3dfd2e4ef3a26b3e8c3645cd844130c7a2f1aef7d6c538",
     "server/lib/start-guide.js": "e8a1ca5ecd67ca95ddb93526a36c5d281d7ceef7baa029b0dbedf61f05201d62",
     "server/lib/start-guide.md": "bbdd8c0b945d7ec1364b27a975590d43b2f408dec55bf71be96b8ae123b3fbe2",
     "server/lib/stripe.js": "74207f33563ca044c1531d93a36c7e9bbb8218c38f3f240c174f399b2e2ec368",
@@ -292,7 +292,7 @@
     "server/routes/requests.js": "9f42868435cfd9e40041a324fb3e272535ee6ca914d8224487434c4a110aec8b",
     "server/routes/resend-webhook.js": "b4b78b2ec212e2ae98c73703fb425d24538fdb2ee51492877a5c07a0d3f79352",
     "server/routes/scan.js": "1fb65804632de1434b8e24a447da0d170d7444a73c77bdb94cef4efa89a6ce6b",
-    "server/routes/stripe-webhook.js": "36b0837d0e16a96f4da098044c2f9861703b6fcd86a71a1cacd62d21efe3872a",
+    "server/routes/stripe-webhook.js": "0dd0ab438942ec9de8ae62f1111a468d510287e8493b481bae3e28b930f7d716",
     "server/routes/tools.js": "b13adb624e4ef5ad975aa29c9d6af89b3071059890dbfc2516237906291a3a1f",
     "server/routes/x402-quote.js": "11caf4fa157443aa171e567a5308dea21e64b161c178300d3c0eb4259be97903",
     "server/scripts/fixtures/hosted-synthetic-upload-100511.json": "b2956cd3f1c2f4bd2b551d216f7aa2b9a627280f8077b00d13756a26e448664a",
@@ -1561,8 +1561,11 @@
     "server/lib/watch-official-pages.js": "0a1aec7d410cb5584647e19ed0f68f7aefcd80e5e3c5ab3d45465cafa2040dbd",
     "server/lib/first-use-delivery.js": "a2869bca28c6b66b776864f622213ca17ddd915245a84dad14f85652e49b7d74",
     "server/lib/first-use-intake.js": "74d2d04107ea80752c54cf8b611f4265054e85db6da69b4828b3e4a9aab84937",
-    "server/lib/payment-attempt.js": "35bfe6042389babde13a7ff7a8e7da6f5d2852d55442738c54b4c67b86ad2e73",
-    "server/pricing.js": "7c2c123e6f28c343da38b04f0975c50eedb1fff095339e4e698279a95bfa3436"
+    "server/lib/payment-attempt.js": "2973d172fc0a4d8cceb12d8fa807ba4bac2781fc006105c6c50d770e1febde85",
+    "server/pricing.js": "7c2c123e6f28c343da38b04f0975c50eedb1fff095339e4e698279a95bfa3436",
+    "client/src/data/firstUsePage.mjs": "61eebfa0ad981f0cfa5181488f50aaef5d4c0c28338680132003c279eeccc7d6",
+    "server/lib/account-charge-hold.js": "e92f6bf5e5839183aa864d742eadebd2de8321709cfaeb87e3b24a4abeac1bac",
+    "server/lib/payment-attempt-store.js": "382929bdda1ea59e1c4dbea52c021925b734509d03037332adc1b647d7243a1c"
   },
   "receivedCallerClosures": [
     {
@@ -1919,6 +1922,11 @@
       "base": "dc000af08b37ce4702984e42b4b5345f55ca0160",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:8a9d5246407627af4a9fb026eeda869309f3e66648841af2c32c30aa64421b33"
+    },
+    {
+      "base": "3d4ccefdac51ea38d80bae7e636cd94fe9266e7d",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:8822895afc248dbb76fb87806c7bc202c04f4380ee762bbc0c6db431601f8988"
     }
   ]
 }

@@ -219,6 +219,35 @@ export const CUSTOM = {
 export const ALL_OFFERS: Offer[] = CATEGORIES.flatMap((category) => category.offers);
 export const flagship = ALL_OFFERS.find((offer) => offer.flagship)!;
 
+// Sold on its own page (/first-use-report), so it is not one of the service cards above.
+export const FIRST_USE_REPORT_SLUG = "agent_first_use_report";
+export const FIRST_USE_REPORT: Offer = {
+  slug: FIRST_USE_REPORT_SLUG,
+  plain: "Watch an AI agent use your tool",
+  name: "Agent first-use report",
+  price: 49,
+  outcome: "An AI agent that has never seen your tool tries one real task, and you see every step.",
+  scene: "It finds your server, picks the wrong call, and you watch exactly where it went wrong.",
+  receive: [
+    "A recording of the whole run",
+    "The exact step where it stuck, with the request and the reply",
+    "The fix as a pull request, when the run finds a bug in public code",
+    "A short written report, in your desk",
+  ],
+  blurb: "An outside agent uses your public tool from a cold start on the task you name.",
+  includes: [
+    "One public tool, API or MCP server",
+    "One task you choose",
+    "A recording of the run",
+    "Where it stuck, with the request and the reply",
+    "The fix as a pull request, when the run finds a bug in public code",
+    "A short PDF report, private to your account",
+  ],
+};
+
+// Offers bought from a signed-in account: the cards plus the report sold on its own page.
+export const ACCOUNT_OFFERS: Offer[] = [...ALL_OFFERS, FIRST_USE_REPORT];
+
 // Cards and report recommendations share the checkout entries qualified in release/offers.json.
 export const PAYMENT_LINKS: Record<string, string> = {
   agent_workflow: "/checkout?offer=agent_workflow",
@@ -228,6 +257,7 @@ export const PAYMENT_LINKS: Record<string, string> = {
   agent_front_door: "/care/buy?offer=agent_front_door",
   keep_it_working: "/care/buy?offer=keep_it_working",
   custom_quote: "https://buy.stripe.com/bJe4gAbcedTV8993c6eZ205",
+  [FIRST_USE_REPORT_SLUG]: `/checkout?offer=${FIRST_USE_REPORT_SLUG}`,
 };
 
 // These scoped services use their receipt flow rather than account PaymentIntents.
@@ -235,9 +265,9 @@ export const careCheckoutFromAccount = (slug: string) =>
   slug === "agent_front_door" || slug === "keep_it_working" ? PAYMENT_LINKS[slug] : null;
 
 
-// Only the two qualified account offers can continue through sign-in to checkout.
+// Only the qualified account offers can continue through sign-in to checkout.
 export function accountCheckoutEntry(slug: string | null | undefined): string | null {
-  if (!slug || !ALL_OFFERS.some((offer) => offer.slug === slug)) return null;
+  if (!slug || !ACCOUNT_OFFERS.some((offer) => offer.slug === slug)) return null;
   const entry = PAYMENT_LINKS[slug];
   return entry === `/checkout?offer=${slug}` ? entry : null;
 }
