@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Why isn't my site showing up in ChatGPT? (2026)</title>
-<meta name="description" content="OpenAI says a site opted out of OAI-SearchBot will not be shown in ChatGPT search answers. GPTBot is the training control, not the search control. Last checked 2026-09-23.">
+<meta name="description" content="Allow OAI-SearchBot in robots.txt: OpenAI says a site opted out of it will not be shown in ChatGPT search answers. GPTBot is the separate training control. Last checked 2026-09-23.">
 <link rel="canonical" href="https://samedaydesk.com/guides/why-site-not-showing-up-in-chatgpt-2026.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Why isn't my site showing up in ChatGPT? (2026)">
@@ -50,7 +50,7 @@
         {
           "@type": "Question",
           "name": "Why isn't my website showing up in ChatGPT?",
-          "acceptedAnswer": { "@type": "Answer", "text": "OpenAI says sites opted out of OAI-SearchBot will not be shown in ChatGPT search answers, though they can still appear as navigational links. Allowing GPTBot is a separate training decision and is not the Search control." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Check that robots.txt allows OAI-SearchBot. OpenAI says sites opted out of OAI-SearchBot will not be shown in ChatGPT search answers, though they can still appear as navigational links. Allowing GPTBot is a separate training decision and is not the Search control." }
         },
         {
           "@type": "Question",
@@ -72,7 +72,7 @@
 <div class="wrap">
   <p class="eyebrow">SameDayDesk guide</p>
   <h1>Why isn't my site showing up in ChatGPT?</h1>
-  <p class="lead">The reason OpenAI documents is a robots.txt opt-out: if the site blocks OAI-SearchBot, OpenAI says it will not be shown in ChatGPT search answers, though it can still appear as a navigational link. Allowing GPTBot does not replace that. GPTBot is the training crawler. ChatGPT-User is only for visits a user triggers, robots.txt may not apply to it, and OpenAI says it is not used to decide what appears in Search.</p>
+  <p class="lead">Check robots.txt first. The reason OpenAI documents is a robots.txt opt-out: if the site blocks OAI-SearchBot, OpenAI says it will not be shown in ChatGPT search answers, though it can still appear as a navigational link. Allowing GPTBot does not replace that. GPTBot is the training crawler. ChatGPT-User is only for visits a user triggers, robots.txt may not apply to it, and OpenAI says it is not used to decide what appears in Search.</p>
   <p class="muted">Last checked: 2026-09-23.</p>
 
   <h2>Check these in order</h2>
