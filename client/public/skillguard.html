@@ -86,7 +86,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
       padding: 0.75rem 1.25rem;
       border-bottom: 1px solid var(--line-2);
       background: var(--bg);
@@ -102,7 +103,7 @@
     .mark { width: 28px; height: 28px; display: block; }
     .bm-tile { fill: var(--lime); }
     .bm-chev { fill: var(--bg); }
-    .nav-links { display: flex; gap: 1rem; align-items: center; font-size: 0.92rem; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; font-size: 0.92rem; }
     .nav-links a { color: var(--ink); text-decoration: none; }
     .nav-links a:hover { color: var(--lime); }
     button.theme {
