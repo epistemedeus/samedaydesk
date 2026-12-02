@@ -88,6 +88,7 @@ jobs:
       - run: npm run foundry:runtime -- --deployable
       - run: PULSE_PG_BIN="$(pg_config --bindir)" npm run test:original-task
       - run: npm run test:agent-readiness
+      - run: npm run test:free-check-v2
       - run: npm run test:l08-agent-repair
       - run: npm run test:mcp
       - run: node --test server/scripts/test-x402-quote.js
