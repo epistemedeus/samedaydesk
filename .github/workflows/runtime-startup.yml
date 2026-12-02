@@ -82,6 +82,7 @@ jobs:
       - run: npm run test:agent-readiness
       - run: npm run test:l08-agent-repair
       - run: npm run test:mcp
+      - run: node --test server/scripts/test-x402-quote.js
       - run: npm run test:llms-txt
       - run: node --test server/scripts/test-public-readiness-load-failure.js
       - run: npm run test:observatory

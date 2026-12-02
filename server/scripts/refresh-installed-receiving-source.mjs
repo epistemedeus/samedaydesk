@@ -14,9 +14,10 @@ const read=name=>readFile(path.join(root,name));
 // Receive explicitly named installed source, never infer it from a dirty export.
 // The same predecessor is idempotent; ordinary refresh adds no new descriptor.
 const args=process.argv.slice(2), predecessorRefs=[];
-let joinMeasurement=false, joinCareSchema=false, joinTraffic=false, joinReadiness=false, joinFirstUse=false, joinDirectory=false, joinPublicRepresentations=false;
+let joinMeasurement=false, joinCareSchema=false, joinTraffic=false, joinReadiness=false, joinFirstUse=false, joinDirectory=false, joinPublicRepresentations=false, joinCommonsHelp=false;
 while(args.length){
   const option=args.shift();
+  if(option==='--join-commons-help'){joinCommonsHelp=true;continue;}
   if(option==='--join-public-representations'){joinPublicRepresentations=true;continue;}
   if(option==='--join-directory-checks'){joinDirectory=true;continue;}
   if(option==='--join-first-use-report'){joinFirstUse=true;continue;}
@@ -46,6 +47,9 @@ const publicRepresentationCallers=['server.json','server/app.js','server/lib/ape
   'server/lib/apex-declarations.js','server/lib/declaration-paths.js','server/lib/spa-client.js',
   'server/lib/negotiated-public-pages.js','server/lib/public-page-markdown.js',
   'server/lib/agent-readiness/checks.js','server/lib/agent-readiness/discovery.js'];
+const commonsHelpCallers=['server/lib/apex-declarations.js','server/lib/commons-help.mjs','server/lib/mcp-tool-inventory.js',
+  'server/routes/agent-readiness.js','server/routes/mcp.js','server/routes/x402-quote.js','tools/verify/lib/envelope.mjs',
+  'vendor/commons-contract/SOURCE.json','vendor/commons-contract/problem.mjs'];
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const manifestName='vendor/hosted-wallet-market/SOURCE.json';
 const manifest=JSON.parse(await read(manifestName));
@@ -82,9 +86,9 @@ const next={...pin.files};
 const hostOwned=new Set(['server/app.js','server/lib/hosted-wallet-market-mount.js','server/lib/neomorphic-contributor-journey-mount.js','server/lib/contributor-desk-assets.js',
   'server/lib/contributor-https-qualification.js','server/scripts/verify-contributor-install.mjs',
   'server/scripts/resolve-contributor-source.mjs','server/scripts/refresh-installed-receiving-source.mjs']);
-if(joinMeasurement||joinCareSchema||joinTraffic||joinReadiness||joinFirstUse||joinDirectory||joinPublicRepresentations){
-  if([joinMeasurement,joinCareSchema,joinTraffic,joinReadiness,joinFirstUse,joinDirectory,joinPublicRepresentations].filter(Boolean).length>1)throw Error('select one explicit host runtime scope');
-  const joined=joinPublicRepresentations?publicRepresentationCallers:joinDirectory?directoryCallers:joinFirstUse?firstUseCallers:joinReadiness?readinessCallers:joinTraffic?trafficRuntime:joinCareSchema?careRuntime:measurementRuntime;
+if(joinMeasurement||joinCareSchema||joinTraffic||joinReadiness||joinFirstUse||joinDirectory||joinPublicRepresentations||joinCommonsHelp){
+  if([joinMeasurement,joinCareSchema,joinTraffic,joinReadiness,joinFirstUse,joinDirectory,joinPublicRepresentations,joinCommonsHelp].filter(Boolean).length>1)throw Error('select one explicit host runtime scope');
+  const joined=joinCommonsHelp?commonsHelpCallers:joinPublicRepresentations?publicRepresentationCallers:joinDirectory?directoryCallers:joinFirstUse?firstUseCallers:joinReadiness?readinessCallers:joinTraffic?trafficRuntime:joinCareSchema?careRuntime:measurementRuntime;
   const refreshable=new Set(joinMeasurement?[...hostOwned,...measurementRuntime]:[...joined,'server/scripts/refresh-installed-receiving-source.mjs']);
   for(const [name,expected] of Object.entries(pin.files)){
     if(refreshable.has(name))continue;

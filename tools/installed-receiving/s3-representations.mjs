@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { receiveDirectoryRepresentations } from "./directory-representations.mjs";
 
 const site = "https://samedaydesk.com";
 const [packet, phase, transport = site] = process.argv.slice(2);
@@ -29,15 +30,18 @@ const HTML = "text/html";
 const MD = "text/markdown";
 const hashes = [];
 
-async function get(path, accept, method = "GET") {
-  const response = await fetch(new URL(path, transport), {
-    method, redirect: "manual", headers: { accept }, signal: AbortSignal.timeout(20_000),
-  });
+const request = (path, { method = "GET", headers } = {}) => fetch(new URL(path, transport), {
+  method, redirect: "manual", headers, signal: AbortSignal.timeout(20_000),
+});
+
+async function get(path, accept, method = "GET", encoding) {
+  const response = await request(path, { method, headers: { accept, ...(encoding ? { "accept-encoding": encoding } : {}) } });
   const body = Buffer.from(await response.arrayBuffer());
   return {
     status: response.status, body, sha256: sha256(body), bytes: body.length,
     type: response.headers.get("content-type")?.split(";")[0],
-    length: response.headers.get("content-length"), link: response.headers.get("link"),
+    length: response.headers.get("content-length"), encoding: response.headers.get("content-encoding"),
+    link: response.headers.get("link"),
     vary: response.headers.get("vary"), cacheControl: response.headers.get("cache-control"),
     robots: response.headers.get("x-robots-tag"), referrer: response.headers.get("referrer-policy"),
   };
@@ -51,12 +55,23 @@ function canonicalHtml(row, path) {
   assert.equal(canonical?.match(/\bhref=["']([^"']+)["']/i)?.[1], site + path);
 }
 
-function canonicalMarkdown(row, item) {
+function htmlWithoutModuleFingerprints(body) {
+  return sha256(body.toString("utf8").replace(
+    /(<(?:script\b[^>]*\btype="module"[^>]*\bsrc|link\b[^>]*\brel="modulepreload"[^>]*\bhref)="\/assets\/[\w.-]+-)[\w-]{8}(\.js"[^>]*>)/g,
+    "$1[build]$2",
+  ));
+}
+
+function canonicalMarkdownHeaders(row, item) {
   assert.equal(row.status, 200, item.path);
   assert.equal(row.type, MD, item.path);
   assert.equal(row.link, `<${site}${item.path}>; rel="canonical"`);
   assert.match(row.vary, /\bAccept\b/i);
   assert.match(row.cacheControl, /\bno-store\b/);
+}
+
+function canonicalMarkdown(row, item) {
+  canonicalMarkdownHeaders(row, item);
   assert.equal(row.sha256, item.markdownSha256, item.path);
 }
 
@@ -67,7 +82,8 @@ for (const item of manifest.pages) {
     canonicalHtml(html, path);
     assert.equal(markdown.status, 200, path);
     assert.ok([HTML, MD].includes(markdown.type), "Unexpected preimage representation");
-    hashes.push({ path, htmlSha256: html.sha256, markdownType: markdown.type, markdownSha256: markdown.sha256 });
+    hashes.push({ path, htmlSha256: html.sha256, htmlWithoutModuleFingerprints: htmlWithoutModuleFingerprints(html.body),
+      markdownType: markdown.type, markdownSha256: markdown.sha256 });
     continue;
   }
   const prior = baseline.pages.find(row => row.path === path);
@@ -82,9 +98,17 @@ for (const item of manifest.pages) {
     canonicalHtml(row, path);
     assert.match(row.vary, /\bAccept\b/i);
     assert.match(row.cacheControl, /\bno-store\b/);
-    assert.equal(row.sha256, prior.htmlSha256, `Ordinary HTML changed at ${path}`);
+    if (manifest.privateBundleRefresh && item.sourceKind === "sealed first-render HTML") {
+      assert.equal(htmlWithoutModuleFingerprints(row.body), prior.htmlWithoutModuleFingerprints,
+        `Ordinary HTML changed beyond module fingerprints at ${path}`);
+      if (transport !== site) assert.equal(row.sha256, item.htmlSha256, `Managed first render at ${path}`);
+    } else {
+      assert.equal(row.sha256, prior.htmlSha256, `Ordinary HTML changed at ${path}`);
+    }
   }
-  hashes.push({ path, htmlSha256: html.sha256, markdownType: MD, markdownSha256: first.sha256,
+  assert.equal(repeatedHtml.sha256, html.sha256, `Warmed ordinary HTML changed at ${path}`);
+  hashes.push({ path, htmlSha256: html.sha256, htmlWithoutModuleFingerprints: htmlWithoutModuleFingerprints(html.body),
+    markdownType: MD, markdownSha256: first.sha256,
     changed: prior.markdownType !== MD || prior.markdownSha256 !== first.sha256 });
 }
 
@@ -95,9 +119,18 @@ if (phase === "before") {
 } else {
   const focus = manifest.pages.find(page => page.path === "/guides/get-cited-by-ai-search.html");
   for (const query of ["?googsrc=ai-uk", "?googsrc=ai"]) canonicalMarkdown(await get(focus.path + query, MD), focus);
-  const head = await get(focus.path, MD, "HEAD");
-  assert.equal(head.type, MD);
-  assert.ok(Number(head.length) > 0 && head.bytes === 0);
+  const heads = [];
+  for (const encoding of [undefined, "identity"]) {
+    const head = await get(focus.path, MD, "HEAD", encoding);
+    canonicalMarkdownHeaders(head, focus);
+    assert.equal(head.bytes, 0);
+    if (encoding === "identity") assert.ok(!head.encoding || head.encoding === "identity");
+    if (head.length !== null) {
+      assert.match(head.length, /^[1-9]\d*$/);
+      if (!head.encoding || head.encoding === "identity") assert.equal(Number(head.length), focus.markdownBytes);
+    }
+    heads.push({ encoding: head.encoding, contentLength: head.length, receivedBodyBytes: head.bytes });
+  }
   assert.equal((await get(focus.path, "*/*")).type, HTML);
   assert.equal((await get("/guides/unknown-plan33.html", MD)).status, 404);
   const privateBuy = await get("/care/buy?offer=machine_payment_route", MD);
@@ -124,7 +157,9 @@ if (phase === "before") {
   const status = JSON.parse(offer.body);
   assert.deepEqual({ cents: status.cents, status: status.status, methods: status.methods },
     { cents: 4900, status: "unavailable", methods: [] });
+  const directory = manifest.directory ? await receiveDirectoryRepresentations(request, manifest.directory) : undefined;
   console.log(JSON.stringify({ ...baseResult, changedCanonicalUrls: hashes.filter(row => row.changed).map(row => site + row.path),
     cards: { agent: agent.sha256, server: server.sha256, registry: registry.sha256 },
+    heads, directory,
     verified: transport === site ? "public-http" : "loopback-http" }, null, 2));
 }

@@ -40,6 +40,7 @@ export const TOOLS = [
       type: "object",
       properties: {
         host: { type: "string", description: "Public host to score, for example example.com" },
+        requireMcp: { type: "boolean", description: "Return a tool error when MCP initialize fails." },
       },
       required: ["host"],
     },
@@ -65,6 +66,7 @@ export const TOOLS = [
           },
         },
         topFixes: { type: "array" },
+        help: { type: "object" },
         evidence: {
           type: "array",
           items: {

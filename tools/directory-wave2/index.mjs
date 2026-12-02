@@ -10,6 +10,7 @@ import { MCP_CURRENT, MCP_VERSIONS } from "./protocol.mjs";
 export const SCHEMA_VERSION = "samedaydesk.directory.checks.v1";
 export const MAX_CHECKS = 12;
 const MAX_SNAPSHOT_BYTES = 128 * 1024;
+const PUBLISHED_SNAPSHOT = new URL("./published/2026-12-02.json", import.meta.url);
 const EVIDENCE = new Set(["public-read", "fixture"]);
 const REASONS = {
   unavailable: new Set(["connection", "http-unavailable"]),
@@ -187,7 +188,7 @@ export function renderChecksMarkdown(snapshot) {
   return lines.join("\n");
 }
 
-export function createChecksHandler({ file = process.env.SDS_DIRECTORY_CHECKS_FILE, now = Date.now } = {}) {
+export function createChecksHandler({ file = process.env.SDS_DIRECTORY_CHECKS_FILE ?? PUBLISHED_SNAPSHOT, now = Date.now } = {}) {
   return async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");

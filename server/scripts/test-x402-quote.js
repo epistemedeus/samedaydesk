@@ -11,6 +11,10 @@ const encoded = Buffer.from(JSON.stringify(challenge)).toString("base64");
 
 async function serve(router) {
   const app = express();
+  app.use((_req, res, next) => {
+    res.set("Link", '</.well-known/api-catalog>; rel="api-catalog"');
+    next();
+  });
   app.use("/api/x402-quote", router);
   const server = await new Promise((r) => { const s = app.listen(0, "127.0.0.1", () => r(s)); });
   return { url: `http://127.0.0.1:${server.address().port}/api/x402-quote`, close: () => server.close() };
@@ -49,6 +53,16 @@ test("says so when the gateway cannot be reached", async () => {
   try {
     const res = await fetch(url);
     assert.equal(res.status, 502);
-    assert.deepEqual(await res.json(), { error: "gateway_unreachable", detail: "TimeoutError", url: QUOTE_URL });
+    const problem = await res.json();
+    assert.equal(problem.error, "gateway_unreachable");
+    assert.equal(problem.url, QUOTE_URL);
+    assert.match(problem.detail, /^TimeoutError: .* Fix: Probe before you pay:/);
+    assert.equal(problem.help.unit, "ku_7c426995d6c549013a8ae3ccd72ec039");
+    assert.equal(problem.help.seen, undefined);
+    assert.equal(problem.help.checked_at, undefined);
+    const link = res.headers.get("link");
+    assert.ok(link.includes('</.well-known/api-catalog>; rel="api-catalog"'));
+    assert.ok(link.includes('<https://neomorphic.io/commons/q/bazaar/cdp-bazaar/listed-resource-not-payable/>; rel="help"'));
+    assert.ok(Buffer.byteLength([...res.headers].map(pair => pair.join(": ")).join("\r\n")) < 4096);
   } finally { close(); }
 });

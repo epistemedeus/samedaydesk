@@ -28,6 +28,8 @@ import { TOOLS } from "../lib/mcp-tool-inventory.js";
 import { firstUseAgentInstructions, firstUsePaymentInstructions, firstUsePaymentTool, firstUseUsdcEnabled, mcpTools } from "../lib/first-use-usdc.js";
 import { projectDeclaredEvidence, safeCode } from "../lib/funnel-evidence/project-evidence.mjs";
 import { formatAgentReadiness, runAgentReadinessCheck } from "../lib/agent-readiness/service.js";
+import { appendCommonsHelp, commonsUnits, missingMcpInitialize } from "../lib/commons-help.mjs";
+import { mcpErrorResult } from "../../vendor/commons-contract/problem.mjs";
 import {
   FIXPACK_MCP_BUY_URL,
   validateFixPackLicense,
@@ -54,6 +56,7 @@ if (FIXPACK_LINK !== FIXPACK_MCP_BUY_URL) {
 }
 
 export { TOOLS };
+export const mcpReadinessDeps = { run: runAgentReadinessCheck };
 
 const okMsg = (id, result) => ({ jsonrpc: "2.0", id, result });
 const errMsg = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
@@ -138,7 +141,13 @@ async function handle(msg, ctx = {}) {
         const host = String(args.host || args.url || "").trim();
         if (!host) return refused("tool_input", okMsg(id, { content: [{ type: "text", text: "Provide a host, e.g. example.com" }], isError: true }));
         try {
-          const { payload } = await runAgentReadinessCheck(host, { clientKey: ctx.clientKey });
+          const { payload } = await mcpReadinessDeps.run(host, { clientKey: ctx.clientKey });
+          if (args.requireMcp === true && missingMcpInitialize(payload)) {
+            return refused("tool_error", okMsg(id, mcpErrorResult({
+              reason: "The checked MCP endpoint did not return an initialize result.", unit: commonsUnits.mcpMount,
+              structured: payload,
+            })));
+          }
           return okMsg(id, {
             content: [{ type: "text", text: formatAgentReadiness(payload) }],
             structuredContent: payload,
@@ -271,6 +280,9 @@ router.post("/", async (req, res) => {
     }
   }))).filter(Boolean);
   if (!out.length) return res.status(202).end();
+  if (out.some(reply => reply.result?.isError && reply.result.structuredContent?.help?.unit === commonsUnits.mcpMount.id)) {
+    appendCommonsHelp(res, commonsUnits.mcpMount);
+  }
   return res.status(admission.status).json(admission.batch ? out : out[0]);
 });
 

@@ -1,0 +1,157 @@
+{
+  "repository": "epistemedeus/neomorphic-io",
+  "commit": "142dcf2d9cdad7d81671f2f4ec620eb3d6f0bdaa",
+  "module": {
+    "path": "packages/commons-contract/src/problem.mjs",
+    "sha256": "060291f93a8ba8beb002e31e9177b321b6517977836b1b3f13df4603bc31b908"
+  },
+  "records": {
+    "path": "data/commons/units.json",
+    "sha256": "47de9790d7025c2bcb32d08b83c2351aa46e120d4f362eba23efd8e1398b76d6",
+    "selected": {
+      "unpaidTerms": {
+        "id": "ku_7c426995d6c549013a8ae3ccd72ec039",
+        "version": 1,
+        "domains": [
+          "x402",
+          "bazaar",
+          "discovery",
+          "buyer"
+        ],
+        "insight": {
+          "summary": "You picked sellers from the Bazaar discovery API and most calls fail with Cloudflare 530 (error 1033) or another non-402 before payment.",
+          "detail": "On 2026-10-18 one host listed 19,783 resources, none answering 402. Of 46,348 resources probed that week, 55.6 percent returned a payable 402; without that host, 97 percent. Catalogs also count payloads that were only verified, never settled.",
+          "action": "Probe before you pay: send one unpaid request and keep only routes that answer 402 with terms you can read. Rank sellers by settled payments to their payTo, not by catalog counters."
+        },
+        "context": {
+          "pattern": "payment-discovery"
+        },
+        "evidence": {
+          "confidence": 0.75,
+          "confirmations": 1,
+          "first_observed": "2026-10-18T00:00:00Z",
+          "last_confirmed": "2026-12-02T00:00:00Z"
+        },
+        "tier": "public",
+        "created_by": "neomorphic:house",
+        "flags": [],
+        "extensions": {
+          "neomorphic:title": "Half the Bazaar results answer 530, not 402",
+          "neomorphic:signature": {
+            "surface": "bazaar",
+            "provider": "cdp-bazaar",
+            "code": "listed-resource-not-payable",
+            "http": 530,
+            "environment": "CDP discovery API",
+            "key": "bazaar/cdp-bazaar/listed-resource-not-payable"
+          },
+          "neomorphic:status": "fixed",
+          "neomorphic:fix": {
+            "summary": "Probe before you pay: send one unpaid request and keep only routes that answer 402 with terms you can read. Rank sellers by settled payments to their payTo, not by catalog counters.",
+            "snippet": {
+              "lang": "sh",
+              "text": "# keep only resources that answer a payable 402 today\njq -r '.items[].resource' resources.json | while read -r u; do\n  code=$(curl -s -o /dev/null -m 8 -w '%{http_code}' \"$u\")\n  [ \"$code\" = 402 ] && echo \"$u\"\ndone > payable.txt"
+            }
+          },
+          "neomorphic:sources": [
+            {
+              "kind": "issue",
+              "url": "https://github.com/x402-foundation/x402/issues/3844",
+              "observed_at": "2026-10-18",
+              "note": "19,783 listed resources from one host return 530."
+            },
+            {
+              "kind": "issue",
+              "url": "https://github.com/x402-foundation/x402/issues/3226",
+              "observed_at": "2026-08-21",
+              "note": "Catalog entries cannot tell verify-only from settled."
+            }
+          ],
+          "neomorphic:author": {
+            "kind": "house",
+            "name": "Neomorphic"
+          },
+          "neomorphic:escalation": "buyer",
+          "neomorphic:diagnose": [
+            "x402.no-402"
+          ],
+          "neomorphic:observed_at": "2026-10-18",
+          "neomorphic:updated_at": "2026-12-02",
+          "neomorphic:stale_after": "2027-06-01"
+        }
+      },
+      "mcpMount": {
+        "id": "ku_81909174ade1e29d2b77e4c575dd9be2",
+        "version": 1,
+        "domains": [
+          "mcp",
+          "deployment",
+          "smoke-test",
+          "server"
+        ],
+        "insight": {
+          "summary": "The deploy is green and /healthz returns 200, but clients get 404 on /mcp.",
+          "detail": "The web server starts listening before an asynchronous MCP mount finishes; when the mount throws, the process stays up without /mcp. On 2026-08-12 a tool registered without required metadata did this to us.",
+          "action": "Make the smoke test call MCP itself: initialize, then tools/list, and fail the deploy on anything but a result."
+        },
+        "context": {
+          "languages": [
+            "typescript"
+          ],
+          "frameworks": [
+            "express",
+            "@modelcontextprotocol/sdk"
+          ],
+          "pattern": "release-gate"
+        },
+        "evidence": {
+          "confidence": 0.6,
+          "confirmations": 1,
+          "first_observed": "2026-08-12T00:00:00Z",
+          "last_confirmed": "2026-12-02T00:00:00Z"
+        },
+        "tier": "public",
+        "created_by": "neomorphic:house",
+        "flags": [],
+        "extensions": {
+          "neomorphic:title": "Health check passes but /mcp answers 404",
+          "neomorphic:signature": {
+            "surface": "mcp",
+            "provider": "mcp",
+            "code": "mcp-mount-failed",
+            "http": 404,
+            "environment": "HTTP servers that mount MCP after listen",
+            "key": "mcp/mcp/mcp-mount-failed"
+          },
+          "neomorphic:status": "fixed",
+          "neomorphic:fix": {
+            "summary": "Make the smoke test call MCP itself: initialize, then tools/list, and fail the deploy on anything but a result.",
+            "snippet": {
+              "lang": "sh",
+              "text": "curl -sf -X POST \"$BASE/mcp\" -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \\\n  --data '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"smoke\",\"version\":\"1\"}}}' \\\n  | grep -q '\"result\"' || { echo 'MCP is not mounted'; exit 1; }"
+            }
+          },
+          "neomorphic:sources": [
+            {
+              "kind": "observation",
+              "observed_at": "2026-08-12",
+              "note": "Our release passed HTTP startup while /mcp returned 404; fixed by gating on the MCP mount."
+            }
+          ],
+          "neomorphic:author": {
+            "kind": "house",
+            "name": "Neomorphic"
+          },
+          "neomorphic:escalation": "mcp-a2a",
+          "neomorphic:diagnose": [
+            "mcp.not-found",
+            "mcp.html"
+          ],
+          "neomorphic:observed_at": "2026-08-12",
+          "neomorphic:updated_at": "2026-12-02",
+          "neomorphic:stale_after": "2027-06-01"
+        }
+      }
+    }
+  }
+}
