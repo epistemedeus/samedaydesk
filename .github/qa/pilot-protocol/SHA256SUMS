@@ -1,0 +1,5 @@
+3c2dad01bd76832611714ee073f98ec0191f7d6f04c572e76c690d1071a19812  .github/qa/pilot-protocol/action.yml
+409be925f89c4f843a9b5fcafb9c0ae1fd2e82810911d83abe47c81603b27638  .github/qa/pilot-protocol/validate.mjs
+4f9a7b4d8563b57696fa78d0a4c4452760f809b5541769b324724dfe40be0df2  tools/protocol-conformance/shared/jcs-jws.mjs
+132d5df1d99322918ada88426a797f5f345a5b4cabca9f8a9c5978180bfeb1bd  tools/protocol-conformance/shared/validators.mjs
+f87e2059a369365c6435e914906808daca2dbbbc4aec2de328456688683e11d2  tools/protocol-conformance/shared/pilot-live-health-check.mjs
