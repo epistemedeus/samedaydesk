@@ -72,6 +72,9 @@ jobs:
             server/scripts/test-h145010-measurement-runtime-pin.mjs
       - run: node --test server/scripts/test-machine-guide-links.js
       - run: PULSE_PG_BIN="$(pg_config --bindir)" npm run test:pulse
+      # Original-task integration uses the same pinned runtime as the managed
+      # host. Its private installer still migrates and receives the test store.
+      - run: npm run foundry:runtime -- --deployable
       - run: PULSE_PG_BIN="$(pg_config --bindir)" npm run test:original-task
       - run: npm run test:agent-readiness
       - run: npm run test:l08-agent-repair
