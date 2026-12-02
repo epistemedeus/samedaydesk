@@ -39,3 +39,27 @@ control can explicitly record the expected Markdown status for the installed cut
 
 Run `node --test tools/installed-receiving/report-image.test.mjs` from the repo
 to exercise the image contract.
+
+## Public representations
+
+The release inventory records the exact existing canonical pages, the expected
+Markdown hashes, and the machine card and registry descriptor hashes. Use the
+controller's completed active deployment read before each phase. Record its
+`source`, `tree`, `operation` and `state` in `S3-PREIMAGE-SOURCE.json` and
+`S3-INSTALLED-SOURCE.json`, respectively.
+
+```sh
+node tools/installed-receiving/s3-representations.mjs "$packet" before > "$packet/S3-PREIMAGE-HTTP.json"
+node tools/installed-receiving/s3-representations.mjs "$packet" after > "$packet/S3-INSTALLED-HTTP.json"
+```
+
+The before phase records the ordinary HTML and existing Markdown selector. The
+installed phase checks Markdown, HTML, HTML, Markdown in that order at each
+canonical URL. It binds ordinary HTML to the hosted preimage and Markdown to the
+qualified projection. It also checks the three machine document types, the
+dormant $49 offer and the existing private checkout headers.
+
+A changed Markdown representation may contribute a canonical URL to the
+postdeploy IndexNow event even when the HTML hash matches. Send only the verified
+`changedCanonicalUrls` through the existing IndexNow workflow after receiving the
+installed operation. An empty changed list is a representation-level no-op.

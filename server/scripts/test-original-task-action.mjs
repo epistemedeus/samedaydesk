@@ -82,8 +82,8 @@ test("discovery states the correspondence action and does not become an MCP skil
   assert.equal(Object.hasOwn(JSON.parse(readFileSync(BUNDLED_PATH, "utf8")).acquisition.archive, "sha256"), false);
   assert.equal(bindPublicArchive(discovery, archive).ok, true);
   const card = apexAgentCard();
-  assert.deepEqual(card.skills.map((skill) => skill.id), [...MCP_TOOL_NAMES]);
-  assert.equal(card.skills.some((skill) => skill.id === "original_correspondence"), false);
+  assert.deepEqual(card["x-mcp-skills"].map((skill) => skill.id), [...MCP_TOOL_NAMES]);
+  assert.equal(card["x-mcp-skills"].some((skill) => skill.id === "original_correspondence"), false);
   const described = card.interfaces.find((item) => item.url.endsWith("/discovery/original-task-correspondence.json"));
   assert.match(described.description, /No-spend/);
   assert.match(card.description, /agents\.samedaydesk\.com/);

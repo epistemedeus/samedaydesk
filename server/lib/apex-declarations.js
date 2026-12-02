@@ -9,7 +9,7 @@ import { FOR_AGENTS_CRAWLER_HTML } from "../../client/src/data/machineEntry.mjs"
 import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery, queryKeyDiscoveryMarkdown } from "./query-key-discovery.mjs";
 import { indexWithStartGuide, offersForApp, START_GUIDE_LINK, START_GUIDE_PATH, startGuideMarkdown, withDiscoveryOffers } from "./start-guide.js";
-import { DECLARATION_FETCH_PATHS } from "./declaration-paths.js";
+import { DECLARATION_FETCH_PATHS, MCP_REGISTRY_PATHS, MCP_SERVER_CARD_PATH } from "./declaration-paths.js";
 import { DOCUMENTATION_READINESS_FORMAT, DOCUMENTATION_READINESS_SCHEMA } from "./agent-readiness/documentation.js";
 import {
   AGENT_READINESS_RATE_LIMIT_DEFAULT,
@@ -23,6 +23,20 @@ import { mcpTools } from "./first-use-usdc.js";
 import { MCP_BATCH_MIN, MCP_BATCH_MAX, MCP_BATCH_PROTOCOL_VERSIONS, MCP_BODY_LIMIT, rpcMessageSchema, rpcIdSchema, rpcBatchSchema } from "./mcp-admission.js";
 
 export const PAID_ORIGIN = "https://agents.samedaydesk.com";
+const REGISTRY_JSON = readFileSync(new URL("../../server.json", import.meta.url), "utf8");
+const registry = JSON.parse(REGISTRY_JSON);
+const SERVER_CARD_MEDIA = "application/mcp-server-card+json";
+
+export function apexMcpServerCard() {
+  return {
+    $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+    ...SERVER_INFO,
+    title: registry.title,
+    description: registry.description,
+    websiteUrl: registry.websiteUrl,
+    remotes: registry.remotes.map(remote => ({ ...remote, supportedProtocolVersions: SUPPORTED_PROTOCOL_VERSIONS })),
+  };
+}
 
 const DOCUMENTATION_READINESS_PATH = `/agent-readiness?host=example.com&format=${DOCUMENTATION_READINESS_FORMAT}`;
 const DOCUMENTATION_READINESS_RESPONSE = {
@@ -507,16 +521,17 @@ function apexPaths(catalog, skillMarkdown) {
     "/.well-known/agent-card.json": {
       get: operation({
         operationId: "getAgentCard",
-        summary: "Apex A2A card generated from the MCP tool inventory",
-        description: "Skill ids are the apex MCP tool names. The skills array is the bounded MCP inventory, not a paginated collection. The description points at the paid gateway card and does not copy it.",
+        summary: "SameDayDesk A2A discovery card",
+        description: "The A2A 1.0 interface uses the gateway's mounted HTTP+JSON transport. Apex MCP tools are listed separately in the x-mcp-skills extension. The bounded interfaces and skills belong to one card, not a paginated collection.",
         responses: {
           "200": {
             description: "Agent card JSON.",
             content: jsonContent(
-              { type: "object", required: ["name", "skills", "interfaces"], properties: { name: { type: "string" }, skills: { type: "array", items: { type: "object" } }, interfaces: { type: "array", items: { type: "object" } } } },
-              { name: "SameDayDesk", skills: [{ id: "check_ai_readiness" }], interfaces: [{ transport: "MCP", url: `${APEX_ORIGIN}/mcp` }] },
+              { type: "object", required: ["name", "skills", "supportedInterfaces"], properties: { name: { type: "string" }, skills: { type: "array", items: { type: "object" } }, supportedInterfaces: { type: "array", minItems: 1, items: { type: "object" } } } },
+              { name: "SameDayDesk", skills: [{ id: "discover-x402-paid-actions" }], supportedInterfaces: [{ protocolBinding: "HTTP+JSON", protocolVersion: "1.0", url: `${PAID_ORIGIN}/a2a` }] },
             ),
           },
+          "503": { description: "The gateway lacks a current callable declaration." },
         },
       }),
     },
@@ -533,6 +548,23 @@ function apexPaths(catalog, skillMarkdown) {
         },
       }),
     },
+    [MCP_SERVER_CARD_PATH]: {
+      get: operation({
+        operationId: "getMcpServerCard",
+        summary: "Apex MCP server card",
+        description: "One descriptor with the mounted Streamable HTTP remote and its supported protocol versions, not a paginated collection.",
+        responses: { "200": { description: "MCP server card.",
+          content: { [SERVER_CARD_MEDIA]: { schema: { type: "object" }, example: apexMcpServerCard() } } } },
+      }),
+    },
+    ...Object.fromEntries(MCP_REGISTRY_PATHS.map((route, index) => [route, {
+      get: operation({
+        operationId: index === 0 ? "getMcpRegistryDescriptor" : "getMcpRegistryDescriptorAlias",
+        summary: "Apex MCP registry descriptor",
+        description: "One source-controlled registry descriptor with the mounted MCP remote.",
+        responses: { "200": { description: "Registry descriptor.", content: jsonContent({ type: "object" }, registry) } },
+      }),
+    }])),
     "/openapi.json": {
       get: operation({
         operationId: "getOpenApi",
@@ -659,6 +691,8 @@ export function apexApiCatalog(env = process.env) {
     { rel: "describedby", href: `${APEX_ORIGIN}/discovery/original-task-correspondence.json`, type: "application/json", title: "Original-task help descriptor" },
     ...(publicAcceptedWork(env) ? [{ rel: "describedby", href: QUERY_KEY_CONSUMER.acceptedWork, type: "application/json", title: "Accepted work" }] : []),
     { rel: "service-meta", href: `${APEX_ORIGIN}/.well-known/agent-card.json`, type: "application/json", title: "Apex agent card" },
+    { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_SERVER_CARD_PATH}`, type: SERVER_CARD_MEDIA, title: "Apex MCP server card" },
+    { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_REGISTRY_PATHS[0]}`, type: "application/json", title: "Apex MCP registry descriptor" },
     { rel: "status", href: `${APEX_ORIGIN}/mcp`, type: "text/plain", title: "Apex MCP" },
     { rel: "status", href: `${APEX_ORIGIN}/api/health`, type: "application/json", title: "Apex health" },
   ];
@@ -1060,6 +1094,8 @@ const DECLARATION_TYPES = Object.freeze({
   "/openapi.json": "application/openapi+json; charset=utf-8",
   "/skill.md": "text/markdown; charset=utf-8",
   "/.well-known/api-catalog": 'application/linkset+json; charset=utf-8; profile="https://www.rfc-editor.org/info/rfc9727"',
+  [MCP_SERVER_CARD_PATH]: SERVER_CARD_MEDIA + "; charset=utf-8",
+  ...Object.fromEntries(MCP_REGISTRY_PATHS.map(route => [route, "application/json; charset=utf-8"])),
 });
 
 function sendPreflight(res) {
@@ -1096,6 +1132,8 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
     "/openapi.json": () => JSON.stringify(apexOpenApiDocument(env)),
     "/skill.md": () => apexSkillMarkdown(offersForApp(app)),
     "/.well-known/api-catalog": () => JSON.stringify(apexApiCatalog(env)),
+    [MCP_SERVER_CARD_PATH]: () => JSON.stringify(apexMcpServerCard()),
+    ...Object.fromEntries(MCP_REGISTRY_PATHS.map(route => [route, () => REGISTRY_JSON])),
   };
   for (const path of Object.keys(builders)) {
     if (!DECLARATION_FETCH_PATHS.includes(path)) throw new Error(`declaration path ${path} is not classified`);

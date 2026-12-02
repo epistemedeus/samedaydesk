@@ -1,5 +1,6 @@
-// Apex A2A card. Skill ids are the apex MCP tool inventory, not a second list.
-import { gatewayAvailability } from "./paid-gateway-availability.js";
+// The public A2A binding is the existing machine gateway. The apex MCP inventory
+// stays independently discoverable and keeps its tool ids.
+import { GATEWAY_ORIGIN, gatewayAvailability } from "./paid-gateway-availability.js";
 import { mcpTools } from "./first-use-usdc.js";
 import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery } from "./query-key-discovery.mjs";
@@ -20,11 +21,23 @@ const SKILL_TEXT = {
 export function apexAgentCard(env = process.env) {
   const gateway = gatewayAvailability();
   return {
-    protocolVersion: "0.3.0",
     name: "SameDayDesk",
-    description: `Check whether an AI agent can read and use your website, free. Choose a service and see the price at ${APEX_ORIGIN}/start.md. ${gateway.summary} ${gateway.nextAction}`,
-    url: `${APEX_ORIGIN}/mcp`,
+    description: `Find SameDayDesk's machine-action catalog and exact prices at ${GATEWAY_ORIGIN}/openapi.json. Use the free website check or view services at ${APEX_ORIGIN}/start.md. ${gateway.summary} ${gateway.nextAction}`,
     version: "1.2.0",
+    provider: { organization: "Neomorphic LLC", url: APEX_ORIGIN },
+    documentationUrl: `${GATEWAY_ORIGIN}/openapi.json`,
+    supportedInterfaces: gateway.callable ? [{
+      url: `${GATEWAY_ORIGIN}/a2a`, protocolBinding: "HTTP+JSON", protocolVersion: "1.0",
+    }] : [],
+    capabilities: { streaming: false, pushNotifications: false, extendedAgentCard: false },
+    defaultInputModes: ["text/plain", "application/json"],
+    defaultOutputModes: ["application/json"],
+    skills: gateway.callable ? [{
+      id: "discover-x402-paid-actions",
+      name: "Discover x402 paid actions",
+      description: "Returns the current machine-action catalog with exact USDC prices, input URLs, settlement network, and payment instructions.",
+      tags: ["x402", "payments", "Base", "USDC"],
+    }] : [],
     interfaces: [
       { transport: "MCP", url: `${APEX_ORIGIN}/mcp` },
       { transport: "HTTP", url: `${APEX_ORIGIN}/agent-readiness` },
@@ -44,7 +57,7 @@ export function apexAgentCard(env = process.env) {
     "x-query-key-caller": queryKeyDiscovery(env),
     "x-paid-gateway": gateway,
     "x-offers": discoveryOffers(env),
-    skills: mcpTools(env).map(({ name, description }) => ({
+    "x-mcp-skills": mcpTools(env).map(({ name, description }) => ({
       id: name,
       name,
       description: SKILL_TEXT[name] || description,

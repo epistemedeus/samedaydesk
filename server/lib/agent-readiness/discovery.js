@@ -140,6 +140,7 @@ export function discoverMcpLinks(bundle) {
         parseJson(bundle.responses["/.well-known/agent.json"]));
     if (card) {
         const ifaces = [
+            ...(Array.isArray(card["supportedInterfaces"]) ? card["supportedInterfaces"] : []),
             ...(Array.isArray(card["interfaces"]) ? card["interfaces"] : []),
             ...(Array.isArray(card["additionalInterfaces"]) ? card["additionalInterfaces"] : []),
         ];
