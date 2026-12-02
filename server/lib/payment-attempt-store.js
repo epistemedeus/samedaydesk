@@ -44,7 +44,7 @@ export function createMemoryPaymentAttemptStore() {
     },
     async cancelIfCard(id) {
       const row = rows.get(id);
-      if (!row || ["usdc","switching"].includes(row.checkout_rail)) return row;
+      if (!row || row.status !== OPEN || ["usdc","switching"].includes(row.checkout_rail)) return row;
       return this.update(id, { status: CANCELED });
     },
     async update(id, patch) {

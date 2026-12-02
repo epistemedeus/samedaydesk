@@ -1,8 +1,8 @@
-import { ALL_OFFERS, accountCheckoutEntry } from "./services.ts";
+import { ACCOUNT_OFFERS, accountCheckoutEntry } from "./services.ts";
 
 // The return route comes from the qualified offer catalog, never an arbitrary URL.
 export function safeAccountCheckoutNext(value: string | null): string | null {
-  return value && ALL_OFFERS.some((offer) => accountCheckoutEntry(offer.slug) === value) ? value : null;
+  return value && ACCOUNT_OFFERS.some((offer) => accountCheckoutEntry(offer.slug) === value) ? value : null;
 }
 
 export function checkoutLoginPath(pathname: string, search: string): string {

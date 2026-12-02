@@ -23,6 +23,7 @@ export default function Footer() {
           <Link to="/#services">Agent workflows</Link>
           <Link to="/#services">MCP servers</Link>
           <Link to="/#services">Machine payments</Link>
+          <Link to="/first-use-report" viewTransition>Agent first-use report</Link>
           <Link to="/#services">Custom work</Link>
         </nav>
 

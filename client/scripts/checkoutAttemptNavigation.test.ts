@@ -70,3 +70,36 @@ test("return destinations reject external URLs, mismatched offers and extra rout
   assert.equal(authHandoff("?offer=agent_workflow").next, null);
   assert.equal(checkoutLoginPath("/dashboard", "?next=https://outside.example/"), "/login");
 });
+
+test("the first-use report resumes through sign-in without becoming a service card", async () => {
+  const { ACCOUNT_OFFERS, FIRST_USE_REPORT, FIRST_USE_REPORT_SLUG } = await import("../src/lib/services.ts");
+  const entry = `/checkout?offer=${FIRST_USE_REPORT_SLUG}`;
+  assert.equal(FIRST_USE_REPORT.price, 49);
+  assert.equal(ALL_OFFERS.some((offer) => offer.slug === FIRST_USE_REPORT_SLUG), false);
+  assert.ok(ACCOUNT_OFFERS.includes(FIRST_USE_REPORT));
+  assert.equal(PAYMENT_LINKS[FIRST_USE_REPORT_SLUG], entry);
+  assert.equal(accountCheckoutEntry(FIRST_USE_REPORT_SLUG), entry);
+  const login = new URL(checkoutLoginPath("/checkout", `?offer=${FIRST_USE_REPORT_SLUG}`), "https://samedaydesk.com");
+  const handoff = authHandoff(login.search);
+  assert.equal(handoff.next, entry);
+  assert.equal(authHandoff(new URL(handoff.destination, login.origin).search).next, entry);
+  const manifest = JSON.parse(readFileSync(join(here, "../../release/offers.json"), "utf8"));
+  assert.equal(manifest.offers.find((item: { offer?: string }) => item.offer === FIRST_USE_REPORT_SLUG).cents, FIRST_USE_REPORT.price * 100);
+});
+
+test("the report checkout sends the address and task when it starts, before any card form", () => {
+  assert.match(checkout, /params\.get\("offer"\) === FIRST_USE_REPORT_SLUG \? <ReportCheckout \/> : <ServiceCheckout \/>/);
+  assert.match(checkout, /intake: \{ targetUrl: next\.targetUrl\.trim\(\), details: next\.details\.trim\(\) \}/);
+  assert.match(checkout, /\{frozen && \(\s*<>\s*<h2 className=\{styles\.payHead\}>Payment<\/h2>/);
+});
+
+test("the browser address check refuses what the server refuses", async () => {
+  const { publicToolUrl, reportIntakeProblem } = await import("../src/lib/firstUseReport.ts");
+  assert.equal(publicToolUrl("https://example.com/mcp"), "https://example.com/mcp");
+  for (const url of ["http://example.com", "https://127.0.0.1/", "https://[::1]/", "https://localhost/",
+    "https://host.internal/", "https://auth:password@example.com/", "https://example.com:8080/", "https://example.com/?secret=x",
+    "https://example.com/#frag", "https://shop.example/", "not a url", ""]) assert.equal(publicToolUrl(url), null, url);
+  assert.equal(reportIntakeProblem({ targetUrl: "https://example.com/mcp", details: "Find one price." }), null);
+  assert.match(reportIntakeProblem({ targetUrl: "https://example.com/mcp", details: "  " }) ?? "", /task/);
+  assert.match(reportIntakeProblem({ targetUrl: "https://example.com/mcp", details: "é".repeat(2001) }) ?? "", /4,000/);
+});

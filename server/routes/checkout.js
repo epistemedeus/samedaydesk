@@ -11,6 +11,7 @@ import { createOfferPaymentIntent, preparePaymentIntake } from "../lib/payment-a
 import { recordCommerceJourney } from "../lib/commerce-journey.js";
 import { AGENT_FIRST_USE_REPORT, CURRENCY, firstUseCheckoutEnabled, getOffer } from "../pricing.js";
 import { readFirstUseDelivery } from "../lib/first-use-delivery.js";
+import { firstUseUsdcEnabled, openFirstUseUsdc, readFirstUseUsdc } from "../lib/first-use-usdc.js";
 
 const router = Router();
 router.use(legacyCheckout);
@@ -18,7 +19,7 @@ router.get("/offers/agent_first_use_report", (_req, res) => {
   const enabled = firstUseCheckoutEnabled();
   return res.set("Cache-Control", "no-store").json({ offer: AGENT_FIRST_USE_REPORT,
     cents: getOffer(AGENT_FIRST_USE_REPORT).amount, currency: CURRENCY,
-    status: enabled ? "available" : "unavailable", methods: enabled ? ["card"] : [] });
+    status: enabled ? "available" : "unavailable", methods: enabled ? ["card", ...(firstUseUsdcEnabled() ? ["base_usdc"] : [])] : [] });
 });
 router.get("/orders/:id/delivery", requireAuth, requireVerifiedEmail, async (req, res) => {
   res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
@@ -84,14 +85,29 @@ router.post("/seller-conformance/order", async (req,res) => {
 // Duplicate creates for the same server-owned payment_attempt_id reuse one Stripe idempotency key.
 router.post("/create-payment-intent", requireAuth, requireVerifiedEmail, async (req, res) => {
   const slug = req.body?.offer;
-  if (slug === AGENT_FIRST_USE_REPORT && !firstUseCheckoutEnabled()) return res.status(404).json({ error: "Offer is unavailable" });
+  const firstUse = slug === AGENT_FIRST_USE_REPORT;
+  if (firstUse && !firstUseCheckoutEnabled()) return res.status(404).json({ error: "Offer is unavailable" });
   if (!isStripeConfigured()) return res.status(503).json({ error: "Payments not configured" });
   const uploadPath = typeof req.body?.upload_path === "string" ? req.body.upload_path : "";
   const paymentAttemptId = typeof req.body?.payment_attempt_id === "string"
     ? req.body.payment_attempt_id.trim()
     : null;
 
+  if (firstUse) res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
   try {
+    if (firstUse) {
+      const method = req.body?.method;
+      if (uploadPath || (method !== undefined && method !== "card" && method !== "base_usdc")) {
+        return res.status(400).json({ error: "Choose a payment method and provide a public HTTPS tool URL and a task." });
+      }
+      const args = { rail: accountOrderRail(), uid: req.uid, input: req.body?.intake, paymentAttemptId: paymentAttemptId || null };
+      const resumed = await readFirstUseUsdc(args);
+      if (resumed) return res.json(resumed);
+      if (method === "base_usdc") {
+        if (!firstUseUsdcEnabled()) return res.status(409).json({ error: "USDC checkout is unavailable for this report." });
+        return res.json(await openFirstUseUsdc({ ...args, stripe, email: req.userEmail }));
+      }
+    }
     const result = await createOfferPaymentIntent({
       stripeClient: stripe,
       uid: req.uid,
@@ -109,13 +125,14 @@ router.post("/create-payment-intent", requireAuth, requireVerifiedEmail, async (
       clientSecret: intent.client_secret,
       paymentIntentId: intent.id,
       paymentAttemptId: attemptId,
-      usdcAvailable: slug !== AGENT_FIRST_USE_REPORT && process.env.SDS_ORDER_USDC === "1" && (process.env.ORDER_PAYMENTS_SDS_TOKEN?.length ?? 0) >= 32,
+      usdcAvailable: firstUse ? firstUseUsdcEnabled() : process.env.SDS_ORDER_USDC === "1" && (process.env.ORDER_PAYMENTS_SDS_TOKEN?.length ?? 0) >= 32,
       amount: offer.amount,
       label: offer.label,
       intakeSnapshot: result.intakeSnapshot || null,
     });
   } catch (e) {
-    console.error("[checkout] create-payment-intent", slug === AGENT_FIRST_USE_REPORT ? "first-use status not received" : e?.message);
+    if (e instanceof CareError) return res.status(e.status).json({ error: e.message });
+    console.error("[checkout] create-payment-intent", firstUse ? "first-use status not received" : e?.message);
     res.status(502).json({ error: "Could not start checkout" });
   }
 });

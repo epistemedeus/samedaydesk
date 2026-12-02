@@ -12,6 +12,7 @@
   --lime-soft: rgba(204, 255, 0, 0.14);
   --lime-glow: rgba(204, 255, 0, 0.35);
   --line:      rgba(244, 244, 240, 0.10);
+  --line-1:    var(--line);
   --line-2:    rgba(244, 244, 240, 0.18);
   --danger:    #ff5a4d;
 

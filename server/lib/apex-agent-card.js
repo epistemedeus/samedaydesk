@@ -1,6 +1,6 @@
 // Apex A2A card. Skill ids are the apex MCP tool inventory, not a second list.
 import { gatewayAvailability } from "./paid-gateway-availability.js";
-import { MCP_TOOL_NAMES } from "./mcp-tool-inventory.js";
+import { mcpTools } from "./first-use-usdc.js";
 import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery } from "./query-key-discovery.mjs";
 import { discoveryOffers } from "./start-guide.js";
@@ -44,10 +44,10 @@ export function apexAgentCard(env = process.env) {
     "x-query-key-caller": queryKeyDiscovery(env),
     "x-paid-gateway": gateway,
     "x-offers": discoveryOffers(env),
-    skills: MCP_TOOL_NAMES.map((name) => ({
+    skills: mcpTools(env).map(({ name, description }) => ({
       id: name,
       name,
-      description: SKILL_TEXT[name] || name,
+      description: SKILL_TEXT[name] || description,
       tags: name === "check_ai_readiness" || name === "check_agent_readiness" ? ["free", "read-only"] : [],
     })),
   };

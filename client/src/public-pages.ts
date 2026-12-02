@@ -9,6 +9,7 @@ const definitions: ReadonlyArray<readonly [string, string, PageLoader]> = [
   ["/x402", "src/pages/Mcp.tsx", () => import("./pages/Mcp")],
   ["/x402/seller-conformance", "src/pages/SellerConformance.tsx", () => import("./pages/SellerConformance")],
   ["/x402/verified", "src/pages/VerifiedRoutes.tsx", () => import("./pages/VerifiedRoutes")],
+  ["/first-use-report", "src/pages/FirstUseReport.tsx", () => import("./pages/FirstUseReport")],
   ["/receipts", "src/pages/Receipts.tsx", () => import("./pages/Receipts")],
   ["/for-agents", "src/pages/ForAgents.tsx", () => import("./pages/ForAgents")],
   ["/for-agents/record-repeat", "src/pages/RecordRepeat.tsx", () => import("./pages/RecordRepeat")],

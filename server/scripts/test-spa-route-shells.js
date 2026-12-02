@@ -44,6 +44,7 @@ const DECLARED_REACT_ROUTES = Object.freeze([
   "/x402",
   "/x402/seller-conformance",
   "/x402/verified",
+  "/first-use-report",
   "/for-agents",
   "/for-agents/record-repeat",
   "/for-agents/distribution-repair",
@@ -195,7 +196,7 @@ test("catalog is exact, unique, and sufficient to add another public SPA route",
   assert.deepEqual(
     SPA_ROUTE_SHELLS.map((route) => route.path),
     [
-      "/x402", "/x402/seller-conformance", "/x402/verified", "/tools/ai-readiness", "/for-agents",
+      "/x402", "/x402/seller-conformance", "/x402/verified", "/tools/ai-readiness", "/first-use-report", "/for-agents",
       "/receipts",
       "/for-agents/record-repeat",
       "/for-agents/distribution-repair",
@@ -386,6 +387,9 @@ test("generator derives route shells from the built index.html without rewriting
   assert.match(verified.noscript, /Every paid route, checked as an agent meets it/);
   const tool = inspectHtmlShell(readFileSync(shellFilePath(dist, "/tools/ai-readiness"), "utf8"));
   assert.match(tool.noscript, /Free, with no signup or email/);
+  const firstUse = inspectHtmlShell(readFileSync(shellFilePath(dist, "/first-use-report"), "utf8"));
+  assert.match(firstUse.noscript, /\/checkout\?offer=agent_first_use_report">Order the report, 49 USD/);
+  assert.match(firstUse.noscript, /github\.com\/VishAlgoDev\/praman-desk\/issues\/1/);
   for (const routePath of ["/login", "/signup", "/dashboard", "/checkout"]) {
     const item = written.find((entry) => entry.path === routePath);
     assert.equal(inspectHtmlShell(readFileSync(join(dist, item.relativeFile), "utf8")).robots, "noindex,follow");
@@ -579,7 +583,7 @@ test("compiled homepage and payment setup use their own metadata and purchase en
   }
 });
 
-test("production entrypoint serves the apex A2A card from the tool inventory", async (t) => {
+test("production entrypoint serves the apex A2A card and protects account checkout shells", async (t) => {
   const dist = mkdtempSync(join(tmpdir(), "route-shells-entrypoint-"));
   t.after(() => rmSync(dist, { recursive: true, force: true }));
   writeFileSync(join(dist, "index.html"), asBuiltIndex());
@@ -603,6 +607,17 @@ test("production entrypoint serves the apex A2A card from the tool inventory", a
     await exited;
   });
   await waitForServer(child, `[samedaydesk] listening on :${port}`);
+
+  for (const method of ["GET", "HEAD"]) {
+    for (const route of ["/checkout?offer=agent_first_use_report", "/dashboard?paid=1", "/login", "/signup", "/care/buy"]) {
+      const page = await request(port, route, method);
+      assert.equal(page.status, 200, route);
+      assert.equal(page.headers["cache-control"], "no-store", route);
+      assert.equal(page.headers["referrer-policy"], "no-referrer", route);
+      assert.equal(page.headers["x-robots-tag"], "noindex, nofollow", route);
+    }
+    assert.equal((await request(port, "/first-use-report", method)).headers["cache-control"], "no-cache");
+  }
 
   const card = await request(port, "/.well-known/agent-card.json");
   assert.equal(card.status, 200);

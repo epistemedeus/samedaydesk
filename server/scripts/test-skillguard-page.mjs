@@ -48,12 +48,12 @@ test("the free command stays the quoted local CLI and the page shows only the tw
   assert.equal(html.includes("/checkout?offer="), false);
 });
 
-test("the first-use report stays off the catalog switch", () => {
+test("the separate SkillGuard prices and first-use report price stay fixed", () => {
   const offers = JSON.parse(read("release/offers.json").toString("utf8"));
   const report = offers.offers.find((row) => row.id === "agent_first_use_report");
+  assert.equal(report.cents, 4900);
   assert.equal(report.switchedOn, false);
   assert.equal(report.status, "unavailable");
-  assert.equal(report.cents, 4900);
   const audit = offers.notInHarnessYet.find((row) => row.id === "legacy_skill_audit");
   const watch = offers.notInHarnessYet.find((row) => row.id === "legacy_skill_watch");
   assert.equal(audit.cents, 2900);
