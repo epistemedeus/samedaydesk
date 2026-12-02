@@ -1,0 +1,17 @@
+[
+  {
+    "kind": "mcp",
+    "subject": {
+      "org": "epistemedeus",
+      "repo": "x402-url-extractor",
+      "host": "agents.samedaydesk.com"
+    },
+    "url": "https://agents.samedaydesk.com/mcp",
+    "protocolVersion": "2025-11-25"
+  },
+  {
+    "kind": "x402",
+    "subject": { "host": "agents.samedaydesk.com" },
+    "url": "https://agents.samedaydesk.com/extract?url=https%3A%2F%2Fexample.com"
+  }
+]
