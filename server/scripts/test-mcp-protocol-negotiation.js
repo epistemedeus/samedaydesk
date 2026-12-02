@@ -26,8 +26,7 @@ const EXPECTED_ANNOTATIONS = {
   project_funnel_evidence: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 };
 const EXPECTED_TOOL_NAMES = [...MCP_TOOL_NAMES];
-// Byte-semantic pin of the apex tool surface definitions. Recomputed when TOOLS changes.
-// Only the reviewed Fix Pack description wording changes; schemas, names, values and annotations retain their prior binding.
+// The existing apex contract stays bound around the two approved opt-in Commons fields.
 const FROZEN_TOOL_CONTRACT_SHA256 = "885e92eefc353527258390dcac5d0ebc4d9d75777e14cf6ce12c28d35ceb8b0a";
 const FROZEN_TOOLS_BLOCK_SHA256 = "9739a9bee986ea24342820b2de97e296a423fd07c11d65502605bdaf8c220719";
 
@@ -125,12 +124,24 @@ test("negotiation echoes only the four supported versions and otherwise returns 
 });
 
 test("apex tools remain listed; tools/call still serves readiness, Fix Pack, and TaskMarket", () => {
-  // Qualified cross-chain plan selectors and amount fields update the machine inventory pin.
   const toolsBlock = TOOLS_SOURCE.slice(TOOLS_SOURCE.indexOf("const TOOLS = [")).trimEnd() + "\n\n";
-  assert.equal(sha256(toolsBlock), FROZEN_TOOLS_BLOCK_SHA256);
+  const optionalInput = '        requireMcp: { type: "boolean", description: "Return a tool error when MCP initialize fails." },\n';
+  const optionalOutput = '        help: { type: "object" },\n';
+  assert.equal(toolsBlock.split(optionalInput).length, 2);
+  assert.equal(toolsBlock.split(optionalOutput).length, 2);
+  assert.equal(sha256(toolsBlock.replace(optionalInput, "").replace(optionalOutput, "")), FROZEN_TOOLS_BLOCK_SHA256);
+
+  const tools = toolsFromSource();
+  const agent = tools.find(tool => tool.name === "check_agent_readiness");
+  assert.deepEqual(agent.inputSchema.properties.requireMcp, { type: "boolean", description: "Return a tool error when MCP initialize fails." });
+  assert.deepEqual(agent.outputSchema.properties.help, { type: "object" });
+  const previousTools = structuredClone(tools);
+  const previousAgent = previousTools.find(tool => tool.name === "check_agent_readiness");
+  delete previousAgent.inputSchema.properties.requireMcp;
+  delete previousAgent.outputSchema.properties.help;
   const withoutDescriptions = value => Array.isArray(value) ? value.map(withoutDescriptions)
     : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).filter(([key]) => key !== "description").map(([key, item]) => [key, withoutDescriptions(item)])) : value;
-  assert.equal(sha256(JSON.stringify(withoutDescriptions(toolsFromSource()))), FROZEN_TOOL_CONTRACT_SHA256);
+  assert.equal(sha256(JSON.stringify(withoutDescriptions(previousTools))), FROZEN_TOOL_CONTRACT_SHA256);
 
   const callBlock = extractBlock(
     MCP_SOURCE,
@@ -142,15 +153,14 @@ test("apex tools remain listed; tools/call still serves readiness, Fix Pack, and
   assert.match(callBlock, /generateCompleteFixPack/);
   assert.match(callBlock, /check_ai_readiness/);
   assert.match(callBlock, /check_agent_readiness/);
-  assert.match(callBlock, /runAgentReadinessCheck/);
+  assert.match(MCP_SOURCE, /mcpReadinessDeps = \{ run: runAgentReadinessCheck \}/);
+  assert.match(callBlock, /mcpReadinessDeps\.run/);
   assert.match(callBlock, /plan_taskmarket_delegation/);
   assert.equal(callBlock.includes("FIXPACK_MIN_CENTS"), false);
   assert.equal(callBlock.includes("amount_total || 0) >="), false);
 
-  const tools = toolsFromSource(MCP_SOURCE);
   assert.deepEqual(tools.map((tool) => tool.name), EXPECTED_TOOL_NAMES);
   assert.equal(tools.length, MCP_TOOL_NAMES.length);
-  const agent = tools.find((tool) => tool.name === "check_agent_readiness");
   assert.equal(agent.annotations.readOnlyHint, true);
   assert.equal(agent.outputSchema.required.includes("score"), true);
   assert.equal(agent.description.startsWith("Free."), true);
