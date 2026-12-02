@@ -1,0 +1,42 @@
+name: First-use report USDC
+
+on:
+  pull_request:
+    paths:
+      - 'server/**'
+      - 'supabase/migrations/**'
+      - 'package-lock.json'
+      - '.github/workflows/first-use-usdc.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'supabase/migrations/**'
+      - 'package-lock.json'
+      - '.github/workflows/first-use-usdc.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  configured-order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Install the configured merchant consumer
+        env:
+          MERCHANT_COMMIT: 259004f677d868903736fa4a882bec98cf23d80d
+        run: |
+          merchant="$RUNNER_TEMP/sds-order-payments"
+          git init --quiet "$merchant"
+          git -C "$merchant" fetch --quiet --depth=1 https://github.com/epistemedeus/x402-url-extractor.git "$MERCHANT_COMMIT"
+          git -C "$merchant" checkout --quiet --detach FETCH_HEAD
+          npm --prefix "$merchant" ci --ignore-scripts
+          echo "SDS_MERCHANT_TEST_SOURCE=$merchant" >> "$GITHUB_ENV"
+      - name: Qualify the order, merchant envelope and private delivery
+        run: node --test server/scripts/test-first-use-usdc.mjs server/scripts/test-account-usdc.mjs

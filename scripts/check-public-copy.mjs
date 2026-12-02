@@ -18,7 +18,7 @@ const out = join(root, '.copy-render');
 if (!existsSync(dist)) { console.error(`No built site at ${dist}`); process.exit(2); }
 
 // Every public React route (client/src/App.tsx), signed-in pages excluded.
-const ROUTES = ['/', '/x402', '/x402/seller-conformance', '/x402/verified', '/tools/ai-readiness',
+const ROUTES = ['/', '/x402', '/x402/seller-conformance', '/x402/verified', '/first-use-report', '/tools/ai-readiness',
   '/for-agents', '/for-agents/record-repeat', '/for-agents/distribution-repair',
   '/for-agents/consumer-repeat', '/for-agents/useful-jobs', '/receipts', '/terms', '/privacy',
   '/login', '/signup', '/no-such-page'];
