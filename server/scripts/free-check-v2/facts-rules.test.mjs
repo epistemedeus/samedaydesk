@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeDocument, publicLink } from '../../lib/free-check-v2/facts.js';
 import { evaluateReport, RULES } from '../../lib/free-check-v2/rules.js';
-import { normalizeInput, runFreeCheck, AGENTS } from '../../lib/free-check-v2/probe.js';
+import { collectObservation, normalizeInput, runFreeCheck, AGENTS } from '../../lib/free-check-v2/probe.js';
 import { parseX402Challenge } from 'agent-payment-integrity';
 const url = 'https://business.example/';
 const html = `<!doctype html><html lang="en"><head><title>A useful service for teams</title><meta name="description" content="Useful work with a public price"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="canonical" href="${url}"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Useful","url":"${url}"}</script></head><body><h1>Useful work for your business</h1><p>Built for teams. Buy this service for 99 USD. ${'Public service facts and useful buyer information. '.repeat(50)}</p><a href="/pricing">Pricing</a><a href="/contact">Contact</a><a href="/book">Book a visit</a><form><label for="email">Email</label><input id="email" type="email"></form><img src="/decoration.svg" alt=""></body></html>`;
@@ -45,10 +45,10 @@ test('training opt-outs do not become a search access failure, longest Allow win
   assert.equal(report.requests.filter((request) => request.userAgent.endsWith('/1.0')).length >= AGENTS.length, true);
 });
 test('a real refusal is kept separate from a missing network measurement', async () => {
-  const blocked = await runFreeCheck(url, { fetcher: async () => response('Access denied', { status: 403, ok: false }), cruxKey: null });
-  assert.equal(blocked.checks.find((finding) => finding.id === 'fetch').status, 'problem');
-  const missing = await runFreeCheck(url, { fetcher: async () => { throw Error('network unavailable'); }, cruxKey: null });
-  assert.equal(missing.checks.find((finding) => finding.id === 'fetch').status, 'unknown');
+  await assert.rejects(runFreeCheck(url, { fetcher: async () => response('Access denied', { status: 403, ok: false }), cruxKey: null }),
+    { status: 422, code: 'not_assessed', assessment: 'not_assessed', sourceStatus: 403 });
+  await assert.rejects(runFreeCheck(url, { fetcher: async () => { throw Error('network unavailable'); }, cruxKey: null }),
+    { status: 502, code: 'not_assessed', assessment: 'unreachable', sourceStatus: null });
 });
 test('credential, private host and non-web inputs are refused without a fetch', () => {
   for (const input of ['http://127.0.0.1/', 'http://localhost/', 'http://169.254.169.254/', 'https://user:secret@site.com/', 'ftp://site.com/', 'https://site.com:8080/']) assert.throws(() => normalizeInput(input));
@@ -58,8 +58,9 @@ const base = { x402Version: 2, resource: { url: 'https://business.example/data',
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 test('maintained Solana profile accepts the received valid payee and rejects arbitrary printable strings', async () => {
   assert.equal(parseX402Challenge(encode(base)).error, undefined);
-  const seen = await runFreeCheck(url, { fetcher: async () => response('', { status: 402, ok: false, headers: { 'payment-required': encode(base) } }), cruxKey: null });
-  assert.equal(seen.checks.find((finding) => finding.id === 'payment').status, 'pass');
+  const seen = await collectObservation(url, { fetcher: async () => response('', { status: 402, ok: false, headers: { 'payment-required': encode(base) } }), cruxKey: null });
+  assert.equal(seen.probes.payment.valid, true);
+  assert.equal(seen.document, null);
   for (const payTo of ['notAnAddress', 'A'.repeat(32), 'z'.repeat(44), '0'.repeat(32), '0x1111111111111111111111111111111111111111']) {
     const invalid = structuredClone(base); invalid.accepts[0].payTo = payTo;
     assert.ok(parseX402Challenge(encode(invalid)).error);
