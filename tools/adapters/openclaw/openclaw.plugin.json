@@ -1,0 +1,14 @@
+{
+  "id": "samedaydesk-tools",
+  "name": "SameDayDesk Tools",
+  "description": "Get website readiness reviews, extraction quotes, and catalog listings.",
+  "contracts": {
+    "tools": [
+      "sds_check_ai_readiness",
+      "sds_check_agent_readiness",
+      "sds_quote_extract",
+      "sds_bazaar_list"
+    ]
+  },
+  "configSchema": { "type": "object", "additionalProperties": false, "properties": {} }
+}

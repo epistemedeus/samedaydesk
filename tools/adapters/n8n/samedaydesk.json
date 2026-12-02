@@ -1,0 +1,411 @@
+{
+  "name": "SameDayDesk website reviews and quotes",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        256
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "inputs",
+      "name": "Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        256
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "url",
+              "name": "url",
+              "value": "https://example.com",
+              "type": "string"
+            },
+            {
+              "id": "host",
+              "name": "host",
+              "value": "example.com",
+              "type": "string"
+            },
+            {
+              "id": "textExcerptLimitChars",
+              "name": "textExcerptLimitChars",
+              "value": 1200,
+              "type": "number"
+            },
+            {
+              "id": "limit",
+              "name": "limit",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "offset",
+              "name": "offset",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "init",
+      "name": "Initialize MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        72
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://samedaydesk.com/mcp",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 10000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"2025-11-25\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"samedaydesk-n8n\", \"version\": \"0.1.0\"}}}"
+      }
+    },
+    {
+      "id": "ready",
+      "name": "Acknowledge initialization",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        704,
+        72
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://samedaydesk.com/mcp",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "MCP-Protocol-Version",
+              "value": "={{ $('Initialize MCP').first().json.result.protocolVersion }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "body",
+              "fullResponse": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"
+      }
+    },
+    {
+      "id": "check_ai_readiness",
+      "name": "Get AI readiness fixes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        928,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://samedaydesk.com/mcp",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "MCP-Protocol-Version",
+              "value": "={{ $('Initialize MCP').first().json.result.protocolVersion }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 10000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'check_ai_readiness', arguments: { url: $('Inputs').first().json.url } } } }}"
+      }
+    },
+    {
+      "id": "check_agent_readiness",
+      "name": "Get agent readiness fixes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        928,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://samedaydesk.com/mcp",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "MCP-Protocol-Version",
+              "value": "={{ $('Initialize MCP').first().json.result.protocolVersion }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 10000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'check_agent_readiness', arguments: { host: $('Inputs').first().json.host } } } }}"
+      }
+    },
+    {
+      "id": "extract",
+      "name": "Get unsigned extract quote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://agents.samedaydesk.com/extract",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "body",
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "name": "textExcerptLimitChars",
+              "value": "={{ $json.textExcerptLimitChars }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bazaar",
+      "name": "Browse SameDayDesk on Bazaar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        496
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.cdp.coinbase.com/platform/v2/x402/discovery/merchant",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "fullResponse": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "payTo",
+              "value": "0x8904dF3DE6DFEe6a7C8cc38619d2f17806213Cee"
+            },
+            {
+              "name": "limit",
+              "value": "={{ $json.limit }}"
+            },
+            {
+              "name": "offset",
+              "value": "={{ $json.offset }}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inputs": {
+      "main": [
+        [
+          {
+            "node": "Initialize MCP",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get unsigned extract quote",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Browse SameDayDesk on Bazaar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize MCP": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge initialization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge initialization": {
+      "main": [
+        [
+          {
+            "node": "Get AI readiness fixes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get agent readiness fixes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
