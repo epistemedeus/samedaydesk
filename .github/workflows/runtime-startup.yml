@@ -11,6 +11,7 @@ on:
       - 'tools/directory-wave2/**'
       - 'tools/installed-receiving/**'
       - 'tools/protocol-conformance/**'
+      - '.github/qa/pilot-protocol/**'
       - 'vendor/**'
       - 'package.json'
       - 'package-lock.json'
@@ -26,6 +27,7 @@ on:
       - 'tools/directory-wave2/**'
       - 'tools/installed-receiving/**'
       - 'tools/protocol-conformance/**'
+      - '.github/qa/pilot-protocol/**'
       - 'vendor/**'
       - 'package.json'
       - 'package-lock.json'
@@ -92,3 +94,28 @@ jobs:
       - run: npm run test:llms-txt
       - run: node --test server/scripts/test-public-readiness-load-failure.js
       - run: npm run test:observatory
+      - name: Verify and stage the shared Pilot protocol action
+        run: bash .github/qa/pilot-protocol/install.sh .pilot-protocol
+      - name: Capture protocol documents from the mounted production app
+        run: |
+          node .github/qa/pilot-protocol/samedaydesk.mjs \
+            "$RUNNER_TEMP/pilot-protocol" "$PWD/.pilot-protocol/tools/ops/pilot-live-health-check.mjs"
+      - name: Validate emitted machine protocols
+        uses: ./.pilot-protocol/.github/actions/mcp-a2a-conformance
+        with:
+          node-version: '22.23.4'
+          site: samedaydesk
+          server-json: ${{ runner.temp }}/pilot-protocol/server.json
+          server-card: ${{ runner.temp }}/pilot-protocol/server-card.json
+          agent-card: ${{ runner.temp }}/pilot-protocol/agent-card.json
+          json-report: ${{ runner.temp }}/pilot-protocol/nf2.json
+      - name: Retain protocol check results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: samedaydesk-protocol-ci
+          path: |
+            ${{ runner.temp }}/pilot-protocol/nf1.json
+            ${{ runner.temp }}/pilot-protocol/nf2.json
+          if-no-files-found: ignore
+          retention-days: 7
