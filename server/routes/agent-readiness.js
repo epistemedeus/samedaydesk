@@ -2,6 +2,8 @@ import { Router } from "express";
 import { DOCUMENTATION_READINESS_FORMAT, runDocumentationReadiness } from "../lib/agent-readiness/documentation.js";
 import { clientKey } from "../lib/agent-readiness/rate-limit.js";
 import { runAgentReadinessCheck } from "../lib/agent-readiness/service.js";
+import { appendCommonsHelp, commonsUnits, missingMcpInitialize } from "../lib/commons-help.mjs";
+import { problemWithHelp } from "../../vendor/commons-contract/problem.mjs";
 
 export function createAgentReadinessRouter(deps = {}) {
   const run = deps.run || runAgentReadinessCheck;
@@ -105,6 +107,13 @@ router.get("/", async (req, res) => {
     const result = await run(host, { clientKey: clientKey(req) });
     if (format === "json") {
       res.set("Cache-Control", "no-store");
+      if (req.query.require_mcp === "1" && missingMcpInitialize(result.payload)) {
+        const reason = "The checked MCP endpoint did not return an initialize result.";
+        const unit = commonsUnits.mcpMount;
+        appendCommonsHelp(res, unit);
+        return res.status(422).type("application/problem+json").json(problemWithHelp({ type: "about:blank",
+          title: "MCP initialization failed", status: 422, reason, unit, extra: { error: reason } }));
+      }
       return res.json(result.payload);
     }
     if (format === "fix-pack") {

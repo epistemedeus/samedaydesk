@@ -1,3 +1,6 @@
+import { commonsUnits } from "../../../server/lib/commons-help.mjs";
+import { cliStderr } from "../../../vendor/commons-contract/problem.mjs";
+
 const SCHEMA_VERSION = 1;
 const REPO = "samedaydesk";
 const WANTED_NODE = "22.x";
@@ -58,6 +61,16 @@ export function emitEnvelope(env, { pretty = false } = {}) {
   process.stdout.write(text);
   const label = env.ok ? "pass" : env.error?.code || env.status;
   process.stderr.write(`verify ${env.command}: ${label}\n`);
+  const failure = env.error;
+  const missingResult = failure?.code === "HOST_BUILD" && /^(initialize|tools\/list) did not return JSON$/.test(failure.message);
+  const unboundResult = failure?.code === "RPC_RESPONSE_BIND" && failure.detail?.rpc?.failures?.some(
+    item => item.response === "initialize" || item.response === "tools/list",
+  );
+  if (missingResult || unboundResult) {
+    const help = cliStderr({ reason: failure.message, unit: commonsUnits.mcpMount });
+    // The verification CLI keeps its existing read-only command surface.
+    process.stderr.write(`${help.split("  (out of time?")[0]}\n`);
+  }
 }
 
 export { SCHEMA_VERSION, REPO, WANTED_NODE };

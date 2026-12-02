@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { MAX_PNG_BYTES, REPORT_IMAGE_PATH, qualifyReportImage, sha256, verifyInstalledImage, verifyPublicReportImage } from "./report-image.mjs";
+import { receiveDirectoryRepresentations } from "./directory-representations.mjs";
 
 const [packet, testTransport, ...extra] = process.argv.slice(2);
 assert.ok(packet && extra.length === 0, "Usage: node installed-readback.mjs PACKET_DIR [loopback-test-url]");
@@ -94,26 +95,8 @@ assert.equal(script.status, 200);
 const entrySha256 = sha256(Buffer.from(await script.arrayBuffer()));
 if (installed.publicEntry) assert.deepEqual({ path: scriptPath, sha256: entrySha256 }, installed.publicEntry);
 
-let directory;
-if (control.directory.jsonMountIncluded) {
-  const endpoint = "/api/directory/checks.json";
-  const [json, markdown] = await Promise.all([
-    request(endpoint, { headers: { accept: "application/json" } }),
-    request(endpoint, { headers: { accept: "text/markdown" } }),
-  ]);
-  assert.equal(markdown.status, control.directory.markdownStatus ?? 406);
-  assert.match(json.headers.get("cache-control") || "", /\bno-store\b/);
-  assert.match(json.headers.get("vary") || "", /\bAccept\b/i);
-  assert.ok([200, 503].includes(json.status));
-  const snapshot = await json.json();
-  if (json.status === 200) {
-    assert.equal(snapshot.schemaVersion, "samedaydesk.directory.checks.v1");
-    assert.equal(snapshot.evidence, "public-read");
-  } else {
-    assert.equal(snapshot.error, "Directory checks unavailable");
-  }
-  directory = { jsonStatus: json.status, markdownStatus: markdown.status };
-}
+const directory = control.directory?.jsonMountIncluded
+  ? await receiveDirectoryRepresentations(request, control.directory) : null;
 
 console.log(JSON.stringify({
   receivedAt: new Date().toISOString(),

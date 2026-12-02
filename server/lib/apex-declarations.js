@@ -414,6 +414,7 @@ function apexPaths(catalog, skillMarkdown) {
         parameters: [
           queryParam("host", { type: "string" }, "Public host, for example example.com"),
           queryParam("format", { type: "string", enum: ["json", "fix-pack", DOCUMENTATION_READINESS_FORMAT] }, "json for a score, documentation for unscored discovery, fix-pack for Markdown. Omit for HTML."),
+          queryParam("require_mcp", { type: "string", enum: ["1"] }, "With format=json, return HTTP 422 if MCP initialize fails."),
         ],
         responses: {
           "200": {
@@ -444,6 +445,14 @@ function apexPaths(catalog, skillMarkdown) {
             },
           },
           "400": { description: "Missing or rejected public host. The json, documentation and fix-pack modes return a JSON error; the HTML view returns HTML.", content: readinessErrorContent({ error: "Provide a host, for example example.com" }) },
+          "422": {
+            description: "The requested MCP initialize check failed. Returned only for format=json with require_mcp=1.",
+            content: { "application/problem+json": { schema: {
+              type: "object", required: ["type", "title", "status", "detail", "help"],
+              properties: { type: { type: "string" }, title: { type: "string" }, status: { const: 422 },
+                detail: { type: "string" }, help: { type: "object" } },
+            } } },
+          },
           "429": {
             description: "Client key exceeded the agent-readiness rate limit. Retry-After is set.",
             headers: { "Retry-After": { schema: { type: "string" } } },

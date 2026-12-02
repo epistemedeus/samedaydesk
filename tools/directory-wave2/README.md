@@ -42,11 +42,12 @@ single observed response.
 ## Serving the snapshot
 
 SameDayDesk serves JSON by default at `/api/directory/checks.json`. To read the
-current snapshot as Markdown, send `Accept: text/markdown`. The consumer reads
-the operator-produced snapshot from the absolute path in `SDS_DIRECTORY_CHECKS_FILE`.
-The producer replaces the file atomically. Missing, malformed and fixture snapshots yield
-HTTP 503. The next request can serve a restored snapshot. Keep the snapshot path under
-operator control.
+same snapshot as Markdown, send `Accept: text/markdown`. The normal mount reads
+[the retained public read](published/2026-12-02.json). Its observation dates stay
+fixed and the runtime marks older observations historical. An operator can select
+an alternate snapshot with the existing absolute path in `SDS_DIRECTORY_CHECKS_FILE`.
+The producer replaces that file atomically. A missing, malformed or fixture snapshot
+at the selected path yields HTTP 503. The next request can serve a restored snapshot.
 
 The dated public [listing](https://samedaydesk.com/directory-checks/checks.md),
 [MCP badge](https://samedaydesk.com/directory-checks/mcp/epistemedeus/x402-url-extractor.svg)

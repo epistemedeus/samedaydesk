@@ -5,6 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import { directoryEvidenceHash, receiveDirectoryRepresentations } from "../../installed-receiving/directory-representations.mjs";
 import {
   createChecksHandler,
   createChecksSnapshot,
@@ -15,6 +16,7 @@ import {
 } from "../index.mjs";
 import { MCP, X402, NOW, PRIVATE_TEXT } from "./fixtures.mjs";
 
+const published = new URL("../published/2026-12-02.json", import.meta.url);
 const checkedAt = new Date(NOW).toISOString();
 const rows = [
   { ...MCP, status: "checked", httpStatus: 200, protocolVersion: "2025-11-25", checkedAt },
@@ -40,6 +42,16 @@ async function listen(t, app) {
     server.close(resolve);
   }));
   return `http://127.0.0.1:${server.address().port}/api/directory/checks.json`;
+}
+
+function configuredFile(t, file) {
+  const previous = process.env.SDS_DIRECTORY_CHECKS_FILE;
+  if (file === undefined) delete process.env.SDS_DIRECTORY_CHECKS_FILE;
+  else process.env.SDS_DIRECTORY_CHECKS_FILE = file;
+  t.after(() => {
+    if (previous === undefined) delete process.env.SDS_DIRECTORY_CHECKS_FILE;
+    else process.env.SDS_DIRECTORY_CHECKS_FILE = previous;
+  });
 }
 
 test("snapshot shares the directory subject and scoped observations without copying payload fields", async (t) => {
@@ -117,16 +129,43 @@ test("the real Express handler negotiates Markdown and recovers from missing or 
   assert.equal((await fetch(url)).status, 200);
 });
 
-test("the production app negotiates checks JSON and Markdown in both orders", async (t) => {
+test("the unconfigured production mount serves the retained public read in both Accept orders", async (t) => {
+  const { createSdsApp } = await import("../../../server/app.js");
+  configuredFile(t);
+  const now = Date.now();
+  const expected = await readChecksSnapshot(published, { now });
+  const url = await listen(t, createSdsApp({ care: null }));
+  const receiving = await receiveDirectoryRepresentations((path, options) => fetch(new URL(path, url), options),
+    { evidenceSha256: directoryEvidenceHash(expected) });
+  assert.deepEqual(receiving.ordered.map(result => result.status), [200, 200, 200, 200]);
+  for (const accept of ["text/markdown", "application/json", "application/json", "text/markdown"]) {
+    const response = await fetch(url, { headers: { accept } });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("vary"), /\bAccept\b/i);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("content-type"), accept + "; charset=utf-8");
+    if (accept === "application/json") assert.deepEqual(await response.json(), expected);
+    else assert.equal(await response.text(), renderChecksMarkdown(expected));
+  }
+  assert.equal((await fetch(url, { headers: { accept: "image/svg+xml" } })).status, 406);
+});
+
+test("the configured production mount refuses missing, fixture and malformed files until restored", async (t) => {
   const { createSdsApp } = await import("../../../server/app.js");
   const { file } = await localFile(t);
-  const app = createSdsApp({ care: null, directoryChecks: { file, now: () => NOW } });
-  const url = await listen(t, app);
+  configuredFile(t, file);
+  const url = await listen(t, createSdsApp({ care: null, directoryChecks: { now: () => NOW } }));
   const markdown = () => fetch(url, { headers: { accept: "text/markdown" } });
   assert.equal((await markdown()).status, 503);
   const absent = await fetch(url);
   assert.equal(absent.status, 503);
   assert.equal(absent.headers.get("cache-control"), "no-store");
+  await assert.rejects(receiveDirectoryRepresentations((path, options) => fetch(new URL(path, url), options)),
+    /api\/directory\/checks\.json text\/markdown/);
+
+  await writeChecksSnapshot(file, snapshot());
+  assert.equal((await fetch(url)).status, 503);
+  assert.equal((await markdown()).status, 503);
 
   const readback = snapshot("public-read");
   await writeChecksSnapshot(file, readback);
@@ -151,9 +190,8 @@ test("the production app negotiates checks JSON and Markdown in both orders", as
 
 test("the production static mount serves the dated read and both generated badges", async (t) => {
   const { mountProductionClient } = await import("../../../server/lib/spa-client.js");
-  const source = new URL("../published/2026-12-02.json", import.meta.url);
-  const raw = JSON.parse(await readFile(source, "utf8"));
-  const readback = await readChecksSnapshot(source, { now: Date.parse(raw.generatedAt) });
+  const raw = JSON.parse(await readFile(published, "utf8"));
+  const readback = await readChecksSnapshot(published, { now: Date.parse(raw.generatedAt) });
   assert.equal(readback.evidence, "public-read");
   assert.equal(readback.mcp.length, 1);
   assert.equal(readback.x402.length, 1);

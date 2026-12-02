@@ -34,8 +34,10 @@ Only the public unsigned report OG allows a different image encoding. It still
 requires the dimensions, decoded RGBA hash, color semantics, orientation and
 pixel aspect of the seal. The receipt records both encodings and the received
 configuration. Guide and other byte-bound resources use their existing contracts.
-The optional loopback argument produces a separate fixture result. The directory
-control can explicitly record the expected Markdown status for the installed cut.
+The optional loopback argument produces a separate fixture result. An included
+directory mount must return HTTP 200 for JSON and Markdown in both Accept orders.
+Supply the dated directory evidence hash and listing and badge resource hashes
+in the control to bind those responses to the exact publication.
 
 Run `node --test tools/installed-receiving/report-image.test.mjs` from the repo
 to exercise the image contract.
@@ -57,7 +59,15 @@ The before phase records the ordinary HTML and existing Markdown selector. The
 installed phase checks Markdown, HTML, HTML, Markdown in that order at each
 canonical URL. It binds ordinary HTML to the hosted preimage and Markdown to the
 qualified projection. It also checks the three machine document types, the
-dormant $49 offer and the existing private checkout headers.
+dormant $49 offer and the existing private checkout headers. HEAD confirms the
+Markdown canonical and an empty body for both the ordinary and identity encodings.
+When HEAD reports Content-Length for identity, the value must match the sealed
+Markdown bytes. The inventory can include the same strict directory contract.
+
+When a private dashboard change regenerates the browser bundle, mark the
+inventory's `privateBundleRefresh` and receive a fresh preimage. The five
+first-render shells must match with only their module script and modulepreload
+fingerprints removed. The 15 guide responses still require exact byte identity.
 
 A changed Markdown representation may contribute a canonical URL to the
 postdeploy IndexNow event even when the HTML hash matches. Send only the verified

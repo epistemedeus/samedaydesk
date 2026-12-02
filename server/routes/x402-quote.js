@@ -6,6 +6,8 @@
  */
 
 import { Router } from "express";
+import { appendCommonsHelp, commonsUnits } from "../lib/commons-help.mjs";
+import { problemWithHelp } from "../../vendor/commons-contract/problem.mjs";
 
 export const QUOTE_URL = "https://agents.samedaydesk.com/extract?url=https%3A%2F%2Fexample.com";
 const REUSE_MS = 30_000;
@@ -48,7 +50,11 @@ export function createX402QuoteRouter({ fetchImpl = globalThis.fetch, now = () =
       last = { at: now(), body: result };
       return res.status(200).json(result);
     } catch (error) {
-      return res.status(502).json({ error: "gateway_unreachable", detail: String(error?.name || "error"), url: QUOTE_URL });
+      const problem = problemWithHelp({ type: "about:blank", title: "Unpaid payment terms unavailable", status: 502,
+        reason: `${String(error?.name || "error")}: The unpaid payment terms could not be read.`, unit: commonsUnits.unpaidTerms,
+        extra: { error: "gateway_unreachable", url: QUOTE_URL } });
+      appendCommonsHelp(res, commonsUnits.unpaidTerms);
+      return res.status(502).json(problem);
     }
   });
 

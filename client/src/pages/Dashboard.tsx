@@ -10,6 +10,17 @@ type Me = { uid: string; email: string; emailVerified: boolean };
 type Order = { id: string; offer?: string | null; label: string; amount: number; status: string; created_at: string };
 type Delivery = { reportUrl: string; recordingUrl: string; fixPrUrl: string | null };
 
+function recordingTarget(value: string | undefined) {
+  if (!value) return null;
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.username || url.password || url.search || url.hash) return null;
+    return url.origin === window.location.origin || url.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Dashboard() {
   const { user, signOut } = useAuth();
   const [params] = useSearchParams();
@@ -97,6 +108,9 @@ function ReportDelivery({ orderId }: { orderId: string }) {
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [recordingState, setRecordingState] = useState<"ready" | "opening" | "failed">("ready");
+  const recording = recordingTarget(delivery?.recordingUrl);
+  const protectedRecording = recording?.origin === window.location.origin;
 
   async function open() {
     setBusy(true); setFailed(false);
@@ -109,10 +123,33 @@ function ReportDelivery({ orderId }: { orderId: string }) {
     finally { setBusy(false); }
   }
 
+  async function downloadRecording() {
+    if (!recording || !protectedRecording) return;
+    setRecordingState("opening");
+    try {
+      const response = await authedFetch(recording.pathname, { cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" });
+      if (!response.ok) throw new Error("Recording unavailable");
+      const localUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = localUrl;
+      link.download = "recording";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(localUrl), 30_000);
+      setRecordingState("ready");
+    } catch {
+      setRecordingState("failed");
+    }
+  }
+
   if (delivery) return (
     <p className={styles.delivery}>
       <a href={delivery.reportUrl} target="_blank" rel="noopener noreferrer">Report (PDF)</a>
-      <a href={delivery.recordingUrl} target="_blank" rel="noopener noreferrer">Recording</a>
+      {protectedRecording ? (
+        <button type="button" onClick={() => void downloadRecording()} disabled={recordingState === "opening"}>
+          {recordingState === "opening" ? "Opening…" : "Recording"}
+        </button>
+      ) : recording && <a href={recording.href} target="_blank" rel="noopener noreferrer">Recording</a>}
+      {recordingState === "failed" && <span role="alert">Your recording could not open. Please try again.</span>}
       {delivery.fixPrUrl && <a href={delivery.fixPrUrl} target="_blank" rel="noopener noreferrer">The fix</a>}
     </p>
   );
