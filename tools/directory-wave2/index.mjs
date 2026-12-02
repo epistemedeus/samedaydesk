@@ -187,14 +187,15 @@ export function renderChecksMarkdown(snapshot) {
   return lines.join("\n");
 }
 
-export function createChecksHandler({ file = process.env.SDS_DIRECTORY_CHECKS_FILE, now = Date.now } = {}) {
+export function createChecksHandler({ file = process.env.SDS_DIRECTORY_CHECKS_FILE, now = Date.now, allowMarkdown = true } = {}) {
+  const formats = allowMarkdown ? ["application/json", "text/markdown"] : ["application/json"];
   return async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Security-Policy", "default-src 'none'");
     res.vary("Accept");
-    const type = req.accepts(["application/json", "text/markdown"]);
-    if (!type) return res.status(406).json({ error: "Choose application/json or text/markdown." });
+    const type = req.accepts(formats);
+    if (!type) return res.status(406).json({ error: `Choose ${formats.join(" or ")}.` });
     let snapshot;
     try {
       snapshot = await readChecksSnapshot(file, { now: now() });

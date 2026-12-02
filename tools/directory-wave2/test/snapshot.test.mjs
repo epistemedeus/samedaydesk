@@ -30,9 +30,7 @@ async function localFile(t) {
   return { dir, file: join(dir, "checks.json") };
 }
 
-async function mount(t, file) {
-  const app = express();
-  app.get("/api/directory/checks.json", createChecksHandler({ file, now: () => NOW }));
+async function listen(t, app) {
   const server = await new Promise((resolve) => {
     const listening = app.listen(0, "127.0.0.1", () => resolve(listening));
   });
@@ -84,7 +82,9 @@ test("missing, malformed, oversize and symlink snapshots are refused and the nex
 
 test("the real Express handler negotiates Markdown and recovers from missing or rejected files", async (t) => {
   const { file } = await localFile(t);
-  const url = await mount(t, file);
+  const app = express();
+  app.get("/api/directory/checks.json", createChecksHandler({ file, now: () => NOW }));
+  const url = await listen(t, app);
   const absent = await fetch(url);
   assert.equal(absent.status, 503);
   assert.equal(absent.headers.get("cache-control"), "no-store");
@@ -112,6 +112,31 @@ test("the real Express handler negotiates Markdown and recovers from missing or 
   await writeFile(file, "bad");
   assert.equal((await fetch(url)).status, 503);
   await writeChecksSnapshot(file, syntheticPublicRead);
+  assert.equal((await fetch(url)).status, 200);
+});
+
+test("the production app mounts checks JSON and keeps the Markdown preview private", async (t) => {
+  const { createSdsApp } = await import("../../../server/app.js");
+  const { file } = await localFile(t);
+  const app = createSdsApp({ care: null, directoryChecks: { file, now: () => NOW } });
+  const url = await listen(t, app);
+  const markdown = () => fetch(url, { headers: { accept: "text/markdown" } });
+  assert.equal((await markdown()).status, 406);
+  const absent = await fetch(url);
+  assert.equal(absent.status, 503);
+  assert.equal(absent.headers.get("cache-control"), "no-store");
+
+  const readback = snapshot("public-read");
+  await writeChecksSnapshot(file, readback);
+  const json = await fetch(url, { headers: { accept: "application/json" } });
+  assert.equal(json.status, 200);
+  assert.equal(json.headers.get("vary"), "Accept");
+  assert.deepEqual(await json.json(), readback);
+  assert.equal((await markdown()).status, 406);
+
+  await writeFile(file, "broken");
+  assert.equal((await fetch(url)).status, 503);
+  await writeChecksSnapshot(file, readback);
   assert.equal((await fetch(url)).status, 200);
 });
 

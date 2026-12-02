@@ -41,14 +41,11 @@ single observed response.
 
 ## Serving the snapshot
 
-The consumer takes the pathname of the current operator-produced `checks.json` through
-`SDS_DIRECTORY_CHECKS_FILE`. Use an absolute file path readable by the server. The producer
-replaces it atomically. After importing `createChecksHandler` from `index.mjs`, mount it with
-`app.get("/api/directory/checks.json", createChecksHandler())` before the API fallback.
-
-The handler reads the snapshot on request. `Accept: text/markdown` selects Markdown and
-JSON is the default. Missing, malformed and fixture snapshots yield HTTP 503. The next
-request can serve a restored snapshot. Keep the snapshot path under operator control.
+SameDayDesk mounts the JSON consumer at `/api/directory/checks.json`. It reads the
+current operator-produced snapshot from the absolute path in `SDS_DIRECTORY_CHECKS_FILE`.
+The producer replaces the file atomically. Missing, malformed and fixture snapshots yield
+HTTP 503. The next request can serve a restored snapshot. Keep the snapshot path under
+operator control. The render command writes the Markdown and SVG previews separately.
 The automated fixtures cover the mount and formats without any external requests.
 
 ## Protocol references

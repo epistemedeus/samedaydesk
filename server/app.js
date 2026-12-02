@@ -30,6 +30,7 @@ import marketObservationsRouter from "./routes/market-observations.js";
 import observatoryRouter from "./routes/observatory.js";
 import { createX402QuoteRouter } from "./routes/x402-quote.js";
 import { createConformanceRouter } from "./conformance/routes.js";
+import { createChecksHandler } from "../tools/directory-wave2/index.mjs";
 import { pulseMiddleware } from "./lib/pulse.js";
 import { commerceUtm, commerceVisit } from "./lib/commerce-journey.js";
 import { discoveryLogMiddleware, fileSink } from "./lib/discovery-log/log.js";
@@ -203,6 +204,8 @@ mountPublicReadiness(app, options.publicReadiness || {});
 // Private discovery-log read. The writer above is unchanged. This route does not
 // list days, take a directory, or start another process.
 mountDiscoveryLogExport(app, options.discoveryLog || {});
+
+app.get("/api/directory/checks.json", createChecksHandler({ ...options.directoryChecks, allowMarkdown: false }));
 
 // Unknown /api route → JSON 404 (never fall through to the SPA shell).
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
