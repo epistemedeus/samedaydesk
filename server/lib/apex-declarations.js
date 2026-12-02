@@ -866,6 +866,8 @@ export function apexSkillMarkdown(offers = []) {
     `GET \`${APEX_ORIGIN}${DOCUMENTATION_READINESS_PATH}\`. Replace example.com with the public docs host.`,
     "Checks initial HTML, sitemap discoverability and the optional llms.txt. Returns evidence and prioritized fixes without a score. It does not follow sitemap or index entries, invoke tools, sign up, or pay. This format is HTTP-only; the MCP checker remains scored.",
     "",
+    "- [Neomorphic Commons](https://neomorphic.io/commons/index.md). Browse troubleshooting notes and source links for agent and payment integrations.",
+    "",
     "## Protocol",
     "",
     `POST ${APEX_ORIGIN}/mcp with Content-Type application/json.`,

@@ -28,6 +28,8 @@ import {
 } from "../lib/apex-declarations.js";
 import { TOOLS } from "../routes/mcp.js";
 
+const COMMONS_DISCOVERY_LINK = /\[Neomorphic Commons\]\(https:\/\/neomorphic\.io\/commons\/index\.md\)/g;
+
 function listen(app) {
   return new Promise((resolve) => {
     const server = app.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port }));
@@ -71,6 +73,7 @@ async function assertGuideRoute(t, dist, emitted) {
     assert.equal(response.body, emitted);
     assert.match(response.body, /^- Email: contact@samedaydesk\.com$/m);
     assert.doesNotMatch(response.body, /contact@neomorphic\.io/);
+    assert.equal([...response.body.matchAll(COMMONS_DISCOVERY_LINK)].length, 1);
     assert.match(response.body, /https:\/\/samedaydesk\.com\/agent-readiness\?host=example\.com&format=documentation/);
   }
   const head = await request(port, { method: "HEAD", path: "/llms.txt" });
@@ -148,6 +151,8 @@ test("discovery documents are acquired over HTTP and a free tool returns a usefu
   assert.equal(openapiResponse.status, 200);
   assert.match(openapiResponse.headers["content-type"], /^application\/openapi\+json/);
   assert.match(skillResponse.headers["content-type"], /^text\/markdown/);
+  assert.equal([...llmsResponse.body.matchAll(COMMONS_DISCOVERY_LINK)].length, 1);
+  assert.equal([...skillResponse.body.matchAll(COMMONS_DISCOVERY_LINK)].length, 1);
   assert.match(catalogResponse.headers["content-type"], /^application\/linkset\+json/);
   assert.match(catalogResponse.headers["content-type"], /profile="https:\/\/www\.rfc-editor\.org\/info\/rfc9727"/);
   assert.equal(openapiResponse.headers["access-control-allow-origin"], "*");
