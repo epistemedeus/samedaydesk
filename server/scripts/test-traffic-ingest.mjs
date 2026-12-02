@@ -144,4 +144,17 @@ test('the retired guide forwards bounded attribution and stores the canonical vi
   await next.arrayBuffer();
   const rows = (await db.query("select traffic->>'path' as path, utm, test from journey_events where session_id=$1 order by created_at", [cookie.split('=')[1]])).rows;
   assert.deepEqual(rows, [{ path: canonical, utm: { utm_source: marker }, test: true }, { path: checker, utm: {}, test: true }]);
+
+  const markdownGuide = await fetch(base + canonical + '?utm_source=' + marker + '&googsrc=ai-uk', {
+    headers: { accept: 'text/markdown' },
+  });
+  assert.equal(markdownGuide.status, 200);
+  assert.match(markdownGuide.headers.get('content-type'), /^text\/markdown/);
+  const mdCookie = markdownGuide.headers.get('set-cookie').split(';')[0];
+  await markdownGuide.arrayBuffer();
+  const following = await fetch(base + checker, { headers: { cookie: mdCookie, accept: 'text/html' } });
+  assert.equal(following.status, 200);
+  await following.arrayBuffer();
+  const mdRows = (await db.query("select traffic->>'path' as path, utm, test from journey_events where session_id=$1 order by created_at", [mdCookie.split('=')[1]])).rows;
+  assert.deepEqual(mdRows, rows);
 });

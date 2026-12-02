@@ -523,11 +523,8 @@ function agentCardChecks(ctx) {
         reason: skills.length > 0 ? `The card lists ${skills.length} skills.` : "The card lists no skills.",
         fix: "List each callable skill with an id, name and description in the agent card.",
     });
-    const interfaces = Array.isArray(card.interfaces)
-        ? card.interfaces
-        : Array.isArray((rec(card.capabilities) ?? {}).interfaces)
-            ? (rec(card.capabilities).interfaces)
-            : [];
+    const interfaces = [card.supportedInterfaces, card.interfaces, rec(card.capabilities)?.interfaces]
+        .find(Array.isArray) ?? [];
     out.push({
         id: "agentCard.interfaces",
         category: "agentCard",
@@ -561,8 +558,9 @@ export function collectNamedOperations(bundle) {
             .map((t) => (typeof t.name === "string" ? t.name : ""))
             .filter(Boolean);
     }
-    if (card && Array.isArray(card.skills)) {
-        named.agentCard = card.skills
+    const cardSkills = card?.["x-mcp-skills"] ?? card?.skills;
+    if (Array.isArray(cardSkills)) {
+        named.agentCard = cardSkills
             .map((s) => {
             const r = rec(s);
             const v = r?.id ?? r?.name;

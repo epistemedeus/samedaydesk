@@ -35,8 +35,8 @@ async function get(port, path, headers) {
 test("MCP, the agent card and verifier share the current inventory; discovery documents link to their interfaces", async () => {
   assert.deepEqual([...APEX_TOOLS], [...MCP_TOOL_NAMES]);
   const card = apexAgentCard();
-  assert.deepEqual(card.skills.map((skill) => skill.id), [...MCP_TOOL_NAMES]);
-  assert.equal(card.skills.some((skill) => skill.id === "check_agent_readiness"), true);
+  assert.deepEqual(card["x-mcp-skills"].map((skill) => skill.id), [...MCP_TOOL_NAMES]);
+  assert.equal(card["x-mcp-skills"].some((skill) => skill.id === "check_agent_readiness"), true);
   const llms = readFileSync(join(repo, "client/public/llms.txt"), "utf8");
   const sitemap = readFileSync(join(repo, "client/public/sitemap.xml"), "utf8");
   // llms.txt describes interfaces and points readers to live MCP inventory.

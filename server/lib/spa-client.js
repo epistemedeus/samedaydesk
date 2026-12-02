@@ -5,6 +5,7 @@ import { createSpaFallback } from "./spa-fallback.js";
 import { START_GUIDE_LINK, offersForApp, prefersMarkdown, startGuideMarkdown } from "./start-guide.js";
 import { createRouteShellMiddleware } from "./spa-route-shells.js";
 import { mountReceiptSnapshot } from "./receipt-snapshot.js";
+import { createPublicMarkdown } from "./negotiated-public-pages.js";
 
 export function mountProductionClient(app, clientDist) {
   mountReceiptSnapshot(app, clientDist);
@@ -40,12 +41,15 @@ export function mountProductionClient(app, clientDist) {
     return res.end(payload);
   });
 
+  app.use(createPublicMarkdown(clientDist));
   app.use(createRouteShellMiddleware(clientDist));
   app.use(
     express.static(clientDist, {
       setHeaders(res, file) {
         if (path.resolve(file) === path.resolve(clientDist, "index.html")) res.setHeader("Link", START_GUIDE_LINK);
-        if (file.endsWith(".html")) res.setHeader("Cache-Control", "no-cache");
+        if (file.endsWith(".html")) {
+          if (!res.hasHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache");
+        }
         else if (/\.[0-9a-f]{8,}\./.test(file)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
         else res.setHeader("Cache-Control", "public, max-age=3600");
       },

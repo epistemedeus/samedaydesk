@@ -279,9 +279,9 @@ test("discovery documents are acquired over HTTP and a free tool returns a usefu
   assert.equal(card.status, 200);
   assert.deepEqual(card.json["x-query-key-caller"], reuse);
   assert.deepEqual(card.json["x-paid-gateway"], expectedGateway);
-  assert.ok(card.json.skills.some((skill) => skill.id === "check_ai_readiness"));
+  assert.ok(card.json["x-mcp-skills"].some((skill) => skill.id === "check_ai_readiness"));
   assert.equal(card.status, 200);
-  assert.equal(card.json.skills.some((skill) => skill.id === "check_ai_readiness"), true);
+  assert.equal(card.json.skills.some((skill) => skill.id === "discover-x402-paid-actions"), expectedGateway.callable);
   assert.match(card.json.description, /agents\.samedaydesk\.com/);
   const cardOptions = await request(port, { method: "OPTIONS", path: "/.well-known/agent-card.json" });
   assert.equal(cardOptions.status, 204);

@@ -229,11 +229,12 @@ app.get("/.well-known/mcp-registry-auth", (_req, res) =>
   res.type("text/plain").send("v=MCPv1; k=ed25519; p=j1v9MjBVY0nqrVTwoNqXomOhEAisPObP5Fnq+J7Zc88="),
 );
 
-// Apex skills are generated from the MCP tool inventory. The paid gateway card
-// stays on agents.samedaydesk.com and is named in the description, not copied.
+// Discover the existing gateway A2A binding and the separate apex MCP tools.
 app.get("/.well-known/agent-card.json", (_req, res) => {
+  const card = apexAgentCard(contributorEnv);
   res.set("Access-Control-Allow-Origin", "*");
-  res.type("application/json").send(apexAgentCard(contributorEnv));
+  res.set("Cache-Control", "no-cache");
+  res.status(card.supportedInterfaces.length ? 200 : 503).type("application/json").send(card);
 });
 
 // Machine declarations derived from the mounted tools. Mounted before the SPA
