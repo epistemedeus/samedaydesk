@@ -205,7 +205,7 @@ mountPublicReadiness(app, options.publicReadiness || {});
 // list days, take a directory, or start another process.
 mountDiscoveryLogExport(app, options.discoveryLog || {});
 
-app.get("/api/directory/checks.json", createChecksHandler({ ...options.directoryChecks, allowMarkdown: false }));
+app.get("/api/directory/checks.json", createChecksHandler(options.directoryChecks));
 
 // Unknown /api route → JSON 404 (never fall through to the SPA shell).
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));

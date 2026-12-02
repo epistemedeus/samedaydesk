@@ -3,6 +3,7 @@ import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/prom
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import {
   createChecksHandler,
@@ -104,7 +105,8 @@ test("the real Express handler negotiates Markdown and recovers from missing or 
   assert.equal(md.status, 200);
   assert.match(md.headers.get("content-type"), /^text\/markdown; charset=utf-8$/i);
   const markdown = await md.text();
-  assert.match(markdown, /First page of the tool list \(MCP\) · List received · 2026-12-01/);
+  assert.match(markdown, /Dated checks of public agent tools and payment endpoints\. Free to browse\./);
+  assert.match(markdown, /First page of the tool list \(MCP\) · List received · 2026-12-01 · MCP 2025-11-25/);
   assert.match(markdown, /Unsigned GET challenge \(x402\) at `\/extract` · Challenge received · 2026-12-01/);
   assert.doesNotMatch(markdown, /certified|buyer@example|[–—]/);
   assert.equal((await fetch(url, { headers: { accept: "image/svg+xml" } })).status, 406);
@@ -115,29 +117,63 @@ test("the real Express handler negotiates Markdown and recovers from missing or 
   assert.equal((await fetch(url)).status, 200);
 });
 
-test("the production app mounts checks JSON and keeps the Markdown preview private", async (t) => {
+test("the production app negotiates checks JSON and Markdown in both orders", async (t) => {
   const { createSdsApp } = await import("../../../server/app.js");
   const { file } = await localFile(t);
   const app = createSdsApp({ care: null, directoryChecks: { file, now: () => NOW } });
   const url = await listen(t, app);
   const markdown = () => fetch(url, { headers: { accept: "text/markdown" } });
-  assert.equal((await markdown()).status, 406);
+  assert.equal((await markdown()).status, 503);
   const absent = await fetch(url);
   assert.equal(absent.status, 503);
   assert.equal(absent.headers.get("cache-control"), "no-store");
 
   const readback = snapshot("public-read");
   await writeChecksSnapshot(file, readback);
-  const json = await fetch(url, { headers: { accept: "application/json" } });
-  assert.equal(json.status, 200);
-  assert.equal(json.headers.get("vary"), "Accept");
-  assert.deepEqual(await json.json(), readback);
-  assert.equal((await markdown()).status, 406);
+  for (const accept of ["application/json", "text/markdown", "text/markdown", "application/json"]) {
+    const response = await fetch(url, { headers: { accept } });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("vary"), "Accept");
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("content-type"), accept + "; charset=utf-8");
+    if (accept === "application/json") assert.deepEqual(await response.json(), readback);
+    else assert.equal(await response.text(), renderChecksMarkdown(readback));
+  }
+  assert.equal((await fetch(url, { headers: { accept: "image/svg+xml" } })).status, 406);
 
   await writeFile(file, "broken");
   assert.equal((await fetch(url)).status, 503);
+  assert.equal((await markdown()).status, 503);
   await writeChecksSnapshot(file, readback);
   assert.equal((await fetch(url)).status, 200);
+  assert.equal((await markdown()).status, 200);
+});
+
+test("the production static mount serves the dated read and both generated badges", async (t) => {
+  const { mountProductionClient } = await import("../../../server/lib/spa-client.js");
+  const source = new URL("../published/2026-12-02.json", import.meta.url);
+  const raw = JSON.parse(await readFile(source, "utf8"));
+  const readback = await readChecksSnapshot(source, { now: Date.parse(raw.generatedAt) });
+  assert.equal(readback.evidence, "public-read");
+  assert.equal(readback.mcp.length, 1);
+  assert.equal(readback.x402.length, 1);
+  const [mcp] = readback.mcp;
+  const [x402] = readback.x402;
+  const app = express();
+  mountProductionClient(app, fileURLToPath(new URL("../../../client/dist", import.meta.url)));
+  const url = await listen(t, app);
+
+  for (const [path, mime, expected] of [
+    ["checks.md", "text/markdown", renderChecksMarkdown(readback)],
+    [`mcp/${mcp.subjectKey}.svg`, "image/svg+xml", renderCheckBadge(mcp)],
+    [`x402/${x402.subjectKey}.svg`, "image/svg+xml", renderCheckBadge(x402)],
+  ]) {
+    const response = await fetch(new URL(`/directory-checks/${path}`, url));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type").split(";")[0], mime);
+    assert.equal(await response.text(), expected);
+  }
+  assert.equal((await fetch(new URL("/directory-checks/missing.svg", url))).status, 404);
 });
 
 test("dates remain visible across successful, refused and historical badges", () => {

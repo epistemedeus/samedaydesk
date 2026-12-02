@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "samedaydesk.directory.checks.v1",
+  "generatedAt": "2026-12-02T08:42:38.862Z",
+  "evidence": "public-read",
+  "evidenceOwner": "SameDayDesk",
+  "mcp": [
+    {
+      "kind": "mcp",
+      "subject": {
+        "org": "epistemedeus",
+        "repo": "x402-url-extractor",
+        "host": "agents.samedaydesk.com"
+      },
+      "subjectKey": "epistemedeus/x402-url-extractor",
+      "status": "checked",
+      "freshness": "current",
+      "checkedAt": "2026-12-02T08:42:38.810Z",
+      "evidenceFrom": "2026-12-02T08:42:38.810Z",
+      "methods": [
+        "tools/list"
+      ],
+      "scope": [
+        "mcp.tools.list"
+      ],
+      "observedProtocolVersion": "2025-11-25",
+      "requestedProtocolVersion": null,
+      "observedX402Version": null,
+      "observations": [
+        {
+          "id": "mcp-tools-list",
+          "method": "tools/list",
+          "status": "checked",
+          "checkedAt": "2026-12-02T08:42:38.810Z",
+          "httpStatus": 200,
+          "jsonrpc": "2.0",
+          "protocolVersion": "2025-11-25"
+        }
+      ],
+      "certification": false,
+      "livePayment": false,
+      "authorityClaim": false
+    }
+  ],
+  "x402": [
+    {
+      "kind": "x402",
+      "subject": {
+        "host": "agents.samedaydesk.com"
+      },
+      "subjectKey": "agents.samedaydesk.com",
+      "status": "checked",
+      "freshness": "current",
+      "checkedAt": "2026-12-02T08:42:38.862Z",
+      "evidenceFrom": "2026-12-02T08:42:38.862Z",
+      "methods": [
+        "GET"
+      ],
+      "scope": [
+        "x402.unpaid-get"
+      ],
+      "observedProtocolVersion": null,
+      "requestedProtocolVersion": null,
+      "observedX402Version": 2,
+      "observations": [
+        {
+          "id": "x402-unsigned-challenge",
+          "method": "GET",
+          "status": "checked",
+          "checkedAt": "2026-12-02T08:42:38.862Z",
+          "httpStatus": 402,
+          "route": "/extract",
+          "x402Version": 2,
+          "unpaid402": {
+            "source": "live_unpaid_402"
+          }
+        }
+      ],
+      "certification": false,
+      "livePayment": false,
+      "authorityClaim": false
+    }
+  ]
+}

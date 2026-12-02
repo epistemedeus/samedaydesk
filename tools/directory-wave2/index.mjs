@@ -165,7 +165,7 @@ export function renderChecksMarkdown(snapshot) {
   const lines = [
     "# Tool connections and payment requests",
     "",
-    "Read dated responses from public services. Free to browse. [Browse the directory](/directory).",
+    "Dated checks of public agent tools and payment endpoints. Free to browse.",
     "",
   ];
   for (const [kind, heading, purpose] of [
@@ -177,7 +177,7 @@ export function renderChecksMarkdown(snapshot) {
     for (const card of snapshot[kind]) {
       const check = card.observations[0];
       const path = check.route ? ` at \`${check.route}\`` : "";
-      const version = check.protocolVersion ? ` · ${check.protocolVersion}`
+      const version = check.protocolVersion ? ` · MCP ${check.protocolVersion}`
         : check.requestedProtocolVersion ? ` · Request ${check.requestedProtocolVersion}`
         : check.x402Version ? ` · v${check.x402Version}` : "";
       lines.push(`- \`${card.subjectKey}\` · ${purpose}${path} · ${datedOutcome(card)}${version}`);
@@ -187,15 +187,14 @@ export function renderChecksMarkdown(snapshot) {
   return lines.join("\n");
 }
 
-export function createChecksHandler({ file = process.env.SDS_DIRECTORY_CHECKS_FILE, now = Date.now, allowMarkdown = true } = {}) {
-  const formats = allowMarkdown ? ["application/json", "text/markdown"] : ["application/json"];
+export function createChecksHandler({ file = process.env.SDS_DIRECTORY_CHECKS_FILE, now = Date.now } = {}) {
   return async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Security-Policy", "default-src 'none'");
     res.vary("Accept");
-    const type = req.accepts(formats);
-    if (!type) return res.status(406).json({ error: `Choose ${formats.join(" or ")}.` });
+    const type = req.accepts(["application/json", "text/markdown"]);
+    if (!type) return res.status(406).json({ error: "Choose application/json or text/markdown." });
     let snapshot;
     try {
       snapshot = await readChecksSnapshot(file, { now: now() });

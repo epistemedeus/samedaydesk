@@ -4,9 +4,9 @@
   "completeRoot": true,
   "site": "sds",
   "source": {
-    "files": 457,
-    "bytes": 59907094,
-    "inventorySha256": "24ef9e60f5efa418f8a06e524867d21420227ef7ec3b9d530a080a2e8dd3a01f"
+    "files": 460,
+    "bytes": 59908821,
+    "inventorySha256": "b0b1b0845bddc3be89318898e9f53a1a07f10cdeaf592237f94520c997da148d"
   },
   "members": [
     [
@@ -348,6 +348,21 @@
       "data-lab/solana-pulse/index.html",
       9064,
       "795e8e53ce19d47515deb2c08518f808993ce03c3ec615296ae0155cd04e365d"
+    ],
+    [
+      "directory-checks/checks.md",
+      397,
+      "e6230d230066096bc522d017a963f1ca94281827e6d9264384991bc3b677c359"
+    ],
+    [
+      "directory-checks/mcp/epistemedeus/x402-url-extractor.svg",
+      668,
+      "85235ffe81d5bc0a6461a27fc35335b5a391f83235ab13763a2ca62f86081ade"
+    ],
+    [
+      "directory-checks/x402/agents.samedaydesk.com.svg",
+      662,
+      "eca43a2d9a28bebc5305a276112c44adad04ecd00b9658dc883ba42428022125"
     ],
     [
       "discovery/consumer-repeat.json",
@@ -2356,8 +2371,8 @@
     ]
   ],
   "expected": {
-    "files": 469,
-    "bytes": 61416081,
-    "inventorySha256": "7488aecd0d6645c68a741df02fbd6353076944692955af76368cd7546a7ed9e4"
+    "files": 472,
+    "bytes": 61417808,
+    "inventorySha256": "cffbad0c231085dcf166eb12a78c3298e99092214f08877493563869674c4ec7"
   }
 }
