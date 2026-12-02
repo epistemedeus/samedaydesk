@@ -102,7 +102,7 @@ test("discovery states the correspondence action and does not become an MCP skil
   assert.match(skillText, /GET \/discovery\/original-task-correspondence\.json/);
   assert.match(skillText, /commands to send your public task and read its reply/);
   const liveCard = await (await fetch(`${origin}/.well-known/agent-card.json`)).json();
-  assert.deepEqual(liveCard.skills.map((item) => item.id), [...MCP_TOOL_NAMES]);
+  assert.deepEqual(liveCard["x-mcp-skills"].map((item) => item.id), [...MCP_TOOL_NAMES]);
   const catalog = await (await fetch(`${origin}/.well-known/api-catalog`)).json();
   assert.equal(catalog.linkset[0].describedby.some((link) => link.href.endsWith("/discovery/original-task-correspondence.json")), true);
 });
