@@ -31,7 +31,7 @@ import observatoryRouter from "./routes/observatory.js";
 import { createX402QuoteRouter } from "./routes/x402-quote.js";
 import { createConformanceRouter } from "./conformance/routes.js";
 import { pulseMiddleware } from "./lib/pulse.js";
-import { commerceVisit } from "./lib/commerce-journey.js";
+import { commerceUtm, commerceVisit } from "./lib/commerce-journey.js";
 import { discoveryLogMiddleware, fileSink } from "./lib/discovery-log/log.js";
 import { mountDiscoveryLogExport } from "./lib/discovery-log/http.mjs";
 import { mountProductionClient } from "./lib/spa-client.js";
@@ -116,7 +116,10 @@ const RETIRED_301 = new Map([
 app.use((req, res, next) => {
   if (req.method === "GET" || req.method === "HEAD") {
     const dest = RETIRED_301.get(req.path);
-    if (dest) return res.redirect(301, dest);
+    if (dest) {
+      const attribution = new URLSearchParams(commerceUtm(req.query)).toString();
+      return res.redirect(301, attribution ? dest + "?" + attribution : dest);
+    }
   }
   next();
 });

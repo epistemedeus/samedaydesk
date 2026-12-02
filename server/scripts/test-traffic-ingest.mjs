@@ -96,3 +96,52 @@ test('normal HTTP ingest stores a page, merges first interaction and preserves l
   console.log(JSON.stringify({ localHttpReadback: true, rows: rows.length, legacyUnknownContext: 1,
     context: 1, pagePath: 1, scriptFlag: 1, interactionFlag: 1, country: 0, qa: 2 }));
 });
+
+test('the retired guide forwards bounded attribution and stores the canonical visit and next action in one session', async t => {
+  const cluster = await startDisposablePg();
+  const db = new pg.Pool({ connectionString: cluster.url });
+  const env = { NODE_ENV: 'production', SDS_PRIVATE_PREVIEW: '1', SDS_CARE_DATABASE_URL: cluster.url, SDS_CARE_SCHEMA: 'public' };
+  const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
+  Object.assign(process.env, env);
+  t.after(async () => {
+    await closeSharedCarePool(); await db.end(); await cluster.stop();
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  const initial = readFileSync(new URL('../../supabase/migrations/0014_commerce_journey.sql', import.meta.url), 'utf8');
+  await db.query(initial.match(/create table if not exists [^;]+;/is)[0]);
+  await db.query(readFileSync(new URL('../../supabase/migrations/0024_journey_traffic.sql', import.meta.url), 'utf8'));
+
+  const { createSdsApp } = await import('../app.js');
+  const server = createSdsApp({ care: null }).listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const alias = '/guides/how-to-get-cited-by-ai-search-2026.html';
+  const canonical = '/guides/get-cited-by-ai-search.html';
+  const checker = '/tools/ai-readiness';
+  const marker = 'owner-qa-search';
+
+  const redirected = await fetch(base + alias + '?utm_source=' + marker + '&discard=unused', { redirect: 'manual' });
+  assert.equal(redirected.status, 301);
+  assert.equal(redirected.headers.get('location'), canonical + '?utm_source=' + marker);
+  for (const query of ['', '?utm_source=multiple&utm_source=values', '?utm_source=not%20accepted']) {
+    const control = await fetch(base + alias + query, { redirect: 'manual', method: 'HEAD' });
+    assert.equal(control.status, 301);
+    assert.equal(control.headers.get('location'), canonical);
+  }
+
+  const guide = await fetch(base + redirected.headers.get('location'));
+  assert.equal(guide.status, 200);
+  const guideHtml = await guide.text();
+  assert.ok(guideHtml.includes('rel="canonical" href="https://samedaydesk.com' + canonical + '"'));
+  assert.ok(guideHtml.includes('href="https://samedaydesk.com' + checker + '"'));
+  const cookie = guide.headers.get('set-cookie').split(';')[0];
+  const next = await fetch(base + checker, { headers: { cookie } });
+  assert.equal(next.status, 200);
+  await next.arrayBuffer();
+  const rows = (await db.query("select traffic->>'path' as path, utm, test from journey_events where session_id=$1 order by created_at", [cookie.split('=')[1]])).rows;
+  assert.deepEqual(rows, [{ path: canonical, utm: { utm_source: marker }, test: true }, { path: checker, utm: {}, test: true }]);
+});
