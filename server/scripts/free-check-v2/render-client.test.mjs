@@ -69,7 +69,7 @@ test('normal provider failure stays Not verified, with no invented rendered Prob
  const render=createRemoteRenderer(config(async()=>response({errors:[{message:token}]},500)));const report=await runFreeCheck(target,{renderer:render,cruxKey:null,fetcher:async u=>page(thin,u)});assert.equal(report.checks.find(r=>r.id==='rendered').status,'unknown');assert.equal(report.measurements.rendered.reason,'provider-unavailable');assert.equal(JSON.stringify(report).includes(token),false);
 });
 test('normal caller DNS-private admission makes zero CF requests',async()=>{
- let cfCalls=0;const render=createRemoteRenderer(config(async()=>{cfCalls++;return response()}));setTransportForTests(async()=>{throw Error('private DNS must never reach transport')});try{const report=await runFreeCheck('https://private.example/',{renderer:render,cruxKey:null,lookup:async()=>[{address:'10.0.0.1',family:4}]});assert.equal(report.checks.find(r=>r.id==='rendered').status,'unknown');assert.equal(cfCalls,0)}finally{setTransportForTests()}
+ let cfCalls=0;const render=createRemoteRenderer(config(async()=>{cfCalls++;return response()}));setTransportForTests(async()=>{throw Error('private DNS must never reach transport')});try{await assert.rejects(runFreeCheck('https://private.example/',{renderer:render,cruxKey:null,lookup:async()=>[{address:'10.0.0.1',family:4}]}),{code:'not_assessed',reason:'public-address-refused',sourceStatus:null});assert.equal(cfCalls,0)}finally{setTransportForTests()}
 });
 
 test('inline script-only shells and short static pages use distinct normal-caller paths', async () => {

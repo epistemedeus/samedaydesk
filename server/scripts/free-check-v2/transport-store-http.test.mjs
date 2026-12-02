@@ -39,16 +39,15 @@ test('HEAD redirects are re-admitted and a DNS-private destination is never exch
     assert.equal(calls.length, 1);
   } finally { setTransportForTests(); }
 });
-test('one real total deadline bounds an unresponsive transport and produces unknowns, without retries', { timeout: 23_000 }, async () => {
+test('one real total deadline bounds an unresponsive transport and refuses assessment', { timeout: 23_000 }, async () => {
   let calls = 0;
   const start = Date.now();
-  const report = await runFreeCheck('https://slow.example/', { cruxKey: null, fetcher: (_url, options) => new Promise((_, reject) => {
+  await assert.rejects(runFreeCheck('https://slow.example/', { cruxKey: null, fetcher: (_url, options) => new Promise((_, reject) => {
     calls += 1;
     if (options.budget.signal.aborted) reject(Error('aborted'));
     else options.budget.signal.addEventListener('abort', () => reject(Error('aborted')), { once: true });
-  }) });
+  }) }), { status: 502, code: 'not_assessed', assessment: 'unreachable', reason: 'deadline' });
   assert.equal(calls, 1); assert.ok(Date.now() - start < 20_000);
-  assert.equal(report.checks.find((finding) => finding.id === 'fetch').status, 'unknown');
 });
 test('permalinks round-trip exact versioned results through private files and reject traversal or symlinks', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'sds-freecheck-store-'));
@@ -89,5 +88,51 @@ test('a report storage failure returns the completed check with an explicit miss
   try {
     const response = await fetch(`http://127.0.0.1:${server.address().port}/?version=2&url=https://site.example/`);
     const result = await response.json(); assert.equal(result.permalink, null); assert.match(result.storageNotice, /could not be saved/);
+  } finally { server.closeAllConnections(); await new Promise((resolve) => server.close(resolve)); }
+});
+
+test('HTTP does not store or grade an unreadable homepage and recovers when HTML arrives', async () => {
+  resetRateLimits();
+  const outcomes = [];
+  let reached = false, stored = 0;
+  const success = (url) => ({ status: 200, ok: true, contentType: 'text/html', finalUrl: url, redirects: [], headers: {},
+    body: '<!doctype html><html><head><title>Example site</title></head><body><h1>Example site</h1></body></html>' });
+  const app = express();
+  app.get('/api/tools/ai-readiness', (req, res) => freeCheckHttp(req, res, (outcome) => outcomes.push(outcome), {
+    run: (url, options) => runFreeCheck(url, { ...options, renderer: null, cruxKey: null,
+      fetcher: async (target) => {
+        if (!reached) throw Error('controlled outage');
+        return new URL(target).pathname === '/' ? success(target)
+          : { status: 404, ok: false, contentType: 'text/plain', finalUrl: target, redirects: [], headers: {}, body: '' };
+      } }),
+    store: async (report) => { stored += 1; return report; },
+    read: async () => ({ version: 2, grade: 'F', requests: [{ status: 0, failure: 'unresolved-host' }] }),
+  }));
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}/api/tools/ai-readiness?version=2`;
+  try {
+    const failure = await fetch(base + '&url=https://site.example/');
+    assert.equal(failure.status, 502);
+    const problem = await failure.json();
+    assert.equal(problem.assessment, 'unreachable');
+    assert.equal('score' in problem || 'grade' in problem, false);
+    const streamed = await fetch(base + '&stream=1&url=https://site.example/');
+    const events = await streamed.text();
+    assert.match(events, /event: error/);
+    assert.match(events, /"assessment":"unreachable"/);
+    assert.doesNotMatch(events, /event: result/);
+    const saved = await fetch(base + '&report=older');
+    assert.equal(saved.status, 502);
+    assert.equal('grade' in await saved.json(), false);
+    assert.equal(stored, 0);
+    reached = true;
+    const recovered = await fetch(base + '&url=https://site.example/');
+    assert.equal(recovered.status, 200);
+    const report = await recovered.json();
+    assert.equal(typeof report.score, 'number');
+    assert.equal(report.grade, 'F');
+    assert.equal(stored, 1);
+    assert.deepEqual(outcomes, ['unreachable', 'unreachable', 'completed']);
   } finally { server.closeAllConnections(); await new Promise((resolve) => server.close(resolve)); }
 });
