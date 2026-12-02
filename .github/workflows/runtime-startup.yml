@@ -9,6 +9,8 @@ on:
       - 'scripts/**'
       - 'tools/browser-smoke/lib.mjs'
       - 'tools/directory-wave2/**'
+      - 'tools/installed-receiving/**'
+      - 'tools/protocol-conformance/**'
       - 'vendor/**'
       - 'package.json'
       - 'package-lock.json'
@@ -22,6 +24,8 @@ on:
       - 'scripts/**'
       - 'tools/browser-smoke/lib.mjs'
       - 'tools/directory-wave2/**'
+      - 'tools/installed-receiving/**'
+      - 'tools/protocol-conformance/**'
       - 'vendor/**'
       - 'package.json'
       - 'package-lock.json'
@@ -52,8 +56,10 @@ jobs:
           git diff --exit-code -- client
           npm run test:spa-route-shells
           node --test server/scripts/test-skillguard-page.mjs
-          node --test server/scripts/test-markdown-accept.js server/scripts/test-conformance-directory.js server/scripts/test-public-representations.mjs
+          node --test server/scripts/test-markdown-accept.js server/scripts/test-conformance-directory.js
           node --test --test-concurrency=1 tools/directory-wave2/test/*.test.mjs
+      - name: Check mounted protocol representations and packet recovery
+        run: node --test server/scripts/test-public-representations.mjs tools/installed-receiving/s3-representations.test.mjs
       - run: node --test server/scripts/test-q49-attempt-receiving.js server/scripts/test-agent-first-use-report.js server/scripts/test-agent-first-use-refund-hold.js
       - run: npm run test:funnel-evidence
       - run: node --test server/scripts/test-compressed-request-parsing.js

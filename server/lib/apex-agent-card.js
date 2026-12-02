@@ -24,7 +24,7 @@ export function apexAgentCard(env = process.env) {
     name: "SameDayDesk",
     description: `Find SameDayDesk's machine-action catalog and exact prices at ${GATEWAY_ORIGIN}/openapi.json. Use the free website check or view services at ${APEX_ORIGIN}/start.md. ${gateway.summary} ${gateway.nextAction}`,
     version: "1.2.0",
-    provider: { organization: "Neomorphic LLC", url: APEX_ORIGIN },
+    provider: { organization: "SameDayDesk", url: APEX_ORIGIN },
     documentationUrl: `${GATEWAY_ORIGIN}/openapi.json`,
     supportedInterfaces: gateway.callable ? [{
       url: `${GATEWAY_ORIGIN}/a2a`, protocolBinding: "HTTP+JSON", protocolVersion: "1.0",
