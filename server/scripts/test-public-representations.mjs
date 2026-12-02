@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { checkBothOrderMarkdownNegotiation } from "../../tools/protocol-conformance/shared/pilot-live-health-check.mjs";
+import {
+  validateA2aAgentCard, validateCrossArtifactConsistency, validateMcpServerCard, validateMcpServerJson,
+} from "../../tools/protocol-conformance/shared/validators.mjs";
 import { publicMarkdownFiles } from "../lib/negotiated-public-pages.js";
 
 const site = "https://samedaydesk.com";
@@ -106,6 +111,7 @@ test("mounted cards separate the gateway's A2A v1 binding and the apex MCP contr
   const agent = await get("/.well-known/agent-card.json", "application/json");
   assert.equal(agent.status, 200);
   const card = await agent.json();
+  assert.deepEqual(card.provider, { organization: "SameDayDesk", url: site });
   assert.deepEqual(card.supportedInterfaces, [{
     url: "https://agents.samedaydesk.com/a2a", protocolBinding: "HTTP+JSON", protocolVersion: "1.0",
   }]);
@@ -135,5 +141,57 @@ test("mounted cards separate the gateway's A2A v1 binding and the apex MCP contr
     const registry = await get(route, "application/json");
     assert.equal(registry.status, 200);
     assert.equal(await registry.text(), registryBytes);
+  }
+});
+
+test("shared NF-1 validates the mounted Accept orders on guide and offer routes", async t => {
+  const get = await mounted(t);
+  for (const route of [guide, report]) {
+    const result = await checkBothOrderMarkdownNegotiation(site, route, { id: "samedaydesk" }, {
+      fetchImpl: (url, { headers, signal }) => get(new URL(url).pathname, null, { headers, signal }),
+    });
+    assert.deepEqual(result.errors, [], route);
+    assert.equal(result.steps.length, 6);
+    assert.ok(result.ok);
+  }
+});
+
+test("shared NF-2 checks served A2A and MCP documents and distinguishes schema from brand policy", async t => {
+  const get = await mounted(t);
+  const options = { site: "samedaydesk" };
+  const documents = await Promise.all([
+    ["/.well-known/agent-card.json", "application/json", validateA2aAgentCard],
+    ["/.well-known/mcp/server-card.json", "application/mcp-server-card+json", validateMcpServerCard],
+    ["/.well-known/mcp/server.json", "application/json", validateMcpServerJson],
+  ].map(async ([route, accept, validate]) => {
+    const response = await get(route, accept);
+    assert.equal(response.status, 200, route);
+    assert.equal(response.headers.get("content-type").split(";")[0], accept, route);
+    const raw = await response.text();
+    const check = validate(raw, options);
+    assert.deepEqual(check.errors, [], route);
+    assert.equal(check.brandPolicyOk, true, route);
+    return { raw, check };
+  }));
+  const [agentCard, serverCard, serverJson] = documents;
+  const parity = validateCrossArtifactConsistency({
+    serverJsonResult: serverJson.check, serverCardResult: serverCard.check, agentCardResult: agentCard.check,
+  });
+  assert.deepEqual(parity.errors, []);
+  const legalOperator = JSON.parse(agentCard.raw);
+  legalOperator.provider.organization = "Neomorphic LLC";
+  const old = validateA2aAgentCard(legalOperator, options);
+  assert.equal(old.schemaOk, true);
+  assert.equal(old.brandPolicyOk, false);
+  assert.equal(old.ok, false);
+  assert.equal(validateA2aAgentCard(agentCard.raw, options).ok, true);
+});
+
+test("the shared validators match the selected source digests", async () => {
+  const base = new URL("../../tools/protocol-conformance/shared/", import.meta.url);
+  const source = JSON.parse(await readFile(new URL("SOURCE.json", base), "utf8"));
+  assert.deepEqual(Object.keys(source.files).sort(), ["jcs-jws.mjs", "pilot-live-health-check.mjs", "validators.mjs"]);
+  for (const [file, { sha256 }] of Object.entries(source.files)) {
+    assert.equal(createHash("sha256").update(await readFile(new URL(file, base))).digest("hex"), sha256, file);
   }
 });
