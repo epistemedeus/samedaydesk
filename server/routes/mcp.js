@@ -24,7 +24,8 @@ import {
   planTaskMarketDelegation,
   trackTaskMarketTask,
 } from "../lib/taskmarket.js";
-import { MCP_TOOL_NAMES, TOOLS } from "../lib/mcp-tool-inventory.js";
+import { TOOLS } from "../lib/mcp-tool-inventory.js";
+import { firstUseAgentInstructions, firstUsePaymentInstructions, firstUsePaymentTool, firstUseUsdcEnabled, mcpTools } from "../lib/first-use-usdc.js";
 import { projectDeclaredEvidence, safeCode } from "../lib/funnel-evidence/project-evidence.mjs";
 import { formatAgentReadiness, runAgentReadinessCheck } from "../lib/agent-readiness/service.js";
 import {
@@ -103,10 +104,20 @@ async function handle(msg, ctx = {}) {
     case "ping":
       return okMsg(id, {});
     case "tools/list":
-      return okMsg(id, { tools: TOOLS });
+      return okMsg(id, { tools: mcpTools() });
     case "tools/call": {
       const name = params?.name;
       const args = params?.arguments || {};
+
+      if (name === firstUsePaymentTool.name && firstUseUsdcEnabled()) {
+        if (Object.keys(args).length) return refused("tool_input", okMsg(id, {
+          content: [{ type: "text", text: "Call this tool without arguments to get checkout instructions." }], isError: true,
+        }));
+        return okMsg(id, {
+          content: [{ type: "text", text: firstUseAgentInstructions }], structuredContent: firstUsePaymentInstructions(),
+        });
+      }
+
 
       if (["plan_taskmarket_delegation", "browse_taskmarket_tasks", "track_taskmarket_task"].includes(name)) {
         try {
@@ -222,10 +233,11 @@ router.get("/", (req, res) => {
         `Trouble? Email help@samedaydesk.com with this code.\n`,
     );
   }
+  const tools = mcpTools();
   res.type("text/plain").send(
     "samedaydesk agent tools MCP server (Streamable HTTP).\n" +
       'Add to a remote-MCP-capable client: { "mcpServers": { "samedaydesk": { "url": "https://samedaydesk.com/mcp" } } }\n' +
-      `Tools (${MCP_TOOL_NAMES.length}): ${MCP_TOOL_NAMES.join(", ")}.\n` +
+      `Tools (${tools.length}): ${tools.map(tool => tool.name).join(", ")}.\n` +
       "Next: POST JSON-RPC initialize, then tools/list, then one tools/call. tools/list is the inventory. Do not send a payment header. generate_complete_fix_pack needs a license bought separately.\n" +
       "TaskMarket integration: https://github.com/epistemedeus/samedaydesk/blob/main/TASKMARKET-INTEGRATION.md\n",
   );

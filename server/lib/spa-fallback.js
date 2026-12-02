@@ -14,6 +14,7 @@ export const SPA_HISTORY_ROUTES = Object.freeze([
   "/x402",
   "/x402/seller-conformance",
   "/x402/verified",
+  "/first-use-report",
   "/for-agents",
   "/for-agents/record-repeat",
   "/for-agents/distribution-repair",

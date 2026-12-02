@@ -6,7 +6,8 @@ import { getStripe } from "../lib/stripe";
 import { getSupabase, authedFetch } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { useTheme, type Theme } from "../lib/theme";
-import { ALL_OFFERS, careCheckoutFromAccount } from "../lib/services";
+import { ALL_OFFERS, FIRST_USE_REPORT, FIRST_USE_REPORT_SLUG, careCheckoutFromAccount } from "../lib/services";
+import { forgetReport, readRememberedReport, rememberReport, reportIntakeProblem, type ReportIntake } from "../lib/firstUseReport";
 import { track } from "../lib/posthog";
 import styles from "./Checkout.module.css";
 import { journey } from "../lib/journey";
@@ -56,6 +57,11 @@ function appearanceFor(theme: Theme): Appearance {
 }
 
 export default function Checkout() {
+  const [params] = useSearchParams();
+  return params.get("offer") === FIRST_USE_REPORT_SLUG ? <ReportCheckout /> : <ServiceCheckout />;
+}
+
+function ServiceCheckout() {
   const [params] = useSearchParams();
   const slug = params.get("offer") || "agent_mcp_server";
   const offer = ALL_OFFERS.find((o) => o.slug === slug);
@@ -263,9 +269,9 @@ function Intake({ uid, offer, hint, intake, setIntake, busy, setBusy, disabled }
   );
 }
 
-function PayForm({ offerSlug, paymentAttemptId, intake, intakeBusy, busy, setBusy, onPrepared }: {
-  offerSlug: string; paymentAttemptId: string | null; intake: IntakeInput; intakeBusy: boolean;
-  busy: boolean; setBusy: (value: boolean) => void; onPrepared: () => void;
+function PayForm({ offerSlug, paymentAttemptId, intake, intakeBusy, busy, setBusy, onPrepared, onPaid, label = "Pay & send my task" }: {
+  offerSlug: string; paymentAttemptId: string | null; intake: IntakeInput | ReportIntake; intakeBusy: boolean;
+  busy: boolean; setBusy: (value: boolean) => void; onPrepared: () => void; onPaid?: () => void; label?: string;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -299,13 +305,34 @@ function PayForm({ offerSlug, paymentAttemptId, intake, intakeBusy, busy, setBus
       setBusy(false);
       return;
     }
+    const reportPayment = offerSlug === FIRST_USE_REPORT.slug;
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: `${window.location.origin}/dashboard?paid=1` },
+      confirmParams: { return_url: `${window.location.origin}/dashboard${reportPayment ? "" : "?paid=1"}` },
       redirect: "if_required",
     });
     if (error) {
       setErr(error.message || "Payment failed. Please try again.");
+      setBusy(false);
+      return;
+    }
+    if (reportPayment && paymentIntent) {
+      if (paymentIntent.status === "processing") {
+        setErr("Payment is processing. Check your orders before trying again.");
+      } else if (paymentIntent.status === "succeeded") {
+        try {
+          const response = await authedFetch("/api/checkout/verify", {
+            method: "POST", body: JSON.stringify({ paymentIntentId: paymentIntent.id }),
+          });
+          const received = await response.json();
+          if (!response.ok || received.verified !== true) throw new Error("Payment has not been verified.");
+          track("payment_succeeded", { paymentIntentId: paymentIntent.id, paymentAttemptId });
+          onPaid?.();
+          navigate("/dashboard", { replace: true });
+        } catch {
+          setErr("Payment status was not received. Check your orders before trying again.");
+        }
+      }
       setBusy(false);
       return;
     }
@@ -316,6 +343,7 @@ function PayForm({ offerSlug, paymentAttemptId, intake, intakeBusy, busy, setBus
       } catch {
         /* ignore */
       }
+      onPaid?.();
       await authedFetch("/api/checkout/verify", {
         method: "POST",
         body: JSON.stringify({ paymentIntentId: paymentIntent.id }),
@@ -333,8 +361,179 @@ function PayForm({ offerSlug, paymentAttemptId, intake, intakeBusy, busy, setBus
       </div>
       {err && <p className={styles.error} role="alert">{err}</p>}
       <button className={styles.payBtn} type="submit" disabled={!stripe || busy || intakeBusy || !paymentAttemptId}>
-        {busy ? "Processing…" : "Pay & send my task"}
+        {busy ? "Processing…" : label}
       </button>
     </form>
+  );
+}
+
+// The first-use report freezes its task when checkout starts: the server stores the public
+// address and the task with the payment attempt, before any card form appears.
+function ReportCheckout() {
+  const offer = FIRST_USE_REPORT;
+  const slug = offer.slug;
+  const { user } = useAuth();
+  const { theme } = useTheme();
+  const appearance = useMemo(() => appearanceFor(theme), [theme]);
+  const [intake, setIntake] = useState<ReportIntake>({ targetUrl: "", details: "" });
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [usdcAvailable, setUsdcAvailable] = useState(false);
+  const [usdcUrl, setUsdcUrl] = useState<string | null>(null);
+  const [paymentReceived, setPaymentReceived] = useState(false);
+  const [paymentAttemptId, setPaymentAttemptId] = useState<string | null>(null);
+  const [frozen, setFrozen] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [paymentBusy, setPaymentBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function start(next: ReportIntake, attemptId: string | null, method?: "base_usdc") {
+    const problem = reportIntakeProblem(next);
+    if (problem) { setErr(problem); return; }
+    setStarting(true); setErr(null);
+    const body: Record<string, unknown> = { offer: slug, intake: { targetUrl: next.targetUrl.trim(), details: next.details.trim() } };
+    if (attemptId) body.payment_attempt_id = attemptId;
+    if (method) { body.method = method; setClientSecret(null); }
+    journey("checkout_started", { offer: slug });
+    try {
+      const r = await authedFetch("/api/checkout/create-payment-intent", { method: "POST", body: JSON.stringify(body) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Could not start checkout");
+      const saved: ReportIntake = d.intakeSnapshot
+        ? { targetUrl: d.intakeSnapshot.targetUrl, details: d.intakeSnapshot.details }
+        : { targetUrl: next.targetUrl.trim(), details: next.details.trim() };
+      setIntake(saved);
+      setFrozen(true);
+      setClientSecret(d.clientSecret || null);
+      setUsdcAvailable(Boolean(d.usdcAvailable));
+      setUsdcUrl(d.paymentUrl || null);
+      setPaymentReceived(d.paymentReceived === true);
+      if (typeof d.paymentAttemptId === "string" && d.paymentAttemptId) {
+        setPaymentAttemptId(d.paymentAttemptId);
+        rememberReport(user?.id, d.paymentAttemptId, saved);
+      }
+      track("checkout_started", { offer: slug, price: offer.price });
+    } catch (e) {
+      journey("checkout_failed", { offer: slug });
+      setErr(e instanceof Error ? e.message : "Could not start checkout");
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  // A return visit resumes the same payment with the same task.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || !user?.id) return;
+    resumed.current = true;
+    const remembered = readRememberedReport(user.id);
+    if (!remembered) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restores the saved task before resuming its payment
+    setIntake(remembered.intake);
+    void start(remembered.intake, remembered.attemptId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per signed-in account
+  }, [user?.id]);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!starting && !frozen) void start(intake, paymentAttemptId);
+  }
+
+  function editTask() {
+    setFrozen(false);
+    setClientSecret(null);
+    setUsdcAvailable(false);
+    setErr(null);
+  }
+
+  return (
+    <main className={styles.wrap}>
+      <Link to="/first-use-report" className={styles.back} viewTransition>← Back to the report</Link>
+
+      <div className={styles.grid}>
+        <aside className={styles.summary}>
+          <p className="eyebrow">Order summary</p>
+          <h1 className={styles.name}>{offer.name}</h1>
+          <p className={styles.turn}>An AI agent tries your tool cold, on your task</p>
+          <ul className={styles.includes}>
+            {offer.includes.map((i) => (
+              <li key={i}><span className={styles.check} aria-hidden="true">›</span> {i}</li>
+            ))}
+          </ul>
+          <div className={styles.total}>
+            <span>Total</span>
+            <span className={styles.totalAmt}><span className="mono">{offer.price}</span><span className={styles.cur}> USD</span></span>
+          </div>
+          <p className={styles.guarantee}>The report, the recording and any fix arrive in your desk, for your account only.</p>
+        </aside>
+
+        <section className={styles.pay}>
+          <form className={styles.intake} onSubmit={submit} noValidate>
+            <h2 className={styles.payHead}>Your tool and the task</h2>
+            <label className={styles.field}>
+              <span>Your tool&apos;s public address</span>
+              <input
+                type="url"
+                inputMode="url"
+                autoComplete="url"
+                spellCheck={false}
+                value={intake.targetUrl}
+                onChange={(e) => setIntake((previous) => ({ ...previous, targetUrl: e.target.value }))}
+                placeholder="https://your-tool.com/mcp"
+                disabled={frozen || starting}
+                maxLength={1024}
+                required
+              />
+            </label>
+            <label className={styles.field}>
+              <span>The task the agent should try</span>
+              <textarea
+                rows={4}
+                value={intake.details}
+                onChange={(e) => setIntake((previous) => ({ ...previous, details: e.target.value }))}
+                placeholder="Example: connect to our MCP server and find the price of one product, starting from our homepage."
+                disabled={frozen || starting}
+                maxLength={4000}
+                required
+              />
+            </label>
+            <p className={styles.note}>The agent uses only what any visitor can reach. Send no password or key.</p>
+            {!frozen && (
+              <>
+                <p className={styles.note}>A different task replaces your saved checkout before you submit payment.</p>
+                <button className={styles.payBtn} type="submit" disabled={starting}>
+                  {starting ? "Saving your task…" : "Continue to payment"}
+                </button>
+              </>
+            )}
+          </form>
+          {frozen && !usdcUrl && (
+            <button className={styles.editTask} type="button" onClick={editTask} disabled={paymentBusy || starting}>
+              Edit your task
+            </button>
+          )}
+
+          {err && <p className={styles.error} role="alert">{err}</p>}
+          {frozen && (
+            <>
+              <h2 className={styles.payHead}>Payment</h2>
+              {clientSecret ? (
+                <Elements key={clientSecret} stripe={getStripe()} options={{ clientSecret, appearance }}>
+                  <PayForm offerSlug={slug} paymentAttemptId={paymentAttemptId} intake={intake}
+                    intakeBusy={starting} busy={paymentBusy} setBusy={setPaymentBusy} onPrepared={() => setFrozen(true)}
+                    onPaid={() => forgetReport(user?.id)} label={`Pay ${offer.price} USD and start the run`} />
+                </Elements>
+              ) : !err && !usdcUrl && !usdcAvailable ? (
+                <p className={styles.loading}>Preparing secure checkout…</p>
+              ) : null}
+              {paymentReceived ? <p><Link to="/dashboard">Open your desk</Link></p> :
+                usdcUrl ? <p><a href={usdcUrl + "/wallet?return=/dashboard"}>Open wallet payment on Base</a></p> :
+                usdcAvailable && <button type="button" onClick={() => void start(intake, paymentAttemptId, "base_usdc")}
+                  disabled={paymentBusy || starting || !paymentAttemptId}>Pay {offer.price} USDC on Base</button>}
+              {!usdcUrl && <p className={styles.secure}>Card payments are processed by Stripe.</p>}
+            </>
+          )}
+        </section>
+      </div>
+    </main>
   );
 }

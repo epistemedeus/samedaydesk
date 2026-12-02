@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { assertPublicUrl } from "../lib/agent-readiness/ssrf.js";
 import { recordFreeToolTerminal } from "../lib/pulse.js";
 import { fetchPublicBounded, createRequestBudget } from "../lib/agent-readiness/bounded-fetch.js";
 
@@ -14,6 +13,18 @@ const UA = "SameDayDeskBot/1.0 (+https://samedaydesk.com/tools/ai-readiness; fre
 const FETCH_TIMEOUT_MS = 10000;
 const MAX_BYTES = 2_500_000;
 function httpErr(status, message) { return Object.assign(new Error(message), { status }); }
+
+// Normalize the generator input before the bounded fetch admits each destination.
+function normalizeUrl(raw) {
+  let s = String(raw || "").trim();
+  if (!s) throw httpErr(400, "Enter a website URL");
+  if (!/^https?:\/\//i.test(s)) s = "https://" + s;
+  let u;
+  try { u = new URL(s); } catch { throw httpErr(400, "That doesn't look like a valid URL"); }
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw httpErr(400, "Only http(s) URLs are supported");
+  if (!u.hostname.includes(".")) throw httpErr(400, "Enter a full domain, e.g. example.com");
+  return u;
+}
 
 const router = Router();
 

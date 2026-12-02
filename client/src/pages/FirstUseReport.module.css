@@ -1,0 +1,263 @@
+/* The first-use report page reuses the seller page frame (SellerConformance.module.css) and adds
+   the report sheet: the sample reads as a printed plate on the drafting grid. */
+
+.atButton {
+  margin-top: 0.75rem;
+  color: var(--ink-dim);
+  font-size: var(--step--1);
+}
+
+.receive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.receive li {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding: var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.receiveNo {
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+}
+
+.sample {
+  scroll-margin-top: 6rem;
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  gap: var(--space-s);
+  padding: clamp(1.1rem, 3vw, 2.25rem);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--lime) 3%, var(--bg));
+  box-shadow: 0 1px 0 var(--line), 0 18px 40px -28px rgb(0 0 0 / 0.45);
+}
+
+/* Registration marks on the sheet corners, like the page frame. */
+.sheet::before,
+.sheet::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--lime);
+  border-style: solid;
+  opacity: 0.7;
+}
+
+.sheet::before {
+  top: 10px;
+  left: 10px;
+  border-width: 1px 0 0 1px;
+}
+
+.sheet::after {
+  right: 10px;
+  bottom: 10px;
+  border-width: 0 1px 1px 0;
+}
+
+.sheetMeta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 var(--space-xs);
+  padding-bottom: var(--space-s);
+  border-bottom: 1px dashed var(--line-2);
+}
+
+.sheetMeta dt,
+.callLabel {
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sheetMeta dd {
+  margin: 0.2rem 0 0;
+  color: var(--ink-dim);
+}
+
+.sheetMeta a,
+.sheetLinks a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.sheetHead {
+  margin-top: var(--space-s);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  letter-spacing: -0.02em;
+}
+
+.sheetText {
+  max-width: 66ch;
+  color: var(--ink-dim);
+}
+
+.callBox,
+.before,
+.after {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.callBox pre,
+.before pre,
+.after pre {
+  margin: 0;
+  overflow-x: auto;
+}
+
+.callBox code,
+.before code,
+.after code {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.before {
+  border-style: dashed;
+}
+
+.before code {
+  color: var(--ink-dim);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--lime) 70%, transparent);
+}
+
+.after {
+  border-color: var(--lime);
+}
+
+.callHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.pass {
+  padding: 0.15em 0.6em;
+  border: 1px solid var(--lime);
+  border-radius: 99px;
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-m);
+}
+
+.list {
+  display: grid;
+  gap: 0.55rem;
+  margin: var(--space-xs) 0 0;
+  padding-left: 1.5rem;
+  list-style: decimal outside;
+  color: var(--ink-dim);
+}
+
+.list li::marker {
+  color: var(--lime);
+  font-family: var(--font-mono);
+}
+
+.sheetLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: var(--space-xs) 0 0;
+  padding-top: var(--space-s);
+  border-top: 1px dashed var(--line-2);
+  font-size: var(--step--1);
+}
+
+.sheetLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.sampleNote {
+  margin-top: var(--space-s);
+  color: var(--ink-dim);
+  font-size: var(--step--1);
+}
+
+.steps {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  max-width: 70ch;
+  color: var(--ink-dim);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  grid-row: span 2;
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+
+.steps strong {
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .pair,
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

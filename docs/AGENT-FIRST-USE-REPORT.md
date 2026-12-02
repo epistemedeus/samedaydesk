@@ -2,17 +2,21 @@
 
 Plan 26 Q at Pilot `4ece385b1a1076aad825b1e86d0cbed21e21ef81` sets the price at 49 USD. The report covers a real outside-agent cold use of the customer's public tool or MCP server and task. Delivery includes a recording, what happened and a short report. Submit and link a fix PR when the run finds a genuine defect and the repair is warranted. A submission cannot predict maintainer acceptance.
 
-## Off by default
+## Activation
 
-Leave `SDS_AGENT_FIRST_USE_REPORT` unset. The offer row in `release/offers.json` is switched off and has no checkout link. `GET /api/checkout/offers/agent_first_use_report` reports `unavailable` and an empty methods array. The USD 490.00 seller repair and its separate report order, all legacy offers, and previously frozen account purchases retain their terms. This offer uses verified-account card checkout. Hosted and USDC routes do not admit it. Disabling creates does not discard a previously bound paid attempt.
+The page links to verified-account card checkout. The release offer row remains unavailable while private delivery is being received. The running server admits creates with `SDS_AGENT_FIRST_USE_REPORT=1`. With the flag unset, `GET /api/checkout/offers/agent_first_use_report` reports `unavailable` and an empty methods array. Activate checkout after the approved page and private delivery readback. The USD 490.00 seller repair and its separate report order, all legacy offers, and previously frozen account purchases retain their terms. Disabling creates preserves fulfillment of previously bound paid attempts.
 
 ## Contract for the page owner
 
-After the approved page and actual sample, the intended action is `/checkout?offer=agent_first_use_report`. The current client stays unchanged. The activation client adds the offer to `client/src/lib/services.ts`, collects the intake before card setup in `client/src/pages/Checkout.tsx`, and can link the delivery read from `client/src/pages/Dashboard.tsx`. The existing verified-account handoff validates against that offer list.
+The action is `/checkout?offer=agent_first_use_report`. Checkout collects the intake before card setup, and the desk links to the signed-in buyer's delivery. The verified-account handoff resumes the report purchase after sign-in or signup.
 
 Send `{offer:"agent_first_use_report", intake:{targetUrl, details}}` to `POST /api/checkout/create-payment-intent` using the existing verified account. Target is an HTTPS public tool URL without credentials, IP literal, custom port, query or fragment. Task details are nonempty text up to 4,000 bytes. Attachments are outside this offer. This is a URL syntax check. Confirm public network reachability and safe execution separately in the operator's isolated, uncredentialed delivery environment. Checkout never fetches or executes the target.
 
 The create freezes intake in the existing attempt before returning the PaymentIntent. Keep the returned `paymentAttemptId` and `intakeSnapshot`. A resumed create uses `payment_attempt_id` and the exact original intake. `POST /api/checkout/prepare-payment` accepts only the same intake for the bound attempt. Confirm through the existing Payment Element. The existing signed Stripe webhook and authenticated `POST /api/checkout/verify` converge on the same account order. Payment settles only against the stored owner, exact PaymentIntent, USD 49.00 actually received, mode and offer. Missing or altered stored intake stays `intake_required` for reconciliation. A received order is not a delivered report.
+
+When the report USDC switch and the existing order-payment rail are configured, the verified buyer can select Base USDC on the same checkout. Use `method: "base_usdc"` and the existing `payment_attempt_id` with its frozen intake. The current card intent must be confirmed unused and canceled before the attempt selects the wallet rail. Reopen the same order URL to recover an uncertain settlement. An unpaid return does not grant delivery.
+
+Submitting a changed task can replace the existing checkout after Stripe confirms cancellation of its unpaid PaymentIntent. Keep the frozen task for a payment in flight or already captured. A signed refund, dispute or early fraud warning holds an undelivered order. A later hold records the charge facts on an already delivered order and retains its existing delivery.
 
 ## Work and delivery
 

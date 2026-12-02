@@ -57,6 +57,53 @@ const contract = (json) => {
   assert.equal(typeof json.truncated, "boolean");
 };
 
+test("mounted llms.txt validates public input, refuses private fetches, and recovers", async () => {
+  const { createSdsApp } = await import("../../app.js");
+  let offline = false;
+  stubSite((url) => {
+    if (url === O + "/") return offline ? { status: 503, body: "Unavailable" } : home;
+    if (url === O + "/about") return page("About");
+    return null;
+  }, { addr: (host) => host === "intranet.example" ? "10.1.2.3" : "93.184.216.34" });
+  const server = createSdsApp({ care: null }).listen(0, "127.0.0.1");
+  await new Promise(resolve => server.once("listening", resolve));
+  const run = async (query) => {
+    const response = await realFetch(`http://127.0.0.1:${server.address().port}/api/tools/llms-txt${query}`);
+    return { status: response.status, json: await response.json() };
+  };
+  const request = url => run("?url=" + encodeURIComponent(url) + "&paths=/about");
+  try {
+    const initial = await request("krabka.example");
+    assert.equal(initial.status, 200, initial.json.error);
+    contract(initial.json);
+    assert.match(initial.json.llmsTxt, /https:\/\/krabka\.example\/about/);
+    const priorCalls = calls.length;
+    const missing = await run("");
+    assert.deepEqual(missing, { status: 400, json: { error: "Enter a website URL" } });
+    assert.equal((await request("https://[invalid")).status, 400);
+    for (const target of ["http://127.0.0.1/", "https://intranet.example/"]) {
+      const refused = await request(target);
+      assert.equal(refused.status, 400);
+      assert.equal(refused.json.code, "ssrf");
+    }
+    assert.equal(calls.length, priorCalls, "invalid and private targets never reached the transport");
+    offline = true;
+    const unavailable = await request(O);
+    assert.equal(unavailable.status, 502);
+    assert.equal(unavailable.json.code, "homepage_not_ok");
+    assert.equal(unavailable.json.httpStatus, 503);
+    offline = false;
+    const recovered = await request(O);
+    assert.equal(recovered.status, 200);
+    assert.equal(recovered.json.llmsTxt, initial.json.llmsTxt);
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+    globalThis.fetch = realFetch;
+    mock.restoreAll();
+  }
+});
+
 test("POSITIVE krabka pattern: no /sitemap.xml, robots Sitemap: -> sitemap-index.xml -> child urlset finds /docs/quickstart", async () => {
   stubSite((u) => {
     if (u === O + "/" || u === O) return home;
