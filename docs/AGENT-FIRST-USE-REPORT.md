@@ -4,7 +4,7 @@ Plan 26 Q at Pilot `4ece385b1a1076aad825b1e86d0cbed21e21ef81` sets the price at 
 
 ## Activation
 
-The release offer row and page link to verified-account card checkout. The running server admits creates with `SDS_AGENT_FIRST_USE_REPORT=1`. With the flag unset, `GET /api/checkout/offers/agent_first_use_report` reports `unavailable` and an empty methods array. Publish the page and activate checkout in the same provider release, after the approved page and private receiving. The USD 490.00 seller repair and its separate report order, all legacy offers, and previously frozen account purchases retain their terms. Disabling creates preserves fulfillment of previously bound paid attempts.
+The page links to verified-account card checkout. The release offer row remains unavailable while private delivery is being received. The running server admits creates with `SDS_AGENT_FIRST_USE_REPORT=1`. With the flag unset, `GET /api/checkout/offers/agent_first_use_report` reports `unavailable` and an empty methods array. Activate checkout after the approved page and private delivery readback. The USD 490.00 seller repair and its separate report order, all legacy offers, and previously frozen account purchases retain their terms. Disabling creates preserves fulfillment of previously bound paid attempts.
 
 ## Contract for the page owner
 

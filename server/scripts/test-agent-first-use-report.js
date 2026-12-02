@@ -30,10 +30,8 @@ test("Q49 is distinct from the seller report and validates public scope without 
   const watch = manifest.notInHarnessYet.find(item => item.id === "legacy_skill_watch");
   assert.equal(row.cents, 4900);
   assert.equal(row.kind, "account");
-  assert.equal(row.switchedOn, true);
-  assert.equal(row.entry, "/checkout?offer=agent_first_use_report");
-  assert.equal(row.endpoint, "POST /api/checkout/create-payment-intent");
-  assert.deepEqual(row.cases, []);
+  assert.equal(row.switchedOn, false);
+  assert.equal(row.status, "unavailable");
   assert.equal(seller.cents, 49000);
   assert.equal(watch.cents, 1200);
   assert.equal(watch.interval, "month");
