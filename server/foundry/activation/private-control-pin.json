@@ -18,7 +18,7 @@
     "package-lock.json": "c36b6fcc2a168d1e9a85d8f2cb92b850694a837a9328597c6e0ca76a4ac7d6ec",
     "package.json": "b3f17960de279ab0c884d984ebc97a40351806c4f4a3d6d9dbf1c5112eca8a25",
     "release/offers.json": "7c2e06c89c86d51b7a28b69822c2c72a5a9778a94f6b05db070b80f4deced062",
-    "server/app.js": "6fc72646c3bd95a0406f54c122b15165a742ab05d3c53ffa1b9d0e96099918fe",
+    "server/app.js": "fa655731795a635b315e6605e07858d63bb51782425e0edc424adc1d0ef9603a",
     "server/conformance/badge.js": "717b280947297534563ff0ca664ec70698fd6143cdc61ddee53ebd157270e2cf",
     "server/conformance/catalog.js": "90339268a505609e1dd3d0fba48f68f4e8d72fcf8eea4f8431f5f6704a58f87e",
     "server/conformance/privacy.js": "55631162edac6d51e4986b6d5333dfd07e1096fa43068b8310c15f69cb752fff",
@@ -1581,7 +1581,7 @@
     "server/lib/first-use-usdc.js": "3b120458614f6820aa88fcff44aa658d031ee8f5f887764fe588dfdb559d9d58",
     "server/lib/payment-attempt-store.js": "382929bdda1ea59e1c4dbea52c021925b734509d03037332adc1b647d7243a1c",
     "supabase/migrations/0026_first_use_account_usdc.sql": "41e08fe50c7c878c3d4a10e55edcb729a99f4bec623733e5b43697c0d778d0a7",
-    "tools/directory-wave2/index.mjs": "9c35cb023cdfa7222206ce85316433d141fa156dddf71b0a96dacbb13a08f1c5",
+    "tools/directory-wave2/index.mjs": "57d1a51a588f13952222830cead6db8e247384d015d697059444dd78cdf8b70f",
     "tools/directory-wave2/protocol.mjs": "6942ce917095d4c3b7a08fb7de9ae41633bb4a6669c9b76dc87162f43eaa0705"
   },
   "receivedCallerClosures": [
@@ -1964,6 +1964,11 @@
       "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:b4b3ab179bc81330663fe8636c9f602fde6ba61da176b69171233e7c8caceafd"
+    },
+    {
+      "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:f6bda525ff0bbadcd738210267f6ad9269ffd523d7fcdd44ec1d3fe7f0d64060"
     }
   ]
 }
