@@ -48,7 +48,10 @@ The release inventory records the exact existing canonical pages, the expected
 Markdown hashes, and the machine card and registry descriptor hashes. Use the
 controller's completed active deployment read before each phase. Record its
 `source`, `tree`, `operation` and `state` in `S3-PREIMAGE-SOURCE.json` and
-`S3-INSTALLED-SOURCE.json`, respectively.
+`S3-INSTALLED-SOURCE.json`, respectively. The original qualification archive
+contains only the preimage identity. Stage the installed identity alongside the
+inventory before running `after`. A missing or mismatched identity stops the
+receiver before it makes HTTP requests and leaves the existing deployment intact.
 
 ```sh
 node tools/installed-receiving/s3-representations.mjs "$packet" before > "$packet/S3-PREIMAGE-HTTP.json"
