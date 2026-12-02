@@ -7,6 +7,7 @@
 
 import { Router } from "express";
 import { appendCommonsHelp, commonsUnits } from "../lib/commons-help.mjs";
+import { recordCallerError } from "../lib/caller-errors/samedaydesk.mjs";
 import { problemWithHelp } from "../../vendor/commons-contract/problem.mjs";
 
 export const QUOTE_URL = "https://agents.samedaydesk.com/extract?url=https%3A%2F%2Fexample.com";
@@ -26,7 +27,7 @@ export function createX402QuoteRouter({ fetchImpl = globalThis.fetch, now = () =
   const router = Router();
   let last = null;
 
-  router.get("/", async (_req, res) => {
+  router.get("/", async (req, res) => {
     res.set("Cache-Control", "no-store");
     if (last && now() - last.at < REUSE_MS) return res.status(200).json(last.body);
     try {
@@ -50,6 +51,7 @@ export function createX402QuoteRouter({ fetchImpl = globalThis.fetch, now = () =
       last = { at: now(), body: result };
       return res.status(200).json(result);
     } catch (error) {
+      void recordCallerError(req, "http", "gateway_unreachable", "unpaid_terms_unavailable");
       const problem = problemWithHelp({ type: "about:blank", title: "Unpaid payment terms unavailable", status: 502,
         reason: `${String(error?.name || "error")}: The unpaid payment terms could not be read.`, unit: commonsUnits.unpaidTerms,
         extra: { error: "gateway_unreachable", url: QUOTE_URL } });
