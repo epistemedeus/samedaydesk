@@ -250,15 +250,18 @@ export const ACCOUNT_OFFERS: Offer[] = [...ALL_OFFERS, FIRST_USE_REPORT];
 
 // Cards and report recommendations share the checkout entries qualified in release/offers.json.
 export const PAYMENT_LINKS: Record<string, string> = {
-  agent_workflow: "/checkout?offer=agent_workflow",
-  agent_mcp_server: "/checkout?offer=agent_mcp_server",
+  agent_workflow: "/care/buy?offer=agent_workflow",
+  agent_mcp_server: "/care/buy?offer=agent_mcp_server",
   machine_payment_route: "/care/buy?offer=machine_payment_route",
   agent_storefront: "/care/buy?offer=agent_storefront",
   agent_front_door: "/care/buy?offer=agent_front_door",
   keep_it_working: "/care/buy?offer=keep_it_working",
   custom_quote: "https://buy.stripe.com/bJe4gAbcedTV8993c6eZ205",
-  [FIRST_USE_REPORT_SLUG]: `/checkout?offer=${FIRST_USE_REPORT_SLUG}`,
+  [FIRST_USE_REPORT_SLUG]: `/care/buy?offer=${FIRST_USE_REPORT_SLUG}`,
 };
+
+export const isClaimedCareOffer = (slug: string | null | undefined) =>
+  slug === "agent_workflow" || slug === "agent_mcp_server" || slug === FIRST_USE_REPORT_SLUG;
 
 // These scoped services use their receipt flow rather than account PaymentIntents.
 export const careCheckoutFromAccount = (slug: string) =>
@@ -268,6 +271,8 @@ export const careCheckoutFromAccount = (slug: string) =>
 // Only the qualified account offers can continue through sign-in to checkout.
 export function accountCheckoutEntry(slug: string | null | undefined): string | null {
   if (!slug || !ACCOUNT_OFFERS.some((offer) => offer.slug === slug)) return null;
+  // Explicit account links can still resume an earlier embedded checkout.
+  if (isClaimedCareOffer(slug)) return `/checkout?offer=${slug}`;
   const entry = PAYMENT_LINKS[slug];
   return entry === `/checkout?offer=${slug}` ? entry : null;
 }

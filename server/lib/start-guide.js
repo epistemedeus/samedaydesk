@@ -11,18 +11,21 @@ const require = createRequire(import.meta.url);
 
 export function discoveryOffers(env = process.env, careAvailable = env.SDS_CARE_CHECKOUT === "1") {
   const result = [];
-  if (env.STRIPE_SECRET_KEY && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+  const accountsAvailable = Boolean(env.STRIPE_SECRET_KEY && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
+  if (accountsAvailable) {
     const { AGENT_FIRST_USE_REPORT, CURRENCY, firstUseCheckoutEnabled, getOffer } = require("../pricing.js");
     for (const [id, name] of [
       ["agent_workflow", "Hand one job to AI"],
       ["agent_mcp_server", "Put your app inside ChatGPT and Claude"],
       ...(firstUseCheckoutEnabled(env) ? [[AGENT_FIRST_USE_REPORT, "Watch an agent use your tool for the first time"]] : []),
     ]) {
+      if (careAvailable && Object.hasOwn(CARE_OFFERS, id)) continue;
       result.push({ id, name, cents: getOffer(id).amount, currency: CURRENCY, url: `${ORIGIN}/checkout?offer=${id}` });
     }
   }
   if (careAvailable) {
     for (const [id, offer] of Object.entries(CARE_OFFERS)) {
+      if (offer.accountClaim && !accountsAvailable) continue;
       result.push({ id, name: offer.title, cents: offer.cents, currency: "usd",
         url: `${ORIGIN}/care/buy?offer=${id}`, ...(offer.mode === "subscription" && { interval: "month" }) });
     }

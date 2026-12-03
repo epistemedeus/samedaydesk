@@ -14,12 +14,13 @@ const read=name=>readFile(path.join(root,name));
 // Receive explicitly named installed source, never infer it from a dirty export.
 // The same predecessor is idempotent; ordinary refresh adds no new descriptor.
 const args=process.argv.slice(2), predecessorRefs=[];
-let joinMeasurement=false, joinCareSchema=false, joinTraffic=false, joinReadiness=false, joinFirstUse=false, joinDirectory=false, joinPublicRepresentations=false, joinCommonsHelp=false;
+let joinMeasurement=false, joinCareSchema=false, joinCareGuest=false, joinTraffic=false, joinReadiness=false, joinFirstUse=false, joinDirectory=false, joinPublicRepresentations=false, joinCommonsHelp=false;
 let joinContributorIngress=false;
 while(args.length){
   const option=args.shift();
   if(option==='--join-contributor-ingress'){joinContributorIngress=true;continue;}
   if(option==='--join-commons-help'){joinCommonsHelp=true;continue;}
+  if(option==='--join-care-guest'){joinCareGuest=true;continue;}
   if(option==='--join-public-representations'){joinPublicRepresentations=true;continue;}
   if(option==='--join-directory-checks'){joinDirectory=true;continue;}
   if(option==='--join-first-use-report'){joinFirstUse=true;continue;}
@@ -38,6 +39,10 @@ const measurementRuntime=['package.json','server/lib/pulse.js','server/lib/pulse
 const trafficRuntime=['server/lib/commerce-journey.js','server/routes/pulse.js','server/lib/traffic-context.mjs','server/lib/traffic-ingress.mjs','server/lib/crawler-ranges.json'];
 const contributorIngress=['server/lib/contributor-managed-mount.js','server/lib/contributor-native-ingress.js'];
 const careRuntime=['server/lib/care-database.js','server/lib/care-store.js','server/lib/commerce-journey.js','server/lib/mail-events.js','server/lib/task-quotes.js','server/lib/task-requests.js'];
+const careGuestCallers=['client/src/data/firstUsePage.mjs','release/offers.json','server/lib/care-contract.js',
+  'server/lib/care-guest.js','server/lib/care-service.js','server/lib/care-store.js','server/lib/start-guide.js',
+  'server/routes/care.js','server/routes/stripe-webhook.js','server/scripts/care-enrollment.mjs',
+  'supabase/migrations/0027_care_guest_offers.sql'];
 const readinessCallers=['server/app.js','server/lib/commerce-journey.js','server/lib/fixpack-artifact.js','server/lib/free-check-v2/http.js','server/lib/free-check-v2/probe.js','server/lib/free-check-v2/rules.js','server/routes/mcp.js','server/routes/scan.js','server/routes/tools.js'];
 const firstUseCallers=['client/src/data/firstUsePage.mjs','server/app.js',
   'server/lib/account-charge-hold.js','server/lib/account-usdc.js','server/lib/apex-agent-card.js',
@@ -94,7 +99,7 @@ const next={...pin.files};
 const hostOwned=new Set(['server/app.js','server/lib/hosted-wallet-market-mount.js','server/lib/neomorphic-contributor-journey-mount.js','server/lib/contributor-desk-assets.js',
   'server/lib/contributor-https-qualification.js','server/scripts/verify-contributor-install.mjs',
   'server/scripts/resolve-contributor-source.mjs','server/scripts/refresh-installed-receiving-source.mjs']);
-const hostScopes=[[joinMeasurement,measurementRuntime],[joinCareSchema,careRuntime],[joinTraffic,trafficRuntime],
+const hostScopes=[[joinMeasurement,measurementRuntime],[joinCareSchema,careRuntime],[joinCareGuest,careGuestCallers],[joinTraffic,trafficRuntime],
   [joinReadiness,readinessCallers],[joinFirstUse,firstUseCallers],[joinDirectory,directoryCallers],
   [joinPublicRepresentations,publicRepresentationCallers],[joinCommonsHelp,commonsHelpCallers],[joinContributorIngress,contributorIngress]];
 const selectedScopes=hostScopes.filter(([selected])=>selected);

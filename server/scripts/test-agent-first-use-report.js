@@ -29,9 +29,8 @@ test("Q49 is distinct from the seller report and validates public scope without 
   const seller = manifest.offers.find(item => item.id === "seller_conformance_report");
   const watch = manifest.notInHarnessYet.find(item => item.id === "legacy_skill_watch");
   assert.equal(row.cents, 4900);
-  assert.equal(row.kind, "account");
-  assert.equal(row.switchedOn, false);
-  assert.equal(row.status, "unavailable");
+  assert.equal(row.entry, `/care/buy?offer=${offer}`);
+  assert.equal(row.endpoint, "POST /api/care/checkout");
   assert.equal(seller.cents, 49000);
   assert.equal(watch.cents, 1200);
   assert.equal(watch.interval, "month");
@@ -361,7 +360,7 @@ test("Q49 through signed fixture webhook, account checkout, operating queue and 
   assert.deepEqual(JSON.parse((await run("queue", "--output", join(dir, "after.json"))).stdout), { received: 0 });
 });
 
-test("Q49 stays off care card and agent USDC entrances and cannot settle there", async () => {
+test("Q49 requires guest claim support for Care card and refuses unrelated hosted and Care USDC payments", async () => {
   const { createCareService } = await import("../lib/care-service.js");
   const { CareError } = await import("../lib/care-contract.js");
   let reserved = 0;
@@ -372,9 +371,10 @@ test("Q49 stays off care card and agent USDC entrances and cannot settle there",
     origin: "https://samedaydesk.com",
     live: false,
     orderPayments: true,
+    guestClaimAvailable: false,
   });
   const id = "00000000-0000-4000-8000-000000000099";
-  await assert.rejects(() => care.start(offer, id), error => error instanceof CareError && error.status === 400);
+  await assert.rejects(() => care.start(offer, id), error => error instanceof CareError && error.status === 503);
   await assert.rejects(() => care.startUsdc(offer, id, "buyer@example.test"), error => error instanceof CareError && error.status === 400);
   await assert.rejects(() => care.recordHosted({
     id: "cs_test_q49", livemode: false, mode: "payment", status: "complete", payment_status: "paid",

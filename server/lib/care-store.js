@@ -44,6 +44,7 @@ export function createCareStore(pool, schema = careSchema()) {
     hostedRail: hostedOrderRail(txn,table), legacyOrders: legacyOrders(txn,table),
     usdc: createCareUsdcStore({ txn, table, mail }),
     bySubscription: (id) => first(pool.query(`select * from ${table("care_orders")} where subscription_id = $1`, [id])),
+    bySession: (id) => first(pool.query(`select * from ${table("care_orders")} where session_id = $1`, [id])),
     byPayment: (id) => first(pool.query(`select * from ${table("care_orders")} where payment_intent_id = $1`, [id])),
     paidBefore: (row) => first(pool.query(`select id from ${table("care_orders")}
       where stripe_email = $1 and id <> $2 and received_at <= $3 limit 1`,
@@ -102,7 +103,7 @@ export function createCareStore(pool, schema = careSchema()) {
       return row;
     },
 
-    async checkoutPaid({ id, sessionId, customerId, paymentId, subscriptionId, email, at }) {
+    async checkoutPaid({ id, sessionId, customerId, paymentId, subscriptionId, email, at, hold = null }) {
       let paidOffer;
       const result = await txn(async (db) => {
         const current = await order(id, db, "for update");
@@ -110,6 +111,14 @@ export function createCareStore(pool, schema = careSchema()) {
             (current.customer_id && current.customer_id !== customerId) ||
             (current.payment_intent_id && current.payment_intent_id !== paymentId) ||
             (current.subscription_id && current.subscription_id !== subscriptionId)) throw conflict();
+        if (hold) {
+          return first(db.query(`update ${table("care_orders")} set
+            state = case when state = 'refunded' or $7 then 'refunded' else 'review' end,
+            session_id = $2, customer_id = $3, payment_intent_id = $4,
+            stripe_email = coalesce(stripe_email, $5), received_at = coalesce(received_at, $6),
+            refunded_cents = greatest(refunded_cents, $8)
+            where id = $1 returning *`, [id, sessionId, customerId, paymentId, email, at, hold.total, hold.amountRefunded]));
+        }
         if (["paid", "refunded", "review"].includes(current.state)) return current;
         const result = await first(db.query(`update ${table("care_orders")} set state = 'paid', session_id = $2,
           customer_id = $3, payment_intent_id = $4, subscription_id = $5, stripe_email = $6, received_at = $7

@@ -1,19 +1,21 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ALL_OFFERS, PAYMENT_LINKS } from "../lib/services";
+import { ACCOUNT_OFFERS, FIRST_USE_REPORT_SLUG, PAYMENT_LINKS, isClaimedCareOffer } from "../lib/services";
+import { useAuth } from "../lib/auth";
+import { getSupabase } from "../lib/supabase";
 import styles from "./Care.module.css";
 import { journey } from "../lib/journey";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 
 type Receipt = {
-  title: string; state: string; receivedIntake: boolean; amountCents: number; currency?: "USD" | "USDC"; refundedCents?: number; invoiceUrl?: string; paymentUrl?: string; wallet?: string; paymentState?: string;
+  offer: string; title: string; state: string; receivedIntake: boolean; amountCents: number; currency?: "USD" | "USDC"; refundedCents?: number; invoiceUrl?: string; paymentUrl?: string; wallet?: string; paymentState?: string;
   subscription?: { cancelAtPeriodEnd: boolean; status: string };
 };
 const money = (cents: number, currency: "USD" | "USDC" = "USD") => `${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${currency}`;
-const send = async (action: string, data: object) => {
+const send = async (action: string, data: object, token?: string) => {
   const response = await fetch(`/api/care/${action}`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
     body: JSON.stringify(data), signal: AbortSignal.timeout(15000),
   });
   const payload = await response.json();
@@ -66,7 +68,7 @@ function CareFrame({ title, children, site = false }: { title: string; children:
 export function BuyCare() {
   const { search } = useLocation();
   const query = new URLSearchParams(search);
-  const offer = ALL_OFFERS.find((item) => item.slug === query.get("offer") &&
+  const offer = ACCOUNT_OFFERS.find((item) => item.slug === query.get("offer") &&
     PAYMENT_LINKS[item.slug]?.startsWith("/care/buy?"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -143,6 +145,10 @@ export function BuyCare() {
 }
 
 export function CareReceipt({ mode }: { mode: "intake" | "cancel" }) {
+  const { search } = useLocation();
+  const { session, loading } = useAuth();
+  const claimParam = mode === "intake" ? new URLSearchParams(search).get("claim") : null;
+  const callbackOrder = claimParam && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(claimParam) ? claimParam : null;
   const [access] = useState(() => {
     const values = new URLSearchParams(window.location.hash.slice(1));
     const order = values.get("order"), key = values.get("key");
@@ -151,14 +157,22 @@ export function CareReceipt({ mode }: { mode: "intake" | "cancel" }) {
       try { sessionStorage.setItem(storeKey, JSON.stringify({ order, key })); } catch { /* the initial visit still works */ }
       return { order, key };
     }
-    try { return JSON.parse(sessionStorage.getItem(storeKey) || "null") || { order: null, key: null }; }
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(storeKey) || "null");
+      return (stored && (!callbackOrder || callbackOrder === stored.order) ? stored : null) || { order: null, key: null };
+    }
     catch { return { order: null, key: null }; }
   });
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [claimEmail, setClaimEmail] = useState("");
+  const [claimedBy, setClaimedBy] = useState<string | null>(null);
   const hasLink = Boolean(access.order && access.key);
+  const order = callbackOrder || access.order;
+  const guest = isClaimedCareOffer(receipt?.offer);
+  const maySubmit = !guest || Boolean(session && claimedBy === session.user.id);
   async function run(action: string, extra = {}) {
     setBusy(true); setError("");
     try {
@@ -179,26 +193,78 @@ export function CareReceipt({ mode }: { mode: "intake" | "cancel" }) {
     finally { setBusy(false); }
   }
   useEffect(() => {
-    if (window.location.hash) window.history.replaceState(history.state, "", location.pathname);
+    if (new URLSearchParams(window.location.hash.slice(1)).has("key")) {
+      window.history.replaceState(history.state, "", location.pathname + location.search);
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the receipt once per mount from the capability link
     if (hasLink && mode === "intake") void run("receipt");
     // The capability is fixed for this mount. Never read it from query parameters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasLink, mode]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function claimOrder() {
+    if (!session || !order) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { receipt } = await send("claim", { order }, session.access_token);
+      setClaimedBy(session.user.id);
+      setReceipt(receipt);
+      clearOrder(`sds-care-order:${receipt.offer}`);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not link the order. Open your receipt to try again.");
+    } finally { setBusy(false); }
+  }
+
+  useEffect(() => {
+    // The customer requested this return through Supabase's PKCE email flow.
+    // The return carries only the order ID. The server verifies the account.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- confirms the claimed receipt after the provider returns
+    if (callbackOrder && !loading && session) void claimOrder();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- act once for this return and signed-in identity
+  }, [callbackOrder, loading, session?.user.id]);
+
+  async function sendClaimLink(event: FormEvent) {
+    event.preventDefault();
+    if (!order || busy) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const sb = await getSupabase();
+      if (!sb) throw new Error("Sign-in is unavailable");
+      const returnUrl = new URL("/care/intake", window.location.origin);
+      returnUrl.searchParams.set("claim", order);
+      const { error } = await sb.auth.signInWithOtp({ email: claimEmail.trim(),
+        options: { emailRedirectTo: returnUrl.href } });
+      if (error) throw error;
+      setMessage("Open the sign-in link we sent to your checkout email.");
+    } catch {
+      setError("Could not send the sign-in link. Please try again.");
+    } finally { setBusy(false); }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
-    void run("intake", { intake: Object.fromEntries(values) });
+    const intake = Object.fromEntries(values);
+    if (!guest) { void run("intake", { intake }); return; }
+    if (!session || !maySubmit || busy) return;
+    setBusy(true); setError("");
+    try {
+      await send("guest-intake", { order, intake }, session.access_token);
+      journey("form_sent", { state: "intake" });
+      setMessage("We received your brief. Keep this receipt for your records.");
+    } catch (error) {
+      journey("form_failed", { state: "intake" });
+      setError(error instanceof Error ? error.message : "Please try again.");
+    } finally { setBusy(false); }
   }
   return <CareFrame title={mode === "cancel" ? "Manage your subscription" : receipt?.title || "Your receipt"}>
-    {!hasLink && <p>Open the link from your receipt to continue.</p>}
+    {!hasLink && (!callbackOrder || (!loading && !session)) && <p>Open the link from your receipt to continue.</p>}
     {error && <p role="alert">{error}</p>}
     {message && <p role="status">{message}</p>}
     {mode === "cancel" && hasLink && !message && <button disabled={busy} onClick={() => void run("subscription")}>
       {busy ? "Opening Stripe" : "Manage renewal on Stripe"}
     </button>}
-    {mode === "intake" && hasLink && !receipt && !error && <p role="status">Opening your receipt</p>}
+    {mode === "intake" && (hasLink || (callbackOrder && (loading || session))) && !receipt && !error && <p role="status">Opening your receipt</p>}
     {mode === "intake" && hasLink && (error || receipt?.state === "created") && <>
       {receipt?.state === "created" && <p role="status">Waiting for payment confirmation.</p>}
       {receipt?.state === "created" && receipt.paymentUrl && <p><a href={receipt.wallet || receipt.paymentUrl + "/wallet"} target="_blank" rel="noopener noreferrer">Open wallet payment on Base</a></p>}
@@ -213,12 +279,25 @@ export function CareReceipt({ mode }: { mode: "intake" | "cancel" }) {
       {/* A refunded month keeps the subscription; the refund still shows here. */}
       {Boolean(receipt.refundedCents) && <p>Refunded: {money(receipt.refundedCents!, receipt.currency)}.</p>}
       {receipt.subscription?.cancelAtPeriodEnd && <p>Your subscription will not renew.</p>}
-      {receipt.receivedIntake && <p role="status">We received your workflow.</p>}
-      {!receipt.receivedIntake && !message && <form className={styles.form} onSubmit={submit}>
-        <label>Website, tool or workflow<input name="surface" maxLength={400} required /></label>
-        <label>What should work?<textarea name="outcome" minLength={12} maxLength={1200} required /></label>
-        <label>Release page, if you have one<input name="releaseChannel" maxLength={400} /></label>
-        <button disabled={busy} type="submit">Send your workflow</button>
+      {receipt.receivedIntake && <p role="status">{guest ? "We received your brief." : "We received your workflow."}</p>}
+      {guest && !maySubmit && <>
+        {session && <button type="button" disabled={busy} onClick={() => void claimOrder()}>Link this order to your account</button>}
+        <form className={styles.form} onSubmit={sendClaimLink}>
+          <label>Checkout email<input type="email" autoComplete="email" required maxLength={254}
+            value={claimEmail} onChange={event => setClaimEmail(event.target.value)} /></label>
+          <button disabled={busy} type="submit">Send a sign-in link</button>
+        </form>
+      </>}
+      {maySubmit && !receipt.receivedIntake && !message && <form className={styles.form} onSubmit={submit}>
+        {receipt.offer === FIRST_USE_REPORT_SLUG ? <>
+          <label>Public HTTPS tool URL<input name="targetUrl" type="url" maxLength={1024} required /></label>
+          <label>What task should the agent try?<textarea name="details" maxLength={4000} required /></label>
+        </> : <>
+          <label>Website, tool or workflow<input name="surface" maxLength={400} required /></label>
+          <label>What should work?<textarea name="outcome" minLength={12} maxLength={1200} required /></label>
+          <label>Release page, if you have one<input name="releaseChannel" maxLength={400} /></label>
+        </>}
+        <button disabled={busy} type="submit">{guest ? "Send your brief" : "Send your workflow"}</button>
       </form>}
     </>}
   </CareFrame>;

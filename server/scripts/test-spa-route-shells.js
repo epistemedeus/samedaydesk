@@ -388,7 +388,7 @@ test("generator derives route shells from the built index.html without rewriting
   const tool = inspectHtmlShell(readFileSync(shellFilePath(dist, "/tools/ai-readiness"), "utf8"));
   assert.match(tool.noscript, /Free, with no signup or email/);
   const firstUse = inspectHtmlShell(readFileSync(shellFilePath(dist, "/first-use-report"), "utf8"));
-  assert.match(firstUse.noscript, /\/checkout\?offer=agent_first_use_report">Order the report, 49 USD/);
+  assert.match(firstUse.noscript, /\/care\/buy\?offer=agent_first_use_report">Order the report, 49 USD/);
   assert.match(firstUse.noscript, /github\.com\/VishAlgoDev\/praman-desk\/issues\/1/);
   for (const routePath of ["/login", "/signup", "/dashboard", "/checkout"]) {
     const item = written.find((entry) => entry.path === routePath);
@@ -557,6 +557,17 @@ test("compiled homepage and payment setup use their own metadata and purchase en
   const purchase = "/care/buy?offer=machine_payment_route";
   assert.equal(offers.find(({ price }) => price === "499").url, new URL(purchase, HOME_CANONICAL).href);
   assert.match(home.body, /<li>Get paid by AI agents: 499 USD<\/li>/);
+  for (const [offer, price] of [["agent_workflow", 149], ["agent_mcp_server", 349], ["agent_first_use_report", 49]]) {
+    const entry = `/care/buy?offer=${offer}`;
+    const response = await request(port, entry);
+    assert.equal(response.status, 200, offer);
+    assert.equal(response.headers.location, undefined, offer);
+    assert.ok(response.body.includes(`name="sdd-buy-first-render" content="${offer}"`));
+    assert.ok(response.body.includes(`Continue to pay ${price} USD`));
+    assert.doesNotMatch(response.body, /<textarea|<input[^>]+type="(?:email|password)"/);
+    const landing = offer === "agent_first_use_report" ? await request(port, "/first-use-report") : home;
+    assert.ok(landing.body.includes(`href="${entry}"`), offer);
+  }
 
   const buy = await request(port, purchase);
   assert.equal(buy.status, 200);

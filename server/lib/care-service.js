@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import {
-  CARE_OFFERS, careServiceOffer, careReceiptAmount, CareError, NONCARD_DAYS_DUE, NONCARD_METHODS, NONCARD_PRICE_KEY, careLink, careOrigin, carePaidPeriod,
+  CARE_OFFERS, careServiceOffer, careOfferClaimsAccount, careReceiptAmount, CareError, NONCARD_DAYS_DUE, NONCARD_METHODS, NONCARD_PRICE_KEY, careLink, careOrigin, carePaidPeriod,
   checkoutArgs, checkedSession, invoiceSubscriptionArgs, isOrderId, newIntegrationId, providerId, readCareIntake, subscriptionOfInvoice, subscriptionWillNotRenew, verifyCareToken, careWalletLink,
 } from "./care-contract.js";
 import { openCareStore } from "./care-store.js";
@@ -9,9 +9,15 @@ import { createTaskQuoteService } from "./task-quotes.js";
 import { releaseRunOf } from "./release-run.js";
 import { recordJourney } from "./journey-events.js";
 import { recordCommerceJourney } from "./commerce-journey.js";
-import { getOffer } from "../pricing.js";
+import { AGENT_FIRST_USE_REPORT, getOffer } from "../pricing.js";
+import { accountChargeHold, isAccountChargeHoldEvent } from "./account-charge-hold.js";
+import { careClaimEmail, createCareGuestAccounts, receiveCareGuestPayment } from "./care-guest.js";
+import { firstUseIntake } from "./first-use-intake.js";
+import { isSupabaseConfigured } from "./supabase-admin.js";
 
 const HOUR = 3600_000;
+const checkoutEvents = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded",
+  "checkout.session.async_payment_failed", "checkout.session.expired"]);
 const email = (value) => typeof value === "string" && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value : null;
 const allowedStripeUrl = (url, host) => {
   try {
@@ -39,10 +45,13 @@ export function configuredCareService(env = process.env) {
     live: /^(sk|rk)_live_/.test(key), portalConfiguration: env.SDS_CARE_PORTAL_CONFIGURATION, noncard: env.SDS_CARE_NONCARD === "1",
     orderPayments: env.SDS_ORDER_USDC === "1" && (env.ORDER_PAYMENTS_SDS_TOKEN?.length ?? 0) >= 32,
     stablecoin: env.SDS_CARE_STABLECOIN === "1",
+    guestClaimAvailable: env.SDS_PRIVATE_PREVIEW === "1" || isSupabaseConfigured(),
     releaseRun: env.SDS_PRIVATE_PREVIEW === "1" ? releaseRunOf(env) : null });
 }
 
-export function createCareService({ store, stripe, secret, origin, live, portalConfiguration, noncard = false, stablecoin = false, orderPayments = false, releaseRun = null, now = () => new Date() }) {
+export function createCareService({ store, stripe, secret, origin, live, portalConfiguration, noncard = false, stablecoin = false,
+  orderPayments = false, releaseRun = null, now = () => new Date(), guestAccounts = createCareGuestAccounts(),
+  guestClaimAvailable = true }) {
   const quotes = createTaskQuoteService({ store: store.quotes, stripe, live, now, origin, orderPayments });
   const notFound = () => new CareError(404, "This receipt link is not available.");
   const matchesMode = (order) => order && order.live_mode === live;
@@ -54,9 +63,18 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
     return order;
   }
 
-  async function paidSession(order, raw) {
+  async function paidSession(order, raw, heldCharge = null) {
     const session = checkedSession(order, raw);
     if (session.status !== "complete" || session.payment_status !== "paid") return order;
+    if (careOfferClaimsAccount(order.offer)) {
+      const proof = await receiveCareGuestPayment(stripe, order, session, heldCharge);
+      if (order.stripe_email && careClaimEmail(order.stripe_email) !== proof.email) {
+        throw new CareError(409, "Payment details could not be matched.");
+      }
+      const paid = await store.checkoutPaid({ ...proof, id: order.id, sessionId: session.id, subscriptionId: null, at: now() });
+      if (proof.hold) await guestAccounts.hold(proof.paymentId, proof.hold);
+      return paid;
+    }
     const buyer = email(session.customer_details?.email);
     const subscription = providerId(session.subscription, "sub");
     const customer = providerId(session.customer, "cus");
@@ -73,6 +91,7 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
       throw new CareError(400, "Choose a service and start a new checkout.");
     }
     const offer = CARE_OFFERS[offerKey];
+    if (offer.accountClaim && !guestClaimAvailable) throw new CareError(503, "Please try this checkout again later.");
     const order = await store.reserve({ id, offer: offerKey, cents: offer.cents, live, origin,
       expires: new Date(now().getTime() + 2 * HOUR), integrationId: newIntegrationId(),
       journeySession: isOrderId(journeySession) ? journeySession : id });
@@ -102,7 +121,7 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
   async function startUsdc(offerKey, id, buyerEmail, journeySession) {
     const offer = Object.hasOwn(CARE_OFFERS, offerKey) && CARE_OFFERS[offerKey];
     const buyer = email(buyerEmail)?.toLowerCase();
-    if (!orderPayments || !offer || !buyer || !isOrderId(id)) {
+    if (!orderPayments || !offer || offer.accountClaim || !buyer || !isOrderId(id)) {
       throw new CareError(400, "Choose a service and enter your receipt email.");
     }
     const order = await store.reserve({ id, offer: offerKey, cents: offer.cents, live, origin, rail: "usdc", railEmail: buyer,
@@ -111,7 +130,7 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
       wallet: careWalletLink(order, secret), receipt: careLink(order, secret) };
   }
 
-  const methods = (offerKey) => ["card", ...(orderPayments && Object.hasOwn(CARE_OFFERS, offerKey) ? ["base_usdc"] : []), ...(noncard && offerKey === "keep_it_working"
+  const methods = (offerKey) => ["card", ...(orderPayments && Object.hasOwn(CARE_OFFERS, offerKey) && !careOfferClaimsAccount(offerKey) ? ["base_usdc"] : []), ...(noncard && offerKey === "keep_it_working"
     ? ["bank_transfer", ...(stablecoin ? ["stablecoin"] : [])] : [])];
 
   // One monthly price for the invoice route, found by its lookup key and checked before use.
@@ -175,6 +194,10 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
       const invoice = await stripe.invoices.retrieve(providerId(subscription.latest_invoice, "in"));
       if (invoice.status === "open") invoiceUrl = allowedStripeUrl(invoice.hosted_invoice_url, "invoice.stripe.com");
     }
+    return receiptDetails(order, invoiceUrl);
+  }
+
+  function receiptDetails(order, invoiceUrl) {
     const quote = railQuote(order);
     // This is a receipt projection. Keep the stored order and gateway quote
     // available for recovery, including a signed request arriving after expiry.
@@ -194,9 +217,48 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
   }
 
   async function submit(id, key, body) {
-    await byCapability(id, key, "intake");
+    const order = await byCapability(id, key, "intake");
+    if (careOfferClaimsAccount(order.offer)) throw new CareError(403, "Link this order with your checkout email first.");
     await store.intake(id, readCareIntake(body));
     recordJourney("form_received", { path: "/care/intake", state: "intake" }, "server");
+    return { received: true };
+  }
+
+  async function guestOrder(id, identity) {
+    if (!isOrderId(id) || !identity?.uid) throw notFound();
+    const order = await store.order(id);
+    const buyer = careClaimEmail(order?.stripe_email);
+    if (!matchesMode(order) || !careOfferClaimsAccount(order.offer) || order.checkout_rail !== "stripe" ||
+        order.state !== "paid" || !buyer || buyer !== identity.email) throw notFound();
+    return order;
+  }
+
+  async function claimGuest(id, identity) {
+    const order = await currentGuestPayment(await guestOrder(id, identity));
+    const account = await guestAccounts.claim(order, identity.uid);
+    // A prior brief can have committed even if the account projection failed.
+    if (order.intake && account.status === "intake_required") {
+      await guestAccounts.submit(order, identity.uid);
+    }
+    return { receipt: receiptDetails(order), orderId: account.id };
+  }
+
+  async function currentGuestPayment(order) {
+    const session = checkedSession(order, await stripe.checkout.sessions.retrieve(order.session_id));
+    if (session.status !== "complete" || session.payment_status !== "paid") throw notFound();
+    const current = await paidSession(order, session);
+    if (current.state !== "paid") throw notFound();
+    return current;
+  }
+
+  async function submitGuest(id, identity, body) {
+    const order = await guestOrder(id, identity);
+    const intake = order.offer === AGENT_FIRST_USE_REPORT ? firstUseIntake(body) : readCareIntake(body);
+    if (!intake) throw new CareError(400, "Enter a public HTTPS tool URL and a task to try.");
+    await guestAccounts.requireClaim(order, identity.uid);
+    await currentGuestPayment(order);
+    const saved = await store.intake(id, intake);
+    await guestAccounts.submit(saved, identity.uid);
     return { received: true };
   }
 
@@ -239,18 +301,74 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
     return null;
   }
 
+  async function guestCheckoutEvent(event, order, snapshot) {
+    if (!matchesMode(order) || event.livemode !== live || event.account || event.context) {
+      throw new CareError(409, "This Checkout does not match the order.");
+    }
+    checkedSession({ ...order, customer_id: null, payment_intent_id: null }, snapshot);
+    // The signed event identifies the session. Retrieve current provider state
+    // before changing the order so duplicate and out-of-order events converge.
+    const current = checkedSession(order, await stripe.checkout.sessions.retrieve(snapshot.id));
+    if (current.id !== snapshot.id ||
+        (snapshot.customer && providerId(snapshot.customer, "cus") !== providerId(current.customer, "cus")) ||
+        (snapshot.payment_intent && providerId(snapshot.payment_intent, "pi") !== providerId(current.payment_intent, "pi"))) {
+      throw new CareError(409, "This Checkout does not match the order.");
+    }
+    if (current.status === "expired") {
+      await store.expire(order.id, current.id);
+      return true;
+    }
+    const paid = await paidSession(order, current);
+    if (current.status === "complete" && current.payment_status === "paid" && paid.state === "paid") {
+      const facts = { key: paid.id, orderId: paid.id, sessionId: paid.journey_session || paid.id, live };
+      await recordCommerceJourney("payment_verified", facts);
+      if (await store.paidBefore(paid)) await recordCommerceJourney("return", facts);
+    }
+    return true;
+  }
+
+  async function guestChargeEvent(event, order, charge, chargeId, payment) {
+    if (event.account || event.context || event.livemode !== live || !matchesMode(order) ||
+        charge.livemode !== live || charge.id !== chargeId || charge.amount !== order.amount_cents ||
+        charge.currency !== "usd" || charge.paid !== true || !order.session_id) {
+      throw new CareError(409, "The payment does not match the order.");
+    }
+    const hold = accountChargeHold(charge, event.type);
+    if (!hold) return true;
+    const session = await stripe.checkout.sessions.retrieve(order.session_id);
+    if (providerId(session.payment_intent, "pi") !== payment ||
+        providerId(session.customer, "cus") !== providerId(charge.customer, "cus")) {
+      throw new CareError(409, "The payment does not match the order.");
+    }
+    if (session.status !== "complete" || session.payment_status !== "paid") {
+      throw new CareError(503, "The corresponding Checkout payment is not confirmed.");
+    }
+    await paidSession(order, session, { id: chargeId, hold });
+    return true;
+  }
+
   async function eventIsCare(event) {
-    if (event.livemode !== live) return false;
     const object = event.data?.object;
     if (!object) return false;
+    if (checkoutEvents.has(event.type)) {
+      const ids = [object.metadata?.sds_care_order, object.client_reference_id].filter(isOrderId);
+      let matched;
+      for (const id of new Set(ids)) {
+        const row = await store.order(id);
+        if (careOfferClaimsAccount(row?.offer)) { matched = row; break; }
+      }
+      if (!matched && store.bySession && providerId(object.id, "cs")) matched = await store.bySession(object.id);
+      if (careOfferClaimsAccount(matched?.offer)) return guestCheckoutEvent(event, matched, object);
+    }
+    const chargeHold = isAccountChargeHoldEvent(event.type);
+    if (event.livemode !== live && !chargeHold) return false;
     if (["checkout.session.completed","checkout.session.async_payment_succeeded"].includes(event.type) &&
         String(object.client_reference_id||"").startsWith("sds_watch_")) {
       if(object.payment_status==="paid")await store.watch.card(object,stripe,live,store);
       return true;
     }
     if (await quotes.event(event)) return true;
-    if (["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",
-      "checkout.session.expired"].includes(event.type)) {
+    if (checkoutEvents.has(event.type)) {
       const id = object.metadata?.sds_care_order;
       if (!isOrderId(id)) return false;
       const order = await store.order(id);
@@ -301,16 +419,18 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
         at: now() });
       return true;
     }
-    if (["charge.refunded", "charge.dispute.created", "radar.early_fraud_warning.created"].includes(event.type)) {
-      const chargeId = event.type === "charge.refunded" ? object.id : providerId(object.charge, "ch");
+    if (chargeHold) {
+      const chargeId = event.type === "charge.refunded" ? providerId(object, "ch") : providerId(object.charge, "ch");
       if (!chargeId) return false;
       const charge = event.type === "charge.refunded" ? object : await stripe.charges.retrieve(chargeId);
-      if (charge.livemode !== live) return false;
       const payment = providerId(charge.payment_intent, "pi");
       if (!payment) return false;
+      let order = await store.byPayment(payment);
+      const guest = order ?? (isOrderId(charge.metadata?.sds_care_order) && await store.order(charge.metadata.sds_care_order));
+      if (careOfferClaimsAccount(guest?.offer)) return guestChargeEvent(event, guest, charge, chargeId, payment);
+      if (event.livemode !== live || charge.livemode !== live) return false;
       if (await store.hostedRefund(payment, event.type === "charge.refunded" ? charge.amount_refunded : 0,
         event.type === "charge.refunded" && charge.refunded === true)) return true;
-      let order = await store.byPayment(payment);
       let invoiceId = null;
       if (!order && providerId(charge.customer, "cus")) {
         const related = await stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: payment }, limit: 2 });
@@ -360,7 +480,8 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
     return result;
   }
 
-  return { start, startInvoice, startUsdc, usdc: store.usdc, methods, read, submit, portal, eventIsCare, recordHosted, taskRequests: store.taskRequests,
+  return { start, startInvoice, startUsdc, usdc: store.usdc, methods, read, submit, claimGuest, submitGuest,
+    portal, eventIsCare, recordHosted, taskRequests: store.taskRequests,
     watchStart(input) {
       if(!orderPayments)throw new CareError(404,"Payment method unavailable.");
       return store.watch.start(input,{stripe,live,env:process.env,origin});

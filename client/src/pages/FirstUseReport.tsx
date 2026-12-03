@@ -141,8 +141,8 @@ export default function FirstUseReport() {
             <p className="eyebrow">Order</p>
             <h2 id="order-title">One run, one report, {PRICE}</h2>
             <p>
-              Pay by card from your account. Your report, recording and any fix are delivered to
-              that account only.
+              Pay by card, then confirm your checkout email. Your desk holds your report,
+              recording and any fix.
             </p>
             <div className={base.actions}>
               <BuyButton place="order" />

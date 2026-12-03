@@ -77,7 +77,7 @@ test("the first-use report resumes through sign-in without becoming a service ca
   assert.equal(FIRST_USE_REPORT.price, 49);
   assert.equal(ALL_OFFERS.some((offer) => offer.slug === FIRST_USE_REPORT_SLUG), false);
   assert.ok(ACCOUNT_OFFERS.includes(FIRST_USE_REPORT));
-  assert.equal(PAYMENT_LINKS[FIRST_USE_REPORT_SLUG], entry);
+  assert.equal(PAYMENT_LINKS[FIRST_USE_REPORT_SLUG], `/care/buy?offer=${FIRST_USE_REPORT_SLUG}`);
   assert.equal(accountCheckoutEntry(FIRST_USE_REPORT_SLUG), entry);
   const login = new URL(checkoutLoginPath("/checkout", `?offer=${FIRST_USE_REPORT_SLUG}`), "https://samedaydesk.com");
   const handoff = authHandoff(login.search);
@@ -87,7 +87,7 @@ test("the first-use report resumes through sign-in without becoming a service ca
   assert.equal(manifest.offers.find((item: { offer?: string }) => item.offer === FIRST_USE_REPORT_SLUG).cents, FIRST_USE_REPORT.price * 100);
 });
 
-test("the report checkout sends the address and task when it starts, before any card form", () => {
+test("an existing embedded report checkout preserves its original task-bound attempt", () => {
   assert.match(checkout, /params\.get\("offer"\) === FIRST_USE_REPORT_SLUG \? <ReportCheckout \/> : <ServiceCheckout \/>/);
   assert.match(checkout, /intake: \{ targetUrl: next\.targetUrl\.trim\(\), details: next\.details\.trim\(\) \}/);
   assert.match(checkout, /\{frozen && \(\s*<>\s*<h2 className=\{styles\.payHead\}>Payment<\/h2>/);

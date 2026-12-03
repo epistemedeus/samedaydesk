@@ -35,28 +35,22 @@
     {
       "id": "agent_workflow",
       "offer": "agent_workflow",
-      "kind": "account",
       "name": "Hand one job to AI",
       "cents": 14900,
       "currency": "usd",
       "mode": "payment",
-      "entry": "/checkout?offer=agent_workflow",
-      "endpoint": "POST /api/checkout/create-payment-intent",
-      "cases": [],
-      "note": "Paid in the signed-in account checkout (Payment Element), which the hosted Checkout matrix does not drive. Its C2 rows run in node scripts/release/account-matrix.mjs (companionHarnesses)."
+      "entry": "/care/buy?offer=agent_workflow",
+      "endpoint": "POST /api/care/checkout"
     },
     {
       "id": "agent_mcp_server",
       "offer": "agent_mcp_server",
-      "kind": "account",
       "name": "Put your app inside ChatGPT and Claude",
       "cents": 34900,
       "currency": "usd",
       "mode": "payment",
-      "entry": "/checkout?offer=agent_mcp_server",
-      "endpoint": "POST /api/checkout/create-payment-intent",
-      "cases": [],
-      "note": "Paid in the signed-in account checkout (Payment Element), which the hosted Checkout matrix does not drive. Its C2 rows run in node scripts/release/account-matrix.mjs (companionHarnesses)."
+      "entry": "/care/buy?offer=agent_mcp_server",
+      "endpoint": "POST /api/care/checkout"
     },
     {
       "id": "machine_payment_route",
@@ -93,13 +87,12 @@
     {
       "id": "agent_first_use_report",
       "offer": "agent_first_use_report",
-      "kind": "account",
       "name": "Agent first-use report",
       "cents": 4900,
       "currency": "usd",
       "mode": "payment",
-      "switchedOn": false,
-      "status": "unavailable"
+      "entry": "/care/buy?offer=agent_first_use_report",
+      "endpoint": "POST /api/care/checkout"
     },
     {
       "id": "task_quote",
