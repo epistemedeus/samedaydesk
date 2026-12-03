@@ -48,7 +48,7 @@ test("both selected offers survive login, signup and the existing OAuth callback
   for (const offer of ["agent_workflow", "agent_mcp_server"]) {
     const entry = `/checkout?offer=${offer}`;
     const login = new URL(checkoutLoginPath("/checkout", `?offer=${offer}`), "https://samedaydesk.com");
-    assert.equal(login.pathname, "/login");
+    assert.equal(login.pathname, "/signup");
     const handoff = authHandoff(login.search);
     assert.equal(handoff.offer, offer); assert.equal(handoff.next, entry);
     const callback = new URL(handoff.destination, login.origin);

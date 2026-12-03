@@ -96,7 +96,7 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
 
         {offer && (
           <p className={styles.intent}>
-            You're starting <strong>{offer.name}</strong> · <span className="mono lime">{offer.price} USD</span>
+            You're starting <strong>{offer.plain}</strong> · <span className="mono lime">{offer.price} USD</span>
           </p>
         )}
 
