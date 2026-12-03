@@ -660,6 +660,9 @@ test("an apex client follows the homepage link to the live machine start guide",
   assert.equal(guide.headers["content-type"], "text/markdown; charset=utf-8");
   assert.equal(guide.body, readFileSync(new URL("../../client/public/start.md", import.meta.url), "utf8"));
   assert.match(guide.body, /GET https:\/\/samedaydesk\.com\/api\/tools\/ai-readiness/);
+  const sellerAuditExample = "https://agents.samedaydesk.com/commerce/seller-integrity-audit?method=GET&origin=https%3A%2F%2Fagents.samedaydesk.com&requireBazaar=true&requiredPaths=decision%2Coffers&route=%2Fcommerce%2Fpayment-offer-preflight";
+  assert.ok(guide.body.includes("](" + sellerAuditExample + ")"));
+  assert.ok(guide.body.includes("[seller-integrity-audit](https://agents.samedaydesk.com/commerce/seller-integrity-audit)"));
   const guideHead = await request(port, { method: "HEAD", path: "/start.md" });
   assert.equal(guideHead.status, 200);
   assert.equal(guideHead.body, "");

@@ -5,8 +5,8 @@
   "site": "sds",
   "source": {
     "files": 460,
-    "bytes": 59910602,
-    "inventorySha256": "cf8b0c124ef65bfcb6e8b69c2ed739209ab5c0d346cc8e9415b407cd3482c504"
+    "bytes": 59910995,
+    "inventorySha256": "6083c2e86c8b7f7ec632ddc9009ffead4c47b23c45496dda7563b3fb17dfd9fd"
   },
   "members": [
     [
@@ -2316,8 +2316,8 @@
     ],
     [
       "start.md",
-      1662,
-      "9812ff059204d2fe6bbeb2e930f6df044330fae391d99fef721ff57ef034cdfe"
+      2055,
+      "35d4e5e22e711b0ed6d14c686d81db18331d6d277dbdc8ff20cb645fa0154892"
     ],
     [
       "tools/ai-crawler-checker.html",
@@ -2372,7 +2372,7 @@
   ],
   "expected": {
     "files": 472,
-    "bytes": 61418868,
-    "inventorySha256": "5613c222b11130dd4aed0f57ee4d62e822f5cbe8668d9acf266a7198e35531e4"
+    "bytes": 61419261,
+    "inventorySha256": "217bb0ad22318b509a23cdec21bf814b2b53ab24a58da25de6e68d6167f27deb"
   }
 }

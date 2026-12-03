@@ -158,6 +158,7 @@ test("received transitions reach every apex machine consumer without a restart",
     assert.ok(skill.includes(expected.nextAction));
     assert.ok((await get("/.well-known/api-catalog")).includes(`Paid gateway MCP (${expected.state})`));
     assert.ok((await get("/llms.txt")).includes(gatewayGuideBlock(state)));
+    assert.equal((await get("/start.md")).includes("/commerce/seller-integrity-audit"), expected.callable);
     const route = routeJob({ type: "bounded_html_observation" }, { gatewayState: state });
     assert.equal(route.ok, expected.callable);
     assert.equal(route.executionAuthorized, false);
