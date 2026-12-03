@@ -3,12 +3,15 @@
 import { randomUUID, createHash } from "node:crypto";
 import { isSupabaseConfigured, supabaseAdmin } from "./supabase-admin.js";
 import { sharedCarePool, careTable } from "./care-database.js";
+import { DESK_PATH, JOURNEY_PREFIX } from "./contributor-desk-assets.js";
 
 import { requestTraffic } from './traffic-ingress.mjs';
 import { pagePath, trafficSchema, safeTraffic } from './traffic-context.mjs';
 const visitKey = (session, path) => `${session}/${createHash('sha256').update(path).digest('hex').slice(0, 32)}/${new Date().toISOString().slice(0, 10)}`;
 const events = new Set(["visit", "checkout_started", "payment_verified", "payment_refunded", "receipt_sent", "return"]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const contributorPath = path => path === DESK_PATH.slice(0, -1) || path.startsWith(DESK_PATH) ||
+  path === JOURNEY_PREFIX || path.startsWith(JOURNEY_PREFIX + "/");
 
 export function commerceUtm(source) {
   return Object.fromEntries(["utm_source", "utm_medium", "utm_campaign"]
@@ -72,6 +75,9 @@ export async function recordCommerceJourney(event, facts, write = insert) {
 }
 
 export async function commerceVisit(req, res, next) {
+  // Contributor ingress and sessions own these paths, including disabled fallthrough.
+  if (contributorPath(req.path)) return next();
+
   const cookie = /(?:^|;\s*)sds_session=([^;]+)/.exec(req.headers.cookie || "")?.[1];
   const sessionId = uuid.test(cookie || "") ? cookie : randomUUID();
   req.journeySession = sessionId;
@@ -96,8 +102,11 @@ export async function commerceVisit(req, res, next) {
 export async function commerceBrowser(req, res) {
   res.set('Cache-Control', 'no-store');
   const body = req.body?.traffic;
+  const path = pagePath(body?.path);
   if (!body || Object.keys(body).some(k => !['path','scriptRan','interacted'].includes(k)) ||
-      body.scriptRan !== true || typeof body.interacted !== 'boolean' || !pagePath(body.path)) return res.sendStatus(400);
+      body.scriptRan !== true || typeof body.interacted !== 'boolean' || !path) return res.sendStatus(400);
+  // The generic 404 shell can also send a browser observation after it loads.
+  if (contributorPath(path)) return res.sendStatus(403);
   if (req.headers['sec-fetch-site'] === 'cross-site' || (req.headers.origin &&
       !['https://samedaydesk.com','https://www.samedaydesk.com'].includes(req.headers.origin) && !(process.env.SDS_PRIVATE_PREVIEW === '1' && req.headers.origin === `${req.protocol}://${req.get('host')}`))) return res.sendStatus(403);
   const cookie = /(?:^|;\s*)sds_session=([^;]+)/.exec(req.headers.cookie || '')?.[1];
@@ -105,7 +114,6 @@ export async function commerceBrowser(req, res) {
   if (!uuid.test(sessionId || '')) return res.sendStatus(409);
   if (!cookie) res.cookie('sds_session', sessionId,
     { httpOnly: true, sameSite: 'lax', secure: process.env.SDS_PRIVATE_PREVIEW !== '1', maxAge: 30 * 60_000 });
-  const path = pagePath(body.path);
   let referrer = null;
   try { referrer = new URL(req.body?.referrer).origin; } catch { /* no URL payload is retained */ }
   const utm = commerceUtm(req.body?.utm);
