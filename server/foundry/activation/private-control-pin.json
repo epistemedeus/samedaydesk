@@ -63,7 +63,7 @@
     "server/lib/agent-readiness/static-summary.js": "64fe4aa90ab55efe479eb22e9e0be88c25bff1a87997755ef4093a4afe96df32",
     "server/lib/agent-readiness/x402-entries.js": "d49cdc2ee437ca06b6f712e41c6ae9f8a07e04c585c0ba5050ff766c35b703b0",
     "server/lib/apex-agent-card.js": "569bd1e4e90f9a8120987e019a27b84d4ed7bac5339cd7c6bd6856926f3f7cb1",
-    "server/lib/apex-declarations.js": "401dc232f18922a7746aebd194837f3bfa18ef0adef324bad50825d9acb33f9f",
+    "server/lib/apex-declarations.js": "6725b54fba7e925e637a6ec6926f06a2594cf4122f1d89cd423b0077d99a9f2f",
     "server/lib/care-contract.js": "589bfbb60743bfa11a09c28f5b52a9bfd3007d0ac60452627fcd86c5d5a70917",
     "server/lib/care-database.js": "c36fb812abbeffa9a1876093c2ed8fe5ea93799135b3dbf1b7a65ac814d5adb3",
     "server/lib/care-mail.js": "67d0357f7d8b0125f22a2f88ded7b71469e8bbc9de0d15dbb84f78a3cd512900",
@@ -82,7 +82,7 @@
     "server/lib/contributor-mount-recovery.js": "b36d3160a351eb055149edbff0bc4bcaa0279454ded016acc7d2e97bdd53cdf1",
     "server/lib/contributor-native-ingress.js": "4092ff40f5a58f28ec6d617b3fe855d1c1a8166b64c32caf7cf8294398306df3",
     "server/lib/correspondence-mount.js": "0eed54a732ebefdebf78e4eff59d5b3a0b309c5ba060f74fe3caaa38d1d125f7",
-    "server/lib/declaration-paths.js": "6a90a8c5b711c99a44cbebf9b33834633453b673a6b32c0e0c6ce3d384fc5ed5",
+    "server/lib/declaration-paths.js": "ef2fc718b7524e7d0a9e3a6031fea1cd01bb7992370de10594447738bb50f0c0",
     "server/lib/discovery-log/bounds.mjs": "f5dd10c756261455f2475f69649260b59ff72dcc06224a9ed872cd555fc6ea5b",
     "server/lib/discovery-log/collection.test.mjs": "f6f97c9ed3bf640a3b0c5d503f7992f96ccc278293d25cf3ab20397d42bc0056",
     "server/lib/discovery-log/export-log.mjs": "71d1c97dca2890d6b4d9eda600977a73fd4be70db662d26decfa12de5bb12825",
@@ -299,7 +299,7 @@
     "server/routes/care.js": "791621db3bd35884b6bf80f4972c13219cf79638f7ef18c3806427c0feac6acb",
     "server/routes/checkout.js": "c38873fd490075846506f214c0d2ca7f290ab007fb5ac39712b83b31ffffd4f5",
     "server/routes/legacy-checkout.js": "633a3244d8c7065e4f6d9556760afffc4f2689e521448d958bcb3a40552ee429",
-    "server/routes/mcp.js": "eee9f3ae077891b95697209ee8755930a654f321b2a8b94e064dc3acdad5196e",
+    "server/routes/mcp.js": "84a4d4518215f06c83678b23a694728772b4d3f977c6e3739f2516490fd7d9ba",
     "server/routes/order-payments.js": "6670db17504246de98eb10854978359a13cbdb143873af6e2480a1feff692108",
     "server/routes/pulse.js": "692c503e71415d376bbca8679560b161442c104826a28eeb34e43a52f41530e4",
     "server/routes/requests.js": "9f42868435cfd9e40041a324fb3e272535ee6ca914d8224487434c4a110aec8b",
@@ -307,10 +307,10 @@
     "server/routes/scan.js": "8a45d4ade819e535374e2d11d2b79567d400ec46973a224b6f1f4d04bbbcff35",
     "server/routes/stripe-webhook.js": "0dd0ab438942ec9de8ae62f1111a468d510287e8493b481bae3e28b930f7d716",
     "server/routes/tools.js": "fb66ce372a6767aa568039d895ec461f573b3e6a0f804076944196d3fda02215",
-    "server/routes/x402-quote.js": "31fbe06db91a65979162ecb96668941565bd9a33329ac65ddd7e31f3e86d3cb9",
+    "server/routes/x402-quote.js": "9a914fe715b1d202cf875b5d01ad4a14e84414c081ef97aac920c4c403a1d1a1",
     "server/scripts/fixtures/hosted-synthetic-upload-100511.json": "b2956cd3f1c2f4bd2b551d216f7aa2b9a627280f8077b00d13756a26e448664a",
     "server/scripts/qualify-contributor-https-edge.mjs": "9068044c60b26037ab346468da68663ca4013bd49b76f47a5ca7ece194e3d16b",
-    "server/scripts/refresh-installed-receiving-source.mjs": "0fd2437d57d80151cfeb4d524258544733e6023a24e6f101bb88188282ec59a6",
+    "server/scripts/refresh-installed-receiving-source.mjs": "a63304a0c7da11b9dca84fea7bd505da6512172837b7d10531d2a45c222c06b6",
     "server/scripts/resolve-contributor-source.mjs": "303ccf41a660340836a8667ec0764797169ee06713fd51124f0e2be12ff0bd72",
     "server/scripts/test-neomorphic-opportunity-isolation.mjs": "b5e127fdc90906391d491f82681ff40a7d52ae0e027f96c9017163ea4e2fb546",
     "server/scripts/verify-contributor-install.mjs": "ef7926f8a1b00ad71ae374b2726c51a4f711a420bab12086674f9db9e84bd139",
@@ -1589,7 +1589,10 @@
     "server/lib/commons-help.mjs": "edb4fbef16a29fdaec6b46cb442d0c4eeb3c87cd0c3e54191f6f74a182ab17d8",
     "tools/verify/lib/envelope.mjs": "84dd0c4b4ee45beaa509fcc5e55d64afb3b41360bd9a1331db813d5f931ca22c",
     "vendor/commons-contract/SOURCE.json": "0de59c10c9e4618331682487d54d10c1d71b7818c7941fcb8c134e1d9506acc9",
-    "vendor/commons-contract/problem.mjs": "060291f93a8ba8beb002e31e9177b321b6517977836b1b3f13df4603bc31b908"
+    "vendor/commons-contract/problem.mjs": "060291f93a8ba8beb002e31e9177b321b6517977836b1b3f13df4603bc31b908",
+    "server/lib/caller-errors/caller-error-catalog.mjs": "88662fa4eac5a3a71e14bb88dfa34f0b3ba5db6b76219fb3972c43b98bb48ca6",
+    "server/lib/caller-errors/caller-error-producer.mjs": "62383d0a7d81387201871eaa8d6feac5d363db7abe37f3756e7862c421cf7f1a",
+    "server/lib/caller-errors/samedaydesk.mjs": "39abc39e71cee2a47b55bdbf2a77a5813b769fb3487efeaff9bc27b6f197173c"
   },
   "receivedCallerClosures": [
     {
@@ -1986,6 +1989,11 @@
       "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:0a36c131ccbfd4e7b6efe99b7afdfe10c70a09acb5dee951f306141c234855f2"
+    },
+    {
+      "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:81e1c72b74c59abca79a9fcc03724ffcc852edd845e5ea9ed9bf3cf4e80413b1"
     }
   ]
 }

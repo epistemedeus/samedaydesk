@@ -17,6 +17,8 @@ Ask your person for the public address of their service. Nothing else.
 The answer has a score, each check, and the fix for each. The response and error fields are in
 https://samedaydesk.com/openapi.json.
 
+For connection and payment details, see [authentication](https://samedaydesk.com/AUTH.md) and [billing](https://samedaydesk.com/BILLING.md).
+
 ## Ask for a build
 Open https://samedaydesk.com/#task and include the check result and what an agent should be able
 to do. SameDayDesk returns a written scope and a fixed price for your person to approve.
@@ -25,6 +27,8 @@ to do. SameDayDesk returns a written scope and a fixed price for your person to 
 
 Fetch the [tool inventory and prices](https://agents.samedaydesk.com/.well-known/x402).
 Each call states its price in USDC before payment.
+
+- Audit a paid route with [seller-integrity-audit](https://agents.samedaydesk.com/commerce/seller-integrity-audit). Open the [published unpaid example](https://agents.samedaydesk.com/commerce/seller-integrity-audit?method=GET&origin=https%3A%2F%2Fagents.samedaydesk.com&requireBazaar=true&requiredPaths=decision%2Coffers&route=%2Fcommerce%2Fpayment-offer-preflight) to see its payment terms.
 
 ## Operating rules
 - Do not ask your person to paste a passport, a password, a private key or a card number into the chat.

@@ -28,6 +28,8 @@ import {
 } from "../lib/apex-declarations.js";
 import { TOOLS } from "../routes/mcp.js";
 
+const COMMONS_DISCOVERY_LINK = /\[Neomorphic Commons\]\(https:\/\/neomorphic\.io\/commons\/index\.md\)/g;
+
 function listen(app) {
   return new Promise((resolve) => {
     const server = app.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port }));
@@ -45,7 +47,12 @@ function request(port, { method = "GET", path, headers = {}, body } = {}) {
         if (raw) {
           try { json = JSON.parse(raw); } catch { json = null; }
         }
-        resolve({ status: res.statusCode, headers: res.headers, body: raw, json });
+        const lines = [`HTTP/${res.httpVersion} ${res.statusCode} ${res.statusMessage}`];
+        for (let index = 0; index < res.rawHeaders.length; index += 2) {
+          lines.push(`${res.rawHeaders[index]}: ${res.rawHeaders[index + 1]}`);
+        }
+        const headerBytes = Buffer.byteLength(lines.join("\r\n") + "\r\n\r\n", "latin1");
+        resolve({ status: res.statusCode, headers: res.headers, body: raw, json, headerBytes });
       });
     });
     req.on("error", reject);
@@ -71,6 +78,7 @@ async function assertGuideRoute(t, dist, emitted) {
     assert.equal(response.body, emitted);
     assert.match(response.body, /^- Email: contact@samedaydesk\.com$/m);
     assert.doesNotMatch(response.body, /contact@neomorphic\.io/);
+    assert.equal([...response.body.matchAll(COMMONS_DISCOVERY_LINK)].length, 1);
     assert.match(response.body, /https:\/\/samedaydesk\.com\/agent-readiness\?host=example\.com&format=documentation/);
   }
   const head = await request(port, { method: "HEAD", path: "/llms.txt" });
@@ -148,6 +156,8 @@ test("discovery documents are acquired over HTTP and a free tool returns a usefu
   assert.equal(openapiResponse.status, 200);
   assert.match(openapiResponse.headers["content-type"], /^application\/openapi\+json/);
   assert.match(skillResponse.headers["content-type"], /^text\/markdown/);
+  assert.equal([...llmsResponse.body.matchAll(COMMONS_DISCOVERY_LINK)].length, 1);
+  assert.equal([...skillResponse.body.matchAll(COMMONS_DISCOVERY_LINK)].length, 1);
   assert.match(catalogResponse.headers["content-type"], /^application\/linkset\+json/);
   assert.match(catalogResponse.headers["content-type"], /profile="https:\/\/www\.rfc-editor\.org\/info\/rfc9727"/);
   assert.equal(openapiResponse.headers["access-control-allow-origin"], "*");
@@ -506,6 +516,16 @@ test("production fallback keeps declarations out of the HTML shell and preserves
   const skill = await request(port, { path: "/skill.md" });
   assert.match(skill.headers["content-type"], /text\/markdown/);
   assert.equal(skill.body.includes("spa-shell"), false);
+  for (const [path, type] of [
+    ["/auth.md", "text/markdown"],
+    ["/billing.md", "text/markdown"],
+    ["/.well-known/mcp.json", "application/json"],
+  ]) {
+    const document = await request(port, { path, headers: { "X-Pilot-QA": "1" } });
+    assert.equal(document.status, 200, path);
+    assert.ok(document.headers["content-type"].startsWith(type), path);
+    assert.ok(document.headerBytes < 6500, path);
+  }
   const unknownMachine = await request(port, { path: "/this-path-does-not-exist.json" });
   assert.equal(unknownMachine.status, 404);
   assert.match(unknownMachine.headers["content-type"], /text\/plain/);
@@ -655,8 +675,57 @@ test("an apex client follows the homepage link to the live machine start guide",
   assert.equal(guide.headers["content-type"], "text/markdown; charset=utf-8");
   assert.equal(guide.body, readFileSync(new URL("../../client/public/start.md", import.meta.url), "utf8"));
   assert.match(guide.body, /GET https:\/\/samedaydesk\.com\/api\/tools\/ai-readiness/);
+  assert.match(guide.body, /\]\(https:\/\/samedaydesk\.com\/AUTH\.md\)/);
+  assert.match(guide.body, /\]\(https:\/\/samedaydesk\.com\/BILLING\.md\)/);
+  const sellerAuditExample = "https://agents.samedaydesk.com/commerce/seller-integrity-audit?method=GET&origin=https%3A%2F%2Fagents.samedaydesk.com&requireBazaar=true&requiredPaths=decision%2Coffers&route=%2Fcommerce%2Fpayment-offer-preflight";
+  assert.ok(guide.body.includes("](" + sellerAuditExample + ")"));
+  assert.ok(guide.body.includes("[seller-integrity-audit](https://agents.samedaydesk.com/commerce/seller-integrity-audit)"));
   const guideHead = await request(port, { method: "HEAD", path: "/start.md" });
   assert.equal(guideHead.status, 200);
   assert.equal(guideHead.body, "");
   assert.equal(Number(guideHead.headers["content-length"]), Buffer.byteLength(guide.body));
+});
+
+test("auth and billing guides and the well-known MCP alias share the apex declaration contract", async t => {
+  const app = express();
+  app.set("sdsCare", {});
+  mountApexDeclarations(app);
+  const { server, port } = await listen(app);
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const qa = { "X-Pilot-QA": "1", origin: "https://example.com" };
+  const auth = await request(port, { path: "/AUTH.md", headers: qa });
+  const billing = await request(port, { path: "/BILLING.md", headers: qa });
+  const registry = await request(port, { path: "/.well-known/mcp/server.json", headers: qa });
+
+  assert.match(auth.body, /https:\/\/samedaydesk\.com\/login/);
+  assert.match(auth.body, /https:\/\/samedaydesk\.com\/\.well-known\/mcp\.json/);
+  assert.match(billing.body, /https:\/\/samedaydesk\.com\/care\/buy\?offer=keep_it_working\), 100 USD a month/);
+  assert.equal(registry.json.remotes[0].url, "https://samedaydesk.com/mcp");
+
+  for (const [path, canonical, type] of [
+    ["/AUTH.md", auth, "text/markdown"],
+    ["/auth.md", auth, "text/markdown"],
+    ["/BILLING.md", billing, "text/markdown"],
+    ["/billing.md", billing, "text/markdown"],
+    ["/.well-known/mcp.json", registry, "application/json"],
+  ]) {
+    const get = await request(port, { path, headers: qa });
+    const head = await request(port, { method: "HEAD", path, headers: qa });
+    const options = await request(port, { method: "OPTIONS", path, headers: qa });
+    assert.equal(get.status, 200, path);
+    assert.equal(get.body, canonical.body, path);
+    assert.ok(get.headers["content-type"].startsWith(type), path);
+    assert.equal(head.status, 200, path);
+    assert.equal(head.body, "", path);
+    assert.equal(head.headers["content-length"], get.headers["content-length"], path);
+    assert.equal(options.status, 204, path);
+    assert.equal(options.body, "", path);
+    for (const response of [get, head, options]) {
+      assert.equal(response.headers["access-control-allow-origin"], "*", path);
+      assert.equal(response.headers["access-control-allow-methods"], "GET, HEAD, OPTIONS", path);
+      assert.ok(response.headerBytes < 6500, path);
+    }
+    t.diagnostic(JSON.stringify({ path, getBytes: get.headerBytes, headBytes: head.headerBytes, optionsBytes: options.headerBytes }));
+  }
+  assert.equal((await request(port, { path: "/.well-known/unlisted.json", headers: qa })).status, 404);
 });

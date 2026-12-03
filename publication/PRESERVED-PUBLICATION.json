@@ -4,9 +4,9 @@
   "completeRoot": true,
   "site": "sds",
   "source": {
-    "files": 460,
-    "bytes": 59910456,
-    "inventorySha256": "63c47716d97aa35b081bb5033692e3f4dd398847851b176719d4d2aa3ee0aaca"
+    "files": 462,
+    "bytes": 59912172,
+    "inventorySha256": "9eff8bfa0c1c2322b98dfb222dc5c5feff4a2a1cf34d6a34bda06405c7c5d652"
   },
   "members": [
     [
@@ -18,6 +18,16 @@
       "603435dfca216cef3eb7a0f5548d3475.txt",
       33,
       "2b7c4fe5bf976eaa36a07e849b2c27733ac5ffd31e65305df5871f8c51cde25f"
+    ],
+    [
+      "AUTH.md",
+      540,
+      "bc2a210224dea779479f616dcadcb18cd7ab1fd50a3c72f952c3b53faef95e72"
+    ],
+    [
+      "BILLING.md",
+      495,
+      "c44e1890af3db7656381c78fd6734d0d41fbd3c2cc54e16d3f892b9dbae86244"
     ],
     [
       "ai-visibility-audit.html",
@@ -1681,8 +1691,8 @@
     ],
     [
       "llms.txt",
-      2880,
-      "1e63250c7ab446a288ee301302e67976dafadc5223cea4a6e73d2e4b5e2b0665"
+      3026,
+      "e29018560ff81ca7d4e4b49d7a61e9744a3159d13015867130cc00496de41dd6"
     ],
     [
       "og.png",
@@ -2316,8 +2326,8 @@
     ],
     [
       "start.md",
-      1662,
-      "9812ff059204d2fe6bbeb2e930f6df044330fae391d99fef721ff57ef034cdfe"
+      2197,
+      "1f4a093e71178ec5c4249314b9651a853440781f954637ac56ca2261cf6eb866"
     ],
     [
       "tools/ai-crawler-checker.html",
@@ -2371,8 +2381,8 @@
     ]
   ],
   "expected": {
-    "files": 472,
-    "bytes": 61418722,
-    "inventorySha256": "bc97637c6b65d48863d7819ef22921cae064b7532d693c55182c76d0e83e951f"
+    "files": 474,
+    "bytes": 61420438,
+    "inventorySha256": "52ade2b22dcc5f6fa8e18da641b6dc13b9f3d99103289b6048ceb93bbecf1b7f"
   }
 }

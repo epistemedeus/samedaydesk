@@ -45,6 +45,7 @@ Send your task and email at https://samedaydesk.com/#task. Receive a written sco
 - [Agent card](https://samedaydesk.com/.well-known/agent-card.json)
 - [Public API documentation](https://samedaydesk.com/docs/x402-sdk/)
 - [Guides, research and free generators](https://samedaydesk.com/resources.html)
+- [Neomorphic Commons](https://neomorphic.io/commons/index.md). Browse troubleshooting notes and source links for agent and payment integrations.
 
 Ask the person before paying, or use a limit they set. Never retry a payment whose outcome is unknown. Keep passports, card numbers and passwords out of chat.
 

@@ -114,7 +114,7 @@ test("the real update command emits restored, paused and unknown machine files i
 test("received transitions reach every apex machine consumer without a restart", async (t) => {
   const root = mkdtempSync(resolve(tmpdir(), "gateway-consumers-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const path of ["server/lib", "server/routes", "server/config"]) cpSync(resolve(path), resolve(root, path), { recursive: true });
+  for (const path of ["server/lib", "server/routes", "server/config", "server/pricing.js", "server.json"]) cpSync(resolve(path), resolve(root, path), { recursive: true });
   for (const path of ["vendor", "tools", "data", "node_modules", "server/vendor"]) symlinkSync(resolve(path), resolve(root, path), "dir");
   mkdirSync(resolve(root, "server/scripts"), { recursive: true });
   mkdirSync(resolve(root, "client/public/discovery"), { recursive: true });
@@ -158,6 +158,7 @@ test("received transitions reach every apex machine consumer without a restart",
     assert.ok(skill.includes(expected.nextAction));
     assert.ok((await get("/.well-known/api-catalog")).includes(`Paid gateway MCP (${expected.state})`));
     assert.ok((await get("/llms.txt")).includes(gatewayGuideBlock(state)));
+    assert.equal((await get("/start.md")).includes("/commerce/seller-integrity-audit"), expected.callable);
     const route = routeJob({ type: "bounded_html_observation" }, { gatewayState: state });
     assert.equal(route.ok, expected.callable);
     assert.equal(route.executionAuthorized, false);
