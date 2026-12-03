@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
+import { withAgentWebMcp } from "./agent-webmcp-head.mjs";
 import { applyRouteShell, BUY_PATH, buyFirstRenderPath, publicFirstRenderPath, shellFilePath, SPA_ROUTE_SHELLS } from "../../server/lib/spa-route-shells.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -70,7 +71,7 @@ try {
     const fontsReady = shell.replace("</title>", `</title>\n${typeLinks}`);
     const filled = fontsReady.replace(rootSlot, () => `<div id="root">${html}</div>`).replace("</head>", `${head}</head>`);
     await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, filled);
+    await writeFile(target, withAgentWebMcp(filled, path));
   }
   if (!seen.has("/")) throw new Error("The public home render is required");
   // The offer marker selects hydration for the exact query that generated the HTML.
