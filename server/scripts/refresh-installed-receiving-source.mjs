@@ -47,7 +47,8 @@ const publicRepresentationCallers=['server.json','server/app.js','server/lib/ape
   'server/lib/apex-declarations.js','server/lib/declaration-paths.js','server/lib/spa-client.js',
   'server/lib/negotiated-public-pages.js','server/lib/public-page-markdown.js',
   'server/lib/agent-readiness/checks.js','server/lib/agent-readiness/discovery.js'];
-const commonsHelpCallers=['server/lib/apex-declarations.js','server/lib/commons-help.mjs','server/lib/mcp-tool-inventory.js',
+const commonsHelpCallers=['server/app.js','server/lib/apex-declarations.js','server/lib/commons-help.mjs',
+  'server/lib/mcp-http.js','server/lib/mcp-tool-inventory.js',
   'server/lib/caller-errors/caller-error-catalog.mjs','server/lib/caller-errors/caller-error-producer.mjs',
   'server/lib/caller-errors/samedaydesk.mjs',
   'server/routes/agent-readiness.js','server/routes/mcp.js','server/routes/x402-quote.js','tools/verify/lib/envelope.mjs',

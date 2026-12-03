@@ -264,6 +264,7 @@ router.post("/", async (req, res) => {
     return res.status(admission.status).json(admission.error);
   }
   const ctx = { clientKey: clientKey(req), care: req.app.get("sdsCare") };
+  const refused = new WeakMap();
   // Validate and bound the entire producer body before choosing any async tool.
   // Per-entry failures must not discard valid work from a legacy mixed batch.
   const out = (await Promise.all(admission.entries.map(async (message) => {
@@ -276,6 +277,7 @@ router.post("/", async (req, res) => {
       const entryContext = { ...ctx };
       const result = await handle(message.entry, entryContext);
       recordMcpProduced(req, message, result, entryContext.refusalReason);
+      if (result && entryContext.refusalReason) refused.set(result, entryContext.refusalReason);
       return message.kind === "notification" ? null : result;
     } catch {
       const error = errMsg(message.entry.id, -32603, "Internal error");
@@ -291,6 +293,10 @@ router.post("/", async (req, res) => {
     if (mountFailed) {
       mountHelp = true;
       void recordCallerError(req, "mcp", "mcp_initialize_failed", "mcp_initialize_result_missing");
+    } else if (refused.get(reply) === "unknown_tool") {
+      void recordCallerError(req, "mcp", "tool_not_found", "commons_list_tools");
+    } else if (refused.get(reply) === "tool_input") {
+      void recordCallerError(req, "mcp", "invalid_input", "commons_tool_arguments");
     } else {
       void recordCallerError(req, "mcp");
     }

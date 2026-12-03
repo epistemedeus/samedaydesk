@@ -1,6 +1,7 @@
 import express from "express";
 import { MCP_BODY_LIMIT, rejectedMcpAdmission } from "./mcp-admission.js";
 import { pulseMiddleware } from "./pulse.js";
+import { recordCallerError } from "./caller-errors/samedaydesk.mjs";
 
 export function mcpHeaders(req, res, next) {
   res.set({
@@ -35,5 +36,10 @@ export function mcpBodyError(error, req, res, next) {
   // This error occurs before the normal observer. Receive its safe decision
   // explicitly; never emit body-parser's raw body/message to console or HTML.
   pulseMiddleware(req, res, () => {});
+  if (parseError) {
+    void recordCallerError(req, "mcp", "bad_json", "commons_json_object");
+  } else {
+    void recordCallerError(req, "mcp");
+  }
   return res.status(status).json(req.mcpAdmission.error);
 }

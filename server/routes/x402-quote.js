@@ -14,6 +14,12 @@ export const QUOTE_URL = "https://agents.samedaydesk.com/extract?url=https%3A%2F
 const REUSE_MS = 30_000;
 const TIMEOUT_MS = 8_000;
 
+function sendQuote(req, res, result) {
+  // A failing upstream can be exposed in the JSON envelope with HTTP 200.
+  if (result.status >= 400 && result.status !== 402) void recordCallerError(req, "http");
+  return res.status(200).json(result);
+}
+
 function decode(header) {
   if (!header) return null;
   try {
@@ -29,7 +35,7 @@ export function createX402QuoteRouter({ fetchImpl = globalThis.fetch, now = () =
 
   router.get("/", async (req, res) => {
     res.set("Cache-Control", "no-store");
-    if (last && now() - last.at < REUSE_MS) return res.status(200).json(last.body);
+    if (last && now() - last.at < REUSE_MS) return sendQuote(req, res, last.body);
     try {
       const upstream = await fetchImpl(QUOTE_URL, { method: "GET", headers: { accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
       const text = await upstream.text();
@@ -49,7 +55,7 @@ export function createX402QuoteRouter({ fetchImpl = globalThis.fetch, now = () =
         body,
       };
       last = { at: now(), body: result };
-      return res.status(200).json(result);
+      return sendQuote(req, res, result);
     } catch (error) {
       void recordCallerError(req, "http", "gateway_unreachable", "unpaid_terms_unavailable");
       const problem = problemWithHelp({ type: "about:blank", title: "Unpaid payment terms unavailable", status: 502,
