@@ -94,3 +94,58 @@ test("SDS counts emitted HTTP and MCP failures once through the static K8 contra
   assert.equal(requests.length, events.length);
   for (const request of requests) assert.deepEqual(request, { method: "POST", redirect: "error", credentials: "omit" });
 });
+
+test("mounted MCP protocol help preserves RPC, privacy, budget, and recovery", async t => {
+  const { createSdsApp } = await import("../app.js");
+  const app = express();
+  const help = '<https://api.neomorphic.io/api/v1/knowledge/ku_cb768857c9c21381520e866b80f1aa60>; rel="help"';
+  const existing = '<https://samedaydesk.com/>; rel="canonical"';
+  app.use((req, res, next) => {
+    res.set("Link", req.get("X-Fixture-Link") === "duplicate" ? [existing, help] : existing);
+    if (req.get("X-Fixture-Link") === "over-budget") res.set("X-Fixture-Bytes", "x".repeat(3700));
+    next();
+  });
+  app.use(createSdsApp({ care: null }));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise(done => {
+    server.closeAllConnections();
+    server.close(done);
+  }));
+
+  const endpoint = "http://127.0.0.1:" + server.address().port + "/mcp";
+  const request = (body, version = "1999-01-01", fixture) => fetch(endpoint + "?cs=local-test-sentinel", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream",
+      "X-Pilot-QA": "1", "MCP-Protocol-Version": version, ...(fixture && { "X-Fixture-Link": fixture }) },
+    body,
+  });
+  const list = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" });
+  const refused = await request(list);
+  assert.equal(refused.status, 400);
+  assert.match(refused.headers.get("Content-Type"), /^application\/json\b/);
+  assert.equal(refused.headers.get("Cache-Control"), "no-store, private");
+  assert.equal(refused.headers.get("Referrer-Policy"), "no-referrer");
+  assert.equal(refused.headers.get("Link"), existing + ", " + help);
+  const text = await refused.text();
+  const { unsupportedProtocolMessage } = await import("../lib/mcp-admission.js");
+  assert.deepEqual(JSON.parse(text), {
+    jsonrpc: "2.0", id: null, error: { code: -32000, message: unsupportedProtocolMessage("1999-01-01") },
+  });
+  assert.ok(!text.includes("local-test-sentinel"));
+
+  const duplicate = await request(list, "1999-01-01", "duplicate");
+  assert.equal(duplicate.headers.get("Link"), existing + ", " + help);
+  assert.equal(await duplicate.text(), text);
+  const padded = await request(list, "1999-01-01", "over-budget");
+  assert.equal(padded.headers.get("Link"), existing);
+  assert.equal(await padded.text(), text);
+  const malformed = await request("{");
+  assert.equal(malformed.status, 400);
+  assert.equal(malformed.headers.get("Link"), existing);
+  assert.equal((await malformed.json()).error.code, -32700);
+  const corrected = await request(list, "2025-11-25");
+  assert.equal(corrected.status, 200);
+  assert.equal(corrected.headers.get("Link"), existing);
+  assert.ok((await corrected.json()).result.tools.length);
+});

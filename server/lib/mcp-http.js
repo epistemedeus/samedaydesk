@@ -1,5 +1,6 @@
 import express from "express";
-import { MCP_BODY_LIMIT, rejectedMcpAdmission } from "./mcp-admission.js";
+import { MCP_BODY_LIMIT, mcpAdmissionForRequest, rejectedMcpAdmission } from "./mcp-admission.js";
+import { appendMcpProtocolHelp } from "./commons-help.mjs";
 import { pulseMiddleware } from "./pulse.js";
 import { recordCallerError } from "./caller-errors/samedaydesk.mjs";
 
@@ -18,7 +19,18 @@ export function mcpHeaders(req, res, next) {
 
 // strict:false lets syntactically valid JSON primitives reach RPC validation;
 // they are invalid requests, not malformed JSON. Other API parsers stay strict.
-export const mcpJsonParser = express.json({ limit: MCP_BODY_LIMIT, strict: false });
+const parseMcpJson = express.json({ limit: MCP_BODY_LIMIT, strict: false });
+
+export function mcpJsonParser(req, res, next) {
+  parseMcpJson(req, res, error => {
+    if (error) return next(error);
+    if (req.method === "POST" && req.path === "/" && req.headers["mcp-protocol-version"] !== undefined) {
+      // The observer and router consume this same cached transport admission.
+      appendMcpProtocolHelp(res, mcpAdmissionForRequest(req));
+    }
+    next();
+  });
+}
 
 export function mcpBodyError(error, req, res, next) {
   // Mounted directly after the MCP parser: also receive decompression/read

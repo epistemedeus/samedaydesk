@@ -245,7 +245,7 @@
     "server/lib/managed-watch/store-pg.mjs": "12b9ca0702a342a1e132acac93d8135c74e424c584bf83ac995d47845e12beb0",
     "server/lib/managed-watch/worker-main.mjs": "475fcb4e2c2c2d0a19fcf2b7ac253e403601ee79a06c745c99d93e8616372c1f",
     "server/lib/mcp-admission.js": "b8e6d52564baf55db8d6d84ae189dfaa779c2ce8946ae14222f42d8e85762d74",
-    "server/lib/mcp-http.js": "798dca1e8313a40224c34f214fa83dfafcb5267f50dd7d27466262c4038c6ae7",
+    "server/lib/mcp-http.js": "b94d43998780429348de9697c7ba955b4612d364f7003a8bb0e6618f2660bd85",
     "server/lib/mcp-tool-inventory.js": "a0fece0a8c40a9e3399a1253c84f455577a17db9ba361da14db65e3c8c8ed40c",
     "server/lib/neomorphic-contributor-journey-mount.js": "799fe5d4d0fbcd62a80f23bd053902b236b63d6f3eee61bd501c4b2a08731157",
     "server/lib/neomorphic-opportunity-mount.js": "ae97f69cbe092cc06cc846abd32bf2cf79e803ec0502abb0582bbca64d4c5043",
@@ -1586,7 +1586,7 @@
     "server.json": "003dd67df459d7a681fc8dd8735c6034e63e0620261ea273235bde96c8d59f90",
     "server/lib/negotiated-public-pages.js": "84551f01b4c945399f07ecc1a6bdf65a053ecf4c6d9cf37d27b4cb1a862d425c",
     "server/lib/public-page-markdown.js": "9a5ebe909ac8e1257825e2a6c4c9826ad620c2b0c46c37cb8a8644f2613380f5",
-    "server/lib/commons-help.mjs": "edb4fbef16a29fdaec6b46cb442d0c4eeb3c87cd0c3e54191f6f74a182ab17d8",
+    "server/lib/commons-help.mjs": "8912f6266c8935a5d2578806a836895599e0c8bd5017dcdacaffea8b1b912265",
     "tools/verify/lib/envelope.mjs": "84dd0c4b4ee45beaa509fcc5e55d64afb3b41360bd9a1331db813d5f931ca22c",
     "vendor/commons-contract/SOURCE.json": "0de59c10c9e4618331682487d54d10c1d71b7818c7941fcb8c134e1d9506acc9",
     "vendor/commons-contract/problem.mjs": "060291f93a8ba8beb002e31e9177b321b6517977836b1b3f13df4603bc31b908",
@@ -2020,6 +2020,11 @@
       "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:003c3f8fd6d46a8e662b104e169acfda2536efde1258de6a38efdff9f8b7b975"
+    },
+    {
+      "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:1d5a930d2a7182630a5d8ac69bed541f547ad3c31071825343be9fc5f0a18adb"
     }
   ]
 }
