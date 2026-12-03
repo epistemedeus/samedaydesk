@@ -40,6 +40,7 @@ const SUMMARIES = {
   partial: "Partial check",
   failed: "Check found a failure",
   unknown: "Check details to review",
+  unassessed: "Check could not be assessed",
 };
 
 function summary(card) {
@@ -75,6 +76,16 @@ ${listing(directory.x402, "Payment requests")}
 ${catalogLinks(directory.catalog)}`);
 }
 
+function followUpHtml(followUp) {
+  if (!followUp) return "";
+  const action = followUp.nextAction
+    ? `<p><a href="${esc(followUp.nextAction.href)}">${esc(followUp.nextAction.label)}</a></p>`
+    : "";
+  const references = followUp.references.map(({ href, label }) =>
+    `<li><a href="${esc(href)}">${esc(label)}</a></li>`).join("");
+  return `<h2>Next checks</h2>${action}<ul>${references}</ul>`;
+}
+
 export function renderScorecardHtml(card) {
   const badge = `${detailPath(card)}/badge.svg`;
   const badgeAlt = `${badgeLabel(card)} · ${badgeMessage(card)}`;
@@ -91,6 +102,7 @@ export function renderScorecardHtml(card) {
 <p>${esc(intro)}</p>
 <p><img alt="${esc(badgeAlt)}" src="${esc(badge)}"></p>
 <p><a href="${esc(detailPath(card))}?format=json">Read the JSON record</a></p>
+${followUpHtml(card.followUp)}
 <details><summary>Copy README badge</summary><p><code>${esc(copyBadge)}</code></p></details>
 <details><summary>Technical details</summary>
 <p>${esc(versions.filter(Boolean).join(" · "))}</p>
