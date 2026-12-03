@@ -1,6 +1,7 @@
 import { availableCatalogOffers } from "./catalog.js";
+import { failureFollowUp } from "./follow-up.js";
 import { CRAWL_SOURCE, PRESENCE_CATALOG, PRESENCE_MCP, mcpSubjectKey, publicSource, x402SubjectKey } from "./records.js";
-import { publicObservation, publicRoute, publicTime } from "./privacy.js";
+import { isUnassessed, publicObservation, publicRoute, publicTime } from "./privacy.js";
 import { isX402Host } from "./subjects.js";
 
 export const STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
@@ -18,7 +19,7 @@ const SOURCE_METHODS = {
 };
 
 function isFailed(item) {
-  return item.failed === true || FAILURES.has(item.status) || FAILURES.has(item.registryStatus);
+  return !isUnassessed(item) && (item.failed === true || FAILURES.has(item.status) || FAILURES.has(item.registryStatus));
 }
 
 function dateState(dates, now, staleAfterMs) {
@@ -80,7 +81,7 @@ export function buildScorecard(kind, subject, records, { now = Date.now(), stale
   const dates = records.map((record) => publicTime(record.checkedAt));
   const sources = [...new Set(records.map((record) => publicSource(record.source)).filter(Boolean))];
   const observations = records.flatMap((record, i) => (record.observations ?? []).flatMap((raw) => {
-    const observation = publicObservation(raw);
+    const observation = publicObservation(raw, isUnassessed(record));
     if (!observation) return [];
     const checkedAt = kind === "mcp" ? dates[i] : observation.lastVerified ?? null;
     const source = publicSource(record.source);
@@ -94,14 +95,20 @@ export function buildScorecard(kind, subject, records, { now = Date.now(), stale
     flags.push("An HTTP status needs a matching response check.");
   }
   if (kind === "mcp" && records.length > 1) flags.push("Read each MCP capture on its own date.");
-  const facts = kind === "mcp" ? mcpEvidence(observations, flags) : x402Evidence(observations, records, flags);
+  const assessed = observations.filter((item) => !isUnassessed(item));
+  const hasUnassessed = observations.some(isUnassessed) || records.some(isUnassessed);
+  if (hasUnassessed) flags.push("Some responses could not be assessed.");
+  const facts = kind === "mcp" ? mcpEvidence(assessed, flags) : x402Evidence(assessed, records, flags);
   const relevantDates = [...dates, ...observations.map((item) => item.checkedAt).filter(Boolean)];
   const freshness = dateState(relevantDates, now, staleAfterMs);
   const knownDates = [...new Set(relevantDates.filter((date) => date && Date.parse(date) <= now))].sort((a, b) => Date.parse(a) - Date.parse(b));
-  const failed = records.some((record) => isFailed(record) || (record.observations ?? []).some((item) => item && isFailed(item)));
-  const completeness = !records.length ? "unknown" : flags.length ? "incomplete" : "complete";
+  const failed = records.some((record) => !isUnassessed(record) &&
+    (isFailed(record) || (record.observations ?? []).some((item) => item && isFailed(item))));
+  const unassessed = hasUnassessed && assessed.length === 0 && !failed;
+  const completeness = !records.length || unassessed ? "unknown" : flags.length ? "incomplete" : "complete";
   let status = "checked";
   if (failed) status = "failed";
+  else if (unassessed) status = "unassessed";
   else if (freshness === "stale") status = "stale";
   else if (freshness === "unknown") status = "unknown";
   else if (completeness === "incomplete") status = "partial";
@@ -123,6 +130,7 @@ export function buildScorecard(kind, subject, records, { now = Date.now(), stale
     registrySchema: facts.registrySchema ?? null,
     wellKnownPaths: facts.paths ?? [],
     observations, sources,
+    ...(failed ? { followUp: failureFollowUp(kind, assessed.filter(isFailed)) } : {}),
     limitations: [...flags, ...facts.notes],
     catalog: availableCatalogOffers(env),
     evidenceOwner: "SameDayDesk",

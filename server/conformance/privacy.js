@@ -37,7 +37,13 @@ function version(value) {
   return typeof value === "string" && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(value) ? value : null;
 }
 
-export function publicObservation(item) {
+export function isUnassessed(item) {
+  return item?.code === "not_assessed" ||
+    item?.assessment === "not_assessed" || item?.assessment === "unreachable" ||
+    item?.status === "unassessed" || item?.registryStatus === "unassessed";
+}
+
+export function publicObservation(item, unassessedCapture = false) {
   if (!item || typeof item !== "object") return null;
   const method = METHODS.has(item.method) ? item.method : null;
   const route = publicRoute(item.route);
@@ -45,9 +51,13 @@ export function publicObservation(item) {
   if (!id) return null;
   const facts = { id, method };
   if (route) facts.route = route;
-  if (item.registryStatus != null) facts.registryStatus = STATUS.has(item.registryStatus) ? item.registryStatus : "unknown";
-  if (item.status != null) facts.status = STATUS.has(item.status) ? item.status : "unknown";
-  if (item.failed === true) facts.failed = true;
+  if (unassessedCapture || isUnassessed(item)) {
+    facts.status = "unassessed";
+  } else {
+    if (item.registryStatus != null) facts.registryStatus = STATUS.has(item.registryStatus) ? item.registryStatus : "unknown";
+    if (item.status != null) facts.status = STATUS.has(item.status) ? item.status : "unknown";
+    if (item.failed === true) facts.failed = true;
+  }
   for (const key of ["openapiPresent", "unpaid402OutputSchemaPresent"]) {
     if (typeof item[key] === "boolean") facts[key] = item[key];
   }
