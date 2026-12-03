@@ -122,10 +122,10 @@ export function BuyCare() {
       </dl>
       {query.get("left") === "1" && <p role="status">You left checkout. Continue there to finish.</p>}
       {error && <p role="alert">{error}</p>}
-      <button type="button" disabled={busy} onClick={() => void buy()}>
+      <button type="button" className={styles.pay} disabled={busy} onClick={() => void buy()}>
         {busy ? "Opening checkout" : `Continue to pay ${offer.price} USD`}
       </button>
-      {methods.includes("base_usdc") && <div className={styles.form}>
+      {methods.includes("base_usdc") && <div className={`${styles.form} ${styles.alternate}`}>
         <label>Receipt email<input type="email" maxLength={254} value={invoiceEmail} onChange={event => setInvoiceEmail(event.target.value)} /></label>
         <button type="button" disabled={busy || !invoiceEmail} onClick={() => void payByInvoice("base_usdc")}>Pay with USDC</button>
       </div>}
