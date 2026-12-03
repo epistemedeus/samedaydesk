@@ -15,8 +15,10 @@ const read=name=>readFile(path.join(root,name));
 // The same predecessor is idempotent; ordinary refresh adds no new descriptor.
 const args=process.argv.slice(2), predecessorRefs=[];
 let joinMeasurement=false, joinCareSchema=false, joinTraffic=false, joinReadiness=false, joinFirstUse=false, joinDirectory=false, joinPublicRepresentations=false, joinCommonsHelp=false;
+let joinContributorIngress=false;
 while(args.length){
   const option=args.shift();
+  if(option==='--join-contributor-ingress'){joinContributorIngress=true;continue;}
   if(option==='--join-commons-help'){joinCommonsHelp=true;continue;}
   if(option==='--join-public-representations'){joinPublicRepresentations=true;continue;}
   if(option==='--join-directory-checks'){joinDirectory=true;continue;}
@@ -34,6 +36,7 @@ while(args.length){
 // The full exporter still refuses every other drifted pin member.
 const measurementRuntime=['package.json','server/lib/pulse.js','server/lib/pulse-store/free-tool-outcomes.js','server/lib/pulse-store/schema.js','server/lib/pulse-store/supabase-adapter.js','server/lib/pulse-store/wal-schema.js','server/routes/tools.js','supabase/migrations/0010_pulse_free_tool_outcomes.sql'];
 const trafficRuntime=['server/lib/commerce-journey.js','server/routes/pulse.js','server/lib/traffic-context.mjs','server/lib/traffic-ingress.mjs','server/lib/crawler-ranges.json'];
+const contributorIngress=['server/lib/contributor-managed-mount.js','server/lib/contributor-native-ingress.js'];
 const careRuntime=['server/lib/care-database.js','server/lib/care-store.js','server/lib/commerce-journey.js','server/lib/mail-events.js','server/lib/task-quotes.js','server/lib/task-requests.js'];
 const readinessCallers=['server/app.js','server/lib/commerce-journey.js','server/lib/fixpack-artifact.js','server/lib/free-check-v2/http.js','server/lib/free-check-v2/probe.js','server/lib/free-check-v2/rules.js','server/routes/mcp.js','server/routes/scan.js','server/routes/tools.js'];
 const firstUseCallers=['client/src/data/firstUsePage.mjs','server/app.js',
@@ -91,9 +94,13 @@ const next={...pin.files};
 const hostOwned=new Set(['server/app.js','server/lib/hosted-wallet-market-mount.js','server/lib/neomorphic-contributor-journey-mount.js','server/lib/contributor-desk-assets.js',
   'server/lib/contributor-https-qualification.js','server/scripts/verify-contributor-install.mjs',
   'server/scripts/resolve-contributor-source.mjs','server/scripts/refresh-installed-receiving-source.mjs']);
-if(joinMeasurement||joinCareSchema||joinTraffic||joinReadiness||joinFirstUse||joinDirectory||joinPublicRepresentations||joinCommonsHelp){
-  if([joinMeasurement,joinCareSchema,joinTraffic,joinReadiness,joinFirstUse,joinDirectory,joinPublicRepresentations,joinCommonsHelp].filter(Boolean).length>1)throw Error('select one explicit host runtime scope');
-  const joined=joinCommonsHelp?commonsHelpCallers:joinPublicRepresentations?publicRepresentationCallers:joinDirectory?directoryCallers:joinFirstUse?firstUseCallers:joinReadiness?readinessCallers:joinTraffic?trafficRuntime:joinCareSchema?careRuntime:measurementRuntime;
+const hostScopes=[[joinMeasurement,measurementRuntime],[joinCareSchema,careRuntime],[joinTraffic,trafficRuntime],
+  [joinReadiness,readinessCallers],[joinFirstUse,firstUseCallers],[joinDirectory,directoryCallers],
+  [joinPublicRepresentations,publicRepresentationCallers],[joinCommonsHelp,commonsHelpCallers],[joinContributorIngress,contributorIngress]];
+const selectedScopes=hostScopes.filter(([selected])=>selected);
+if(selectedScopes.length){
+  if(selectedScopes.length>1)throw Error('select one explicit host runtime scope');
+  const [[,joined]]=selectedScopes;
   const refreshable=new Set(joinMeasurement?[...hostOwned,...measurementRuntime]:[...joined,'server/scripts/refresh-installed-receiving-source.mjs']);
   for(const [name,expected] of Object.entries(pin.files)){
     if(refreshable.has(name))continue;
