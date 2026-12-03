@@ -69,6 +69,43 @@ test('the exact source and built output are accepted in a Gitless tree', t => {
   assert.equal(result.stderr, '');
 });
 
+test('the unconfigured managed publisher consumes the complete seal without npm', t => {
+  const sandbox = makeSandbox(t);
+  const result = spawnSync(process.execPath, [publisher], {
+    cwd: sandbox, encoding: 'utf8', env: { PATH: '', NODE_ENV: 'production' },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), JSON.parse(runPublisher(sandbox, '--verify').stdout));
+});
+
+test('configured browser inputs keep the managed install and build in order', t => {
+  const sandbox = makeSandbox(t);
+  const bin = path.join(sandbox, 'bin');
+  const calls = path.join(sandbox, 'npm-calls.jsonl');
+  mkdirSync(bin);
+  writeFileSync(path.join(bin, 'npm'), `#!${process.execPath}
+import { appendFileSync } from 'node:fs';
+appendFileSync(process.env.CALLS, JSON.stringify(process.argv.slice(2)) + String.fromCharCode(10));
+`, { mode: 0o700 });
+  const env = { PATH: bin, CALLS: calls, NODE_ENV: 'production' };
+  const expected = [
+    ['--prefix', 'client', 'ci', '--include=dev', '--no-audit', '--no-fund'],
+    ['--prefix', 'client', 'run', 'build'],
+  ];
+  const fromEnvironment = spawnSync(process.execPath, [publisher], {
+    cwd: sandbox, encoding: 'utf8', env: { ...env, VITE_POSTHOG_KEY: 'fixture-public-input' },
+  });
+  assert.equal(fromEnvironment.status, 0, fromEnvironment.stderr);
+  assert.equal(JSON.parse(fromEnvironment.stdout).viteInvoked, true);
+  assert.deepEqual(readFileSync(calls, 'utf8').trim().split('\n').map(JSON.parse), expected);
+
+  writeFileSync(path.join(sandbox, 'client/.env.production.local'), 'VITE_POSTHOG_KEY=fixture-public-input\n');
+  const fromDotenv = spawnSync(process.execPath, [publisher], { cwd: sandbox, encoding: 'utf8', env });
+  assert.equal(fromDotenv.status, 0, fromDotenv.stderr);
+  assert.equal(JSON.parse(fromDotenv.stdout).viteInvoked, true);
+  assert.deepEqual(readFileSync(calls, 'utf8').trim().split('\n').map(JSON.parse), [...expected, ...expected]);
+});
+
 test('the managed publisher refuses a source-only copy edit before compilation', t => {
   const sandbox = makeSandbox(t);
   const name = 'client/public/skillguard.html';

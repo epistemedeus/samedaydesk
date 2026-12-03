@@ -156,6 +156,14 @@ async function recordPublication() {
   }, null, 2) + '\n');
 }
 
+function hasBrowserBuildInputs() {
+  if (PUBLIC_BUILD_ENV.some(name => Boolean(process.env[name]))) return true;
+  // Vite can also receive public values from a local production-mode dotenv file.
+  if (['.env', '.env.local', '.env.production', '.env.production.local']
+    .some(name => lstatSync(path.join('client', name), { throwIfNoEntry: false }))) return true;
+  return Boolean(process.env.NODE_ENV && process.env.NODE_ENV !== 'production');
+}
+
 async function buildManagedClient(sealed) {
   await buildPreservingArt(() => {
     runNpm(['--prefix', 'client', 'ci', '--include=dev', '--no-audit', '--no-fund'], process.env);
@@ -186,8 +194,11 @@ if (import.meta.main) {
       await buildForReceipt();
     }
     const sealed = verifyReceipt();
-    const dist = mode ? sealed.dist : await buildManagedClient(sealed);
-    const viteInvoked = mode !== '--verify';
+    // With no browser overrides, consume the authenticated complete client tree.
+    // Configured browser values retain the normal managed build path.
+    const rebuild = !mode && hasBrowserBuildInputs();
+    const dist = rebuild ? await buildManagedClient(sealed) : sealed.dist;
+    const viteInvoked = rebuild || mode === '--record' || mode === '--reproduce';
     console.log(JSON.stringify({
       ok: true,
       viteInvoked,
