@@ -10,7 +10,7 @@
 }
 /* Phones: the hero is as tall as its content, so the offer follows without an empty screen. */
 @media (max-width: 719px) {
-  .hero { min-height: auto; padding-bottom: var(--space-xl); }
+  .hero { min-height: auto; padding-top: calc(var(--nav-h) + var(--space-m)); padding-bottom: var(--space-m); }
 }
 /* AA contrast scrim over the energy surface so hero copy always passes contrast */
 .scrim {

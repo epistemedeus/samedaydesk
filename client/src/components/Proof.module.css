@@ -105,3 +105,14 @@
 .switch[aria-pressed="true"] .knob::after { translate: 1rem 0; }
 .switch:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .knob, .knob::after { transition: none; } }
+
+/* Phones: the before and after on a closer ticket. */
+@media (max-width: 819px) {
+  .head { margin-bottom: var(--space-m); }
+  .ticket { padding: var(--space-m) 1.1rem; gap: var(--space-xs); }
+  .snippet { font-size: var(--step-0); }
+  .arrow .track { width: 48px; }
+}
+@media (max-width: 719px) {
+  .section { padding-block: var(--space-m); }
+}

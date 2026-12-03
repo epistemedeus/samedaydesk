@@ -1,9 +1,58 @@
 import clsx from "clsx";
+import { useEffect, useState } from "react";
 import { CATEGORIES, CUSTOM, PAYMENT_LINKS } from "../lib/services";
 import MagneticButton from "./MagneticButton";
 import TaskForm from "./TaskForm";
 import { track } from "../lib/posthog";
 import styles from "./Services.module.css";
+
+/** On phones a card shows its name, price, outcome and Buy button; the rest opens in place. Wider screens show it all. */
+function useFold(hash?: string) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!hash) return;
+    const check = () => { if (location.hash === hash) setOpen(true); };
+    check();
+    addEventListener("hashchange", check);
+    return () => removeEventListener("hashchange", check);
+  }, [hash]);
+  return [open, () => setOpen((v) => !v)] as const;
+}
+
+function MoreToggle({ open, controls, onToggle, children }: { open: boolean; controls: string; onToggle: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" className={styles.moreToggle} aria-expanded={open} aria-controls={controls} onClick={onToggle}>
+      <span>{children}</span><span className={styles.moreMark} aria-hidden="true">{open ? "\u2212" : "+"}</span>
+    </button>
+  );
+}
+
+function OfferMore({ slug, children }: { slug: string; children: React.ReactNode }) {
+  const [open, toggle] = useFold();
+  const id = `offer-more-${slug}`;
+  return (
+    <>
+      <MoreToggle open={open} controls={id} onToggle={toggle}>What you get</MoreToggle>
+      <div id={id} className={clsx(styles.more, open && styles.moreOpen)}>{children}</div>
+    </>
+  );
+}
+
+function CustomTask() {
+  const [open, toggle] = useFold("#task");
+  return (
+    <div id="task" className={styles.custom}>
+      <div className={styles.customText}>
+        <h3 className={styles.customName}>{CUSTOM.name}</h3>
+        <p className={styles.customBlurb}>{CUSTOM.blurb}</p>
+        <MoreToggle open={open} controls="task-form" onToggle={toggle}>Describe the task</MoreToggle>
+      </div>
+      <div id="task-form" className={clsx(styles.more, open && styles.moreOpen)}>
+        <TaskForm />
+      </div>
+    </div>
+  );
+}
 
 export default function Services() {
   return (
@@ -55,19 +104,21 @@ export default function Services() {
                       </div>
 
                       <p className={styles.outcome}>{o.outcome}</p>
-                      <p className={styles.scene}>{o.scene}</p>
+                      <OfferMore slug={o.slug}>
+                        <p className={styles.scene}>{o.scene}</p>
 
-                      <ul className={styles.includes} aria-label="You receive">
-                        {o.receive.map((i) => (
-                          <li key={i}><span className={styles.check} aria-hidden="true">›</span> {i}</li>
-                        ))}
-                      </ul>
+                        <ul className={styles.includes} aria-label="You receive">
+                          {o.receive.map((i) => (
+                            <li key={i}><span className={styles.check} aria-hidden="true">›</span> {i}</li>
+                          ))}
+                        </ul>
 
-                      <details className={styles.tech}>
-                        <summary className="mono">Technical details · {o.name}</summary>
-                        <p>{o.blurb}</p>
-                        <ul>{o.includes.map((i) => <li key={i}>{i}</li>)}</ul>
-                      </details>
+                        <details className={styles.tech}>
+                          <summary className="mono">Technical details · {o.name}</summary>
+                          <p>{o.blurb}</p>
+                          <ul>{o.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+                        </details>
+                      </OfferMore>
 
                       <MagneticButton
                         {...go}
@@ -87,13 +138,7 @@ export default function Services() {
           ))}
         </div>
 
-        <div id="task" className={styles.custom}>
-          <div className={styles.customText}>
-            <h3 className={styles.customName}>{CUSTOM.name}</h3>
-            <p className={styles.customBlurb}>{CUSTOM.blurb}</p>
-          </div>
-          <TaskForm />
-        </div>
+        <CustomTask />
       </div>
     </section>
   );
