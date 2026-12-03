@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { getSupabase, authedFetch } from "../lib/supabase";
-import { CATEGORIES, FIRST_USE_REPORT_SLUG, careCheckoutFromAccount } from "../lib/services";
+import { CATEGORIES, FIRST_USE_REPORT_SLUG, PAYMENT_LINKS, careCheckoutFromAccount, isClaimedCareOffer } from "../lib/services";
 import { authHandoff } from "../lib/authHandoff";
 import styles from "./Dashboard.module.css";
 
@@ -91,7 +91,7 @@ export default function Dashboard() {
             <p className={styles.empty}>No orders yet. Pick a service to send your first task.</p>
             <div className={styles.quick}>
               {CATEGORIES.flatMap((c) => c.offers).map((o) => (
-                <Link key={o.slug} to={careCheckoutFromAccount(o.slug) || `/checkout?offer=${o.slug}`} className={styles.quickItem} viewTransition>
+                <Link key={o.slug} to={isClaimedCareOffer(o.slug) ? PAYMENT_LINKS[o.slug] : careCheckoutFromAccount(o.slug) || `/checkout?offer=${o.slug}`} className={styles.quickItem} viewTransition>
                   {o.name} <span className="mono lime">{o.price} USD</span>
                 </Link>
               ))}

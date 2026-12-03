@@ -17,7 +17,7 @@ export const FIRST_USE_SHELL = Object.freeze({
         fixed it and added our cases to the project's own tests.
       </p>
       <ul>
-        <li><a href="https://samedaydesk.com/checkout?offer=agent_first_use_report">Order the report, 49 USD</a></li>
+        <li><a href="https://samedaydesk.com/care/buy?offer=agent_first_use_report">Order the report, 49 USD</a></li>
         <li><a href="https://github.com/VishAlgoDev/praman-desk/issues/1">The sample report, in public</a></li>
         <li><a href="https://samedaydesk.com/x402/seller-conformance">One-route seller report</a></li>
       </ul>

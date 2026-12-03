@@ -4,6 +4,7 @@ import { fulfillFromIntent } from "../lib/fulfill.js";
 import { holdAccountOrderFromCharge, isAccountChargeHoldEvent } from "../lib/account-charge-hold.js";
 import { notifyAdmin, sendReceipt } from "../lib/notify.js";
 import { belongsToAnotherRun } from "../lib/release-run.js";
+import { isOrderId } from "../lib/care-contract.js";
 import {
   configuredNeomorphicSellerConformancePaymentLinkId,
   expiredNeomorphicSellerRepairAttribution,
@@ -59,6 +60,13 @@ export function createStripeWebhookRouter({
     try {
       if (care && await care.eventIsCare(event)) {
         return res.json({ received: true });
+      }
+      const meta = event.data?.object?.metadata;
+      if ((event.type?.startsWith("checkout.session.") || event.type === "payment_intent.succeeded") &&
+          isOrderId(meta?.sds_care_order) && typeof meta.sds_care_integration === "string") {
+        // Keep this signed guest event on its original rail if Care is down or
+        // the order isn't readable yet. Never fall through to hosted fulfillment.
+        return res.status(503).json({ error: "Checkout receiving is temporarily unavailable" });
       }
       if (event.type === "payment_intent.succeeded") {
         await fulfill(event.data.object);

@@ -17,7 +17,10 @@ if (customer.livemode !== false || !customer.test_clock || customer.metadata.rel
   throw new Error("Clock customer does not belong to this test run");
 }
 const create = stripe.checkout.sessions.create.bind(stripe.checkout.sessions);
-stripe.checkout.sessions.create = (args, options) => create({ ...args, customer: customer.id }, options);
+stripe.checkout.sessions.create = (args, options) => create(
+  args.mode === "subscription" ? { ...args, customer: customer.id } : args,
+  options,
+);
 const care = createCareService({ store: openCareStore(), stripe, secret: env.SDS_CARE_ACCESS_SECRET,
   origin: env.SDS_CARE_ORIGIN, live: false, portalConfiguration: env.SDS_CARE_PORTAL_CONFIGURATION,
   releaseRun: env.RELEASE_RUN });

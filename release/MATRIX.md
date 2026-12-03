@@ -84,6 +84,9 @@ records; both must confirm Base. A refused archive read stops the rebuild withou
 | machine_payment_route | 499 USD | passed | passed | |
 | agent_storefront | 999 USD | passed | passed | |
 | keep_it_working | 100 USD a month | passed | passed | renewal and cancellation cases to add |
+| agent_workflow | 149 USD | local fixture | pending Stripe TEST | Guest Checkout, then verified-email claim and brief |
+| agent_mcp_server | 349 USD | local fixture | pending Stripe TEST | Guest Checkout, then verified-email claim and brief |
+| agent_first_use_report | 49 USD | local fixture | pending Stripe TEST | Guest Checkout, then verified-email claim and report task |
 | task quote | set per quote | not in harness | not in harness | payment link from `issue-task-quote.mjs`; add an adapter case |
 | x402 seller report | 490 USD | not in harness | not in harness | payment link (`SDS_TEST_SELLER_CONFORMANCE_LINK`); add a case |
 | account checkout (`/checkout`) | per product | not in harness | not in harness | PaymentIntent fulfilment; map each product |

@@ -114,3 +114,21 @@ policies on hosted_orders. Browser/PUBLIC privileges must remain absent. This is
 an additional migration obligation for the next cut; no live upgrade is performed
 by the lane. The already frozen source, SQL hash and b317eff host qualification
 remain unchanged. Root reviews the exact successor SQL before any next deployment.
+
+## Guest checkout upgrade for an existing Care schema
+
+Generate the scoped upgrade for review and apply it as the existing migration
+owner before publishing the guest Buy links:
+
+```sh
+node server/scripts/care-enrollment.mjs --guest-upgrade samedaydesk_care > care-guest-upgrade.sql
+```
+
+The transaction expands the existing `care_orders` offer and amount check for
+the 149 USD job, 349 USD offer and 49 USD report. Existing amounts and grants
+remain in force. Keep `0023_skill_watch_periods.sql` ahead of this upgrade.
+Guest Checkout requires the existing server-side Supabase Auth configuration.
+The browser uses the existing Supabase PKCE email link and returns to
+`/care/intake`. Confirm that redirect and email delivery in the intended Supabase
+project before release. The signed-in account receives its existing delivery row
+after payment and verified email claim. The brief releases that row for fulfillment.

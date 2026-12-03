@@ -1,17 +1,25 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { AGENT_FIRST_USE_REPORT, getOffer } from "../pricing.js";
 
 const immutable = (value) => Object.freeze(value);
+function claimedOffer(slug, title) {
+  return immutable({ title, cents: getOffer(slug).amount, mode: "payment", accountClaim: true });
+}
 export const CHECKOUT_BRANDING = immutable({ display_name: "SameDayDesk" });
 export const CARE_OFFERS = immutable({
   agent_front_door: immutable({ title: "One line for your customers' AI", cents: 24900, mode: "payment" }),
   machine_payment_route: immutable({ title: "Get paid by AI agents", cents: 49900, mode: "payment" }),
   agent_storefront: immutable({ title: "A shop AI agents can buy from", cents: 99900, mode: "payment" }),
   keep_it_working: immutable({ title: "Keep it working", cents: 10000, mode: "subscription" }),
+  agent_workflow: claimedOffer("agent_workflow", "Hand one job to AI"),
+  agent_mcp_server: claimedOffer("agent_mcp_server", "Put your app inside ChatGPT and Claude"),
+  [AGENT_FIRST_USE_REPORT]: claimedOffer(AGENT_FIRST_USE_REPORT, getOffer(AGENT_FIRST_USE_REPORT).label),
 });
 // Watch is sold through its existing catalog link and requires repository intake.
 export const watchOffer=immutable({id:"legacy_skill_watch",title:"SkillGuard Watch",cents:1200,interval:"month",mode:"subscription"});
 export const careServiceOffer = key => key === watchOffer.id
   ? watchOffer : Object.hasOwn(CARE_OFFERS,key) ? CARE_OFFERS[key] : null;
+export const careOfferClaimsAccount = key => careServiceOffer(key)?.accountClaim === true;
 // Receipt projection only. Catalog and stored payment obligations are unchanged.
 export function careReceiptAmount(order) {
   if (order.checkout_rail !== "usdc") return { amountCents: order.amount_cents, currency: "USD" };
@@ -79,6 +87,7 @@ export function checkoutArgs(order, secret, releaseRun = null) {
   const offer = CARE_OFFERS[order.offer];
   if (!offer || offer.cents !== order.amount_cents) throw new Error("Stored care offer changed");
   const metadata = { sds_care_order: order.id, journey_session: order.journey_session || order.id,
+    ...(offer.accountClaim && { sds_care_integration: order.integration_id }),
     ...(releaseRun ? { release_run: releaseRun } : {}) };
   return {
     mode: offer.mode,
@@ -94,6 +103,7 @@ export function checkoutArgs(order, secret, releaseRun = null) {
       },
     }],
     adaptive_pricing: { enabled: false },
+    ...(offer.accountClaim && { customer_creation: "always" }),
     ...(offer.mode === "subscription" ? { subscription_data: { metadata } } : { payment_intent_data: { metadata } }),
     success_url: careLink(order, secret),
     cancel_url: `${order.checkout_origin}/care/buy?offer=${order.offer}&left=1`,
@@ -128,7 +138,10 @@ export function checkedSession(order, session) {
   if (!expected || order.amount_cents !== expected.cents || session?.livemode !== order.live_mode ||
       session.client_reference_id !== order.id || session.metadata?.sds_care_order !== order.id ||
       session.mode !== expected.mode || session.amount_total !== order.amount_cents || session.currency !== "usd" ||
-      !providerId(session.id, "cs") || (order.session_id && order.session_id !== session.id)) {
+      !providerId(session.id, "cs") || (order.session_id && order.session_id !== session.id) ||
+      (expected.accountClaim && (session.metadata?.sds_care_integration !== order.integration_id ||
+        (order.customer_id && providerId(session.customer, "cus") !== order.customer_id) ||
+        (order.payment_intent_id && providerId(session.payment_intent, "pi") !== order.payment_intent_id)))) {
     throw new CareError(409, "This Checkout does not match the order.");
   }
   return session;

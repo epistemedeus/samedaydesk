@@ -4,7 +4,7 @@ import { StaticRouter } from "react-router-dom";
 import App from "./App";
 import { ThemeProvider } from "./lib/theme";
 import { initialPublicPage, publicPages } from "./public-pages";
-import { ALL_OFFERS, PAYMENT_LINKS } from "./lib/services";
+import { ACCOUNT_OFFERS, PAYMENT_LINKS } from "./lib/services";
 
 export async function renderPublicPages() {
   const output = [];
@@ -28,7 +28,7 @@ export async function renderPublicPages() {
 
 // The buy page for each offer sold through it, so the price and button paint with the document.
 export function renderBuyPages() {
-  return ALL_OFFERS.filter((offer) => PAYMENT_LINKS[offer.slug]?.startsWith("/care/buy?")).map((offer) => {
+  return ACCOUNT_OFFERS.filter((offer) => PAYMENT_LINKS[offer.slug]?.startsWith("/care/buy?")).map((offer) => {
     const html = renderToString(<StrictMode>
       <ThemeProvider initialTheme="drafting">
         <StaticRouter location={`/care/buy?offer=${offer.slug}`}>

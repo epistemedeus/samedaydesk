@@ -1,8 +1,9 @@
 import { Router } from "express";
 import { CareError } from "../lib/care-contract.js";
 import { reportRequestError } from "../lib/journey-events.js";
+import { verifiedCareGuest } from "../lib/care-guest.js";
 
-export function createCareRouter(care, clock = Date.now) {
+export function createCareRouter(care, clock = Date.now, { verifyGuest = verifiedCareGuest } = {}) {
   const router = Router();
   const byIp = new Map();
   router.use((_req, res, next) => {
@@ -63,6 +64,8 @@ export function createCareRouter(care, clock = Date.now) {
   router.post("/methods", route((req) => ({ methods: care.methods(req.body?.offer) })));
   router.post("/receipt", route((req) => care.read(req.body?.order, req.body?.key)));
   router.post("/intake", route((req) => care.submit(req.body?.order, req.body?.key, req.body?.intake)));
+  router.post("/claim", route(async (req) => care.claimGuest(req.body?.order, await verifyGuest(req))));
+  router.post("/guest-intake", route(async (req) => care.submitGuest(req.body?.order, await verifyGuest(req), req.body?.intake)));
   router.post("/subscription", route((req) => care.portal(req.body?.order, req.body?.key)));
   return router;
 }
