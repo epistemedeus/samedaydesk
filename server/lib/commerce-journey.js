@@ -3,6 +3,7 @@
 import { randomUUID, createHash } from "node:crypto";
 import { isSupabaseConfigured, supabaseAdmin } from "./supabase-admin.js";
 import { sharedCarePool, careTable } from "./care-database.js";
+import { DESK_PATH, JOURNEY_PREFIX } from "./contributor-desk-assets.js";
 
 import { requestTraffic } from './traffic-ingress.mjs';
 import { pagePath, trafficSchema, safeTraffic } from './traffic-context.mjs';
@@ -72,6 +73,11 @@ export async function recordCommerceJourney(event, facts, write = insert) {
 }
 
 export async function commerceVisit(req, res, next) {
+  // Contributor ingress and sessions own these paths, including disabled fallthrough.
+  const path = req.path;
+  if (path === DESK_PATH.slice(0, -1) || path.startsWith(DESK_PATH) ||
+      path === JOURNEY_PREFIX || path.startsWith(JOURNEY_PREFIX + "/")) return next();
+
   const cookie = /(?:^|;\s*)sds_session=([^;]+)/.exec(req.headers.cookie || "")?.[1];
   const sessionId = uuid.test(cookie || "") ? cookie : randomUUID();
   req.journeySession = sessionId;

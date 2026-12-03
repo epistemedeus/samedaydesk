@@ -85,3 +85,117 @@ test("factory import remains unbound", async t => {
     assert.equal(code, 0);
   } else assert.equal(child.exitCode, 0);
 });
+
+test("composed production app keeps contributor refusals clear of commerce visits", async t => {
+  const env = {
+    NODE_ENV: "production",
+    SDS_CARE_DATABASE_URL: "postgresql://127.0.0.1:1/synthetic",
+    SDS_CARE_DATABASE_CA_BASE64: Buffer.from("synthetic").toString("base64"),
+    SDS_CARE_SCHEMA: "synthetic",
+  };
+  const previous = Object.fromEntries([...Object.keys(env), "SDS_PRIVATE_PREVIEW"].map(name => [name, process.env[name]]));
+  Object.assign(process.env, env);
+  delete process.env.SDS_PRIVATE_PREVIEW;
+  t.after(() => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  const { default: pg } = await import("pg");
+  const visits = [];
+  let storeAvailable = true;
+  t.mock.method(pg.Pool.prototype, "query", async (_statement, values) => {
+    if (!storeAvailable) throw new Error("synthetic store unavailable");
+    const [, , event, session, own, , , , , traffic] = values;
+    visits.push({ event, session, own, path: traffic?.path });
+    return { rows: [] };
+  });
+  const { closeSharedCarePool } = await import("../lib/care-database.js");
+  const { createSdsApp } = await import("../app.js");
+  const app = createSdsApp({
+    care: null,
+    neomorphicContributorJourney: { env: {
+      CONTRIBUTOR_JOURNEY_MODE: "disabled",
+      CONTRIBUTOR_DESK_MANAGED_ENABLED: "0",
+      CONTRIBUTOR_DESK_ASSETS_ENABLED: "0",
+      CONTRIBUTOR_JOURNEY_PUBLIC_READS: "0",
+    } },
+  });
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(async () => {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    await app.get("neoContributorJourney").close();
+    await closeSharedCarePool();
+  });
+  const request = async (path, cookie) => {
+    const response = await fetch("http://127.0.0.1:" + server.address().port + path, {
+      redirect: "manual", signal: AbortSignal.timeout(5000),
+      headers: { "X-Pilot-QA": "1", ...(cookie ? { cookie } : {}) },
+    });
+    const body = response.headers.get("content-type")?.startsWith("application/json")
+      ? await response.json()
+      : (await response.arrayBuffer(), undefined);
+    return { status: response.status, cookies: response.headers.getSetCookie(), body };
+  };
+
+  const home = await request("/");
+  assert.equal(home.status, 200);
+  assert.ok(home.cookies.length === 1 && home.cookies[0].startsWith("sds_session="));
+  assert.ok(home.cookies[0].includes("; Secure"));
+  const cookie = home.cookies[0].split(";")[0];
+  const session = cookie.slice("sds_session=".length);
+  assert.deepEqual(visits, [{ event: "visit", session, own: false, path: "/" }]);
+
+  for (const path of ["/contribute/", "/contribute", "/contribute/desk", "/contribute/index.html"]) {
+    const result = await request(path);
+    assert.equal(result.status, 404, path);
+    assert.ok(result.cookies.length === 0, path + " issued a cookie");
+  }
+  const existingVisitor = await request("/contribute/?from=public", cookie);
+  assert.equal(existingVisitor.status, 404);
+  assert.ok(existingVisitor.cookies.length === 0);
+
+  const api = "/api/neomorphic-contributor-journey";
+  const health = await request(api + "/healthz");
+  assert.equal(health.status, 200);
+  assert.equal(health.body.ready, false);
+  assert.equal(health.body.publicEnabled, false);
+  assert.ok(health.cookies.length === 0);
+  for (const path of [api, api + "/v1/account/session"]) {
+    const result = await request(path);
+    assert.equal(result.status, 503);
+    assert.equal(result.body.error.code, "disabled");
+    assert.equal(result.body.publicEnabled, false);
+    assert.ok(result.cookies.length === 0);
+  }
+  assert.equal(visits.length, 1, "contributor requests must create no commerce visit");
+
+  const nearPage = await request("/contributex");
+  assert.equal(nearPage.status, 404);
+  assert.ok(nearPage.cookies.length === 1 && nearPage.cookies[0].startsWith("sds_session="));
+  assert.equal(visits.at(-1).path, "/contributex");
+  const nearApi = await request(api + "x");
+  assert.equal(nearApi.status, 404);
+  assert.ok(nearApi.cookies.length === 0);
+  assert.equal(visits.length, 2);
+
+  storeAvailable = false;
+  const outage = await request("/x402", cookie);
+  assert.equal(outage.status, 200);
+  assert.ok(outage.cookies.length === 0);
+  assert.equal(visits.length, 2);
+  storeAvailable = true;
+  const checkout = await request("/checkout", cookie);
+  assert.equal(checkout.status, 200);
+  assert.ok(checkout.cookies.length === 0);
+  assert.deepEqual(visits.at(-1), { event: "visit", session, own: false, path: "/checkout" });
+  assert.equal(visits.length, 3);
+
+  process.env.SDS_PRIVATE_PREVIEW = "1";
+  const preview = await request("/", cookie);
+  assert.equal(preview.status, 200);
+  assert.deepEqual(visits.at(-1), { event: "visit", session, own: true, path: "/" });
+});
