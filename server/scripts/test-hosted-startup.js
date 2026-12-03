@@ -130,16 +130,22 @@ test("composed production app keeps contributor refusals clear of commerce visit
     await app.get("neoContributorJourney").close();
     await closeSharedCarePool();
   });
-  const request = async (path, cookie) => {
+  const request = async (path, cookie, options = {}) => {
     const response = await fetch("http://127.0.0.1:" + server.address().port + path, {
+      ...options,
       redirect: "manual", signal: AbortSignal.timeout(5000),
-      headers: { "X-Pilot-QA": "1", ...(cookie ? { cookie } : {}) },
+      headers: { ...options.headers, "X-Pilot-QA": "1", ...(cookie ? { cookie } : {}) },
     });
-    const body = response.headers.get("content-type")?.startsWith("application/json")
-      ? await response.json()
-      : (await response.arrayBuffer(), undefined);
+    let body;
+    if (response.headers.get("content-type")?.startsWith("application/json")) body = await response.json();
+    else await response.arrayBuffer();
     return { status: response.status, cookies: response.headers.getSetCookie(), body };
   };
+  const browserVisit = (path, cookie) => request("/api/pulse/journey", cookie, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ event: "page_viewed", props: { path }, traffic: { path, scriptRan: true, interacted: false } }),
+  });
 
   const home = await request("/");
   assert.equal(home.status, 200);
@@ -171,6 +177,12 @@ test("composed production app keeps contributor refusals clear of commerce visit
     assert.equal(result.body.publicEnabled, false);
     assert.ok(result.cookies.length === 0);
   }
+  // The existing 404 shell runs the generic browser observation after load.
+  for (const [path, sessionCookie] of [["/contribute/", undefined], ["/contribute/desk", cookie], [api, undefined]]) {
+    const observation = await browserVisit(path, sessionCookie);
+    assert.equal(observation.status, 403, path);
+    assert.ok(observation.cookies.length === 0, path + " browser observation issued a cookie");
+  }
   assert.equal(visits.length, 1, "contributor requests must create no commerce visit");
 
   const nearPage = await request("/contributex");
@@ -193,6 +205,11 @@ test("composed production app keeps contributor refusals clear of commerce visit
   assert.ok(checkout.cookies.length === 0);
   assert.deepEqual(visits.at(-1), { event: "visit", session, own: false, path: "/checkout" });
   assert.equal(visits.length, 3);
+  const checkoutObservation = await browserVisit("/checkout", cookie);
+  assert.equal(checkoutObservation.status, 204);
+  assert.ok(checkoutObservation.cookies.length === 0);
+  assert.deepEqual(visits.at(-1), { event: "visit", session, own: false, path: "/checkout" });
+  assert.equal(visits.length, 4);
 
   process.env.SDS_PRIVATE_PREVIEW = "1";
   const preview = await request("/", cookie);
