@@ -1,0 +1,26 @@
+{
+  "x402Version": 2,
+  "items": [
+    {
+      "resource": {
+        "routeTemplate": "/commerce/seller-integrity-audit",
+        "url": "https://agents.samedaydesk.com/commerce/seller-integrity-audit?method=GET&origin=https%3A%2F%2Fagents.samedaydesk.com&requireBazaar=true&requiredPaths=decision%2Coffers&route=%2Fcommerce%2Fpayment-offer-preflight"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://agents.samedaydesk.com/commerce/seller-integrity-audit",
+        "example": {
+          "type": "http",
+          "queryParams": {
+            "origin": "https://agents.samedaydesk.com",
+            "route": "/commerce/payment-offer-preflight",
+            "method": "GET",
+            "requiredPaths": "decision,offers",
+            "requireBazaar": true
+          },
+          "method": "GET"
+        }
+      }
+    }
+  ]
+}
