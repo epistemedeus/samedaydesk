@@ -52,7 +52,7 @@ test('automation and hiring guides lead to the maintained SDS offer instead of s
   for (const filename of ['instagram-whatsapp-dm-automation-manychat-2026.html','how-to-hire-ai-agents-2026.html']) {
     const html=await readFile(new URL('../public/guides/'+filename,import.meta.url),'utf8');
     const nodes=[...walk(parse(html))];
-    assert.ok(nodes.some(node=>node.tagName==='a'&&attr(node,'href')==='/checkout?offer=agent_workflow'));
+    assert.ok(nodes.some(node=>node.tagName==='a'&&attr(node,'href')==='/care/buy?offer=agent_workflow'));
     assert.ok(html.includes('149 USD'));
     assert.equal(nodes.filter(node=>node.tagName==='a').some(node=>/manychat|agenthansa/i.test(attr(node,'href')||'')),false);
     const prose=nodes.filter(node=>node.nodeName==='#text').map(text).join(' ');
@@ -68,7 +68,7 @@ test('documentation-index guide keeps a useful internal next step and drops comp
   assert.ok(html.includes('href="/tools/ai-readiness"'));
   assert.doesNotMatch(html,/Ahrefs|Seer Interactive|Search Engine Land|97%|87%/);
   const referral=await readFile(new URL('../public/go/agenthansa-merchant/index.html',import.meta.url),'utf8');
-  assert.ok(referral.includes('content="0;url=/checkout?offer=agent_workflow"'));
+  assert.ok(referral.includes('content="0;url=/care/buy?offer=agent_workflow"'));
   assert.doesNotMatch(referral,/https:\/\/www\.agenthansa\.com/);
 });
 

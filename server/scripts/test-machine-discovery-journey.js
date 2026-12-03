@@ -631,13 +631,13 @@ test("machine offer prices lead to the current checkout or durable task form", a
   for (const path of ["/llms.txt", "/start.md", "/skill.md"]) {
     const response = await request(port, { path });
     assert.equal(response.status, 200, path);
-    for (const slug of ["agent_workflow", "agent_mcp_server", "machine_payment_route", "agent_storefront", "agent_front_door", "keep_it_working"]) {
+    for (const slug of ["agent_workflow", "agent_mcp_server", "machine_payment_route", "agent_storefront", "agent_front_door", "keep_it_working", "agent_first_use_report"]) {
       const qualified = manifest.offers.find(({ id }) => id === slug);
       const url = new URL(qualified.entry, "https://samedaydesk.com");
       const line = response.body.split("\n").find((row) => row.includes(url.href));
       assert.ok(line?.includes(`${qualified.cents / 100} USD`), `${path}: ${slug}`);
     }
-    assert.doesNotMatch(response.body, /offer=agent_first_use_report/);
+    assert.doesNotMatch(response.body, /\/checkout\?offer=agent_(?:workflow|mcp_server|first_use_report)/);
     if (path === "/llms.txt") {
       assert.match(response.body, /https:\/\/samedaydesk\.com\/#task/);
       assert.doesNotMatch(response.body, /Ask by email|same[ -]day|\d+ to \d+ days|working this week/);
@@ -646,6 +646,7 @@ test("machine offer prices lead to the current checkout or durable task form", a
   app.set("sdsCare", null);
   const inactive = await request(port, { path: "/llms.txt" });
   assert.doesNotMatch(inactive.body, /\/care\/buy\?offer=/);
+  assert.doesNotMatch(inactive.body, /offer=agent_first_use_report/);
 });
 
 test("an apex client follows the homepage link to the live machine start guide", async (t) => {

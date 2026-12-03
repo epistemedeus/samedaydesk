@@ -64,9 +64,16 @@ test("machine offer projection follows enabled checkout and keeps both report pr
   assert.equal(offers.find(offer => offer.id === "agent_workflow").cents, 14900);
   assert.equal(offers.find(offer => offer.id === "keep_it_working").interval, "month");
   assert.equal(offers.find(offer => offer.id === "seller_conformance_report").cents, 49000);
-  assert.equal(offers.some(offer => offer.id === "agent_first_use_report"), false);
+  const report = offers.find(offer => offer.id === "agent_first_use_report");
+  assert.equal(report.cents, 4900);
+  assert.equal(report.url, "https://samedaydesk.com/care/buy?offer=agent_first_use_report");
   const firstUse = discoveryOffers({ ...configured, SDS_AGENT_FIRST_USE_REPORT: "1" });
-  assert.equal(firstUse.find(offer => offer.id === "agent_first_use_report").cents, 4900);
+  assert.deepEqual(firstUse.filter(offer => offer.id === "agent_first_use_report"), [report]);
+  assert.equal(discoveryOffers(configured, false).some(offer => offer.id === "agent_first_use_report"), false);
+  const legacy = discoveryOffers({ ...configured, SDS_AGENT_FIRST_USE_REPORT: "1" }, false);
+  assert.equal(legacy.find(offer => offer.id === "agent_first_use_report").url,
+    "https://samedaydesk.com/checkout?offer=agent_first_use_report");
+  assert.equal(discoveryOffers({ SDS_CARE_CHECKOUT: "1" }).some(offer => offer.id === "agent_first_use_report"), false);
   assert.deepEqual(discoveryOffers({ SDS_PRIVATE_PREVIEW: "1" }), []);
 });
 
