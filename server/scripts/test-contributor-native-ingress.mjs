@@ -8,15 +8,16 @@ import {createHash} from 'node:crypto';
 import {createContributorIngress} from '../lib/contributor-native-ingress.js';
 
 const nonce='owner_QA_opaque_native_probe_nonce_229500';
+const digest=createHash('sha256').update(nonce).digest('hex');
 const env=()=>({CONTRIBUTOR_JOURNEY_MODE:'disabled',CONTRIBUTOR_DESK_MANAGED_ENABLED:'0',CONTRIBUTOR_JOURNEY_PUBLIC_READS:'0',
   CONTRIBUTOR_JOURNEY_ORIGIN:'https://desk.invalid',CONTRIBUTOR_DESK_NATIVE_PROBE:'1',CONTRIBUTOR_DESK_NATIVE_PROBE_NONCE:nonce,
   CONTRIBUTOR_DESK_NATIVE_PROBE_EXPIRES:new Date(Date.now()+120000).toISOString()});
 async function replay(config,run,{unix=false}={}){
-  const directory=await mkdtemp(path.join(tmpdir(),'sds-native-probe-')),ingress=createContributorIngress(config),logs=[];
+  const directory=await mkdtemp(path.join(tmpdir(),'sds-native-probe-')),ingress=createContributorIngress(config),logs=[],proofs=[];
   const original=console.log;console.log=(...args)=>{logs.push(args.join(' '));};
   let lastAuthority=false;
   const server=createServer((req,res)=>{
-    req.originalUrl=req.url;lastAuthority=ingress.passengerRequest(req);ingress.observeProbe(req);
+    req.originalUrl=req.url;lastAuthority=ingress.passengerRequest(req);ingress.observeProbe(req,res);
     res.setHeader('Content-Type','application/json');res.end('{"ok":true}');
   });
   try{
@@ -26,7 +27,11 @@ async function replay(config,run,{unix=false}={}){
     const call=(headers={},url='/api/health',method='GET')=>new Promise((resolve,reject)=>{
       const req=request({...unix?{socketPath:server.address()}:{host:'127.0.0.1',port:server.address().port},
         path:url,method,headers:{host:'desk.invalid',connection:'close',...headers},agent:false},res=>{
-        let body='';res.on('data',chunk=>{body+=chunk;});res.on('end',()=>{assert.equal(body,'{"ok":true}');resolve(res.statusCode);});
+        const proof=res.rawHeaders.reduce((fields,value,index)=>{
+          if(index%2===0&&value.toLowerCase().startsWith('x-contributor-native-probe-'))fields.push(res.rawHeaders[index+1]);
+          return fields;
+        },[]);
+        let body='';res.on('data',chunk=>{body+=chunk;});res.on('end',()=>{assert.equal(body,'{"ok":true}');proofs.push(proof);resolve(res.statusCode);});
       });req.on('error',reject);req.end();
     });
     const receipts=()=>logs.map(line=>{
@@ -34,14 +39,14 @@ async function replay(config,run,{unix=false}={}){
       assert.equal(new Date(entry.timestamp).toISOString(),entry.timestamp);assert.equal(entry.level,'INFO');
       assert.ok(entry.message.startsWith('contributor_native_ingress_probe '));return JSON.parse(entry.message.slice('contributor_native_ingress_probe '.length));
     });
-    await run({call,receipts,authority:()=>lastAuthority,ingress,logs});
+    await run({call,receipts,authority:()=>lastAuthority,ingress,logs,proofs});
   }finally{
     ingress.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
     console.log=original;await rm(directory,{recursive:true,force:true});
   }
 }
 
-test('private health probe records finite actual TCP facts without a response echo or raw authority',async()=>{
+test('private health probe echoes only the exact app receipt clock and nonce digest once',async()=>{
   await replay(env(),async f=>{
     await f.call();await f.call({'x-contributor-native-probe':'wrong'});assert.equal(f.receipts().length,0);
     await f.call({'x-contributor-native-probe':nonce,'!~passenger-proto':'https',cookie:'DO_NOT_LOG',authorization:'DO_NOT_LOG','x-forwarded-for':'DO_NOT_LOG'});
@@ -50,6 +55,7 @@ test('private health probe records finite actual TCP facts without a response ec
     assert.equal(f.authority(),false,'one secure-looking TCP header is not provider authority');
     assert.ok(!f.logs.join('').includes('DO_NOT_LOG'));assert.ok(!f.logs.join('').includes(nonce));
     await f.call({'x-contributor-native-probe':nonce});assert.equal(f.receipts().length,1);
+    assert.deepEqual(f.proofs,[[],[],[JSON.parse(f.logs[0]).timestamp,digest],[]]);
   });
 });
 
@@ -64,11 +70,11 @@ test('a real Unix listener and fabricated global cannot establish native Passeng
 
 test('probe refuses invalid/expired scope and never promotes a serving profile',async()=>{
   for(const override of [{CONTRIBUTOR_DESK_NATIVE_PROBE:'0'},{CONTRIBUTOR_JOURNEY_MODE:'live'},{CONTRIBUTOR_DESK_MANAGED_ENABLED:'1'},
-    {CONTRIBUTOR_JOURNEY_PUBLIC_READS:'1'},{CONTRIBUTOR_DESK_NATIVE_PROBE_NONCE:'short'},
+    {CONTRIBUTOR_JOURNEY_PUBLIC_READS:'1'},{CONTRIBUTOR_DESK_ASSETS_ENABLED:'1'},{CONTRIBUTOR_DESK_NATIVE_PROBE_NONCE:'short'},
     {CONTRIBUTOR_DESK_NATIVE_PROBE_EXPIRES:new Date(Date.now()-1000).toISOString()},
     {CONTRIBUTOR_DESK_NATIVE_PROBE_EXPIRES:new Date(Date.now()+3600000).toISOString()},
     {CONTRIBUTOR_JOURNEY_ORIGIN:'http://desk.invalid'},{CONTRIBUTOR_JOURNEY_ORIGIN:'https://desk.invalid/path'}]){
-    await replay({...env(),...override},async f=>{await f.call({'x-contributor-native-probe':nonce});assert.equal(f.receipts().length,0);assert.equal(f.authority(),false);});
+    await replay({...env(),...override},async f=>{await f.call({'x-contributor-native-probe':nonce});assert.equal(f.receipts().length,0);assert.deepEqual(f.proofs,[[]]);assert.equal(f.authority(),false);});
   }
 });
 
@@ -80,6 +86,7 @@ test('exact method/path/nonce matching and malformed Host/secure protocol have b
     await f.call({...headers,host:'foreign.invalid','!~passenger-proto':['https','https','http']});
     assert.equal(f.receipts()[0].hostMatches,false);assert.equal(f.receipts()[0].secureProtocolHeaderCount,2);
     assert.equal(f.receipts()[0].secureProtocol,'duplicate');assert.ok(!f.logs.join('').includes('foreign.invalid'));
+    assert.deepEqual(f.proofs,[[],[],[],[]]);
   });
   for(const [value,expected] of [[undefined,'missing'],['http','http'],['https,http','other']])await replay(env(),async f=>{
     await f.call({'x-contributor-native-probe':nonce,...value===undefined?{}:{'!~passenger-proto':value}});
@@ -88,7 +95,16 @@ test('exact method/path/nonce matching and malformed Host/secure protocol have b
 });
 
 test('closing the probe restores normal harmless health behavior',async()=>{
-  await replay(env(),async f=>{f.ingress.close();assert.equal(await f.call({'x-contributor-native-probe':nonce}),200);assert.equal(f.receipts().length,0);});
+  await replay(env(),async f=>{f.ingress.close();assert.equal(await f.call({'x-contributor-native-probe':nonce}),200);assert.equal(f.receipts().length,0);assert.deepEqual(f.proofs,[[]]);});
+});
+
+test('arming a disabled probe does not authorize a later serving profile',async()=>{
+  const config={...env(),CONTRIBUTOR_DESK_NATIVE_PROBE_VERSION:'2'};
+  await replay(config,async f=>{
+    config.CONTRIBUTOR_JOURNEY_MODE='live';
+    await f.call({'x-contributor-native-probe':nonce});
+    assert.deepEqual(f.proofs,[[]]);assert.equal(f.receipts().length,0);
+  });
 });
 
 test('v2 receives the observed Unix/node/missing-native-marker negative without treating standard claims as authority',async()=>{
@@ -106,6 +122,7 @@ test('v2 receives the observed Unix/node/missing-native-marker negative without 
     assert.ok(!f.logs.join('').includes('DO_NOT_LOG'));
     assert.ok(!f.logs.join('').includes('/tmp/'));assert.ok(!f.logs.join('').includes('desk.invalid'));
     await f.call({'x-contributor-native-probe':nonce});assert.equal(f.receipts().length,1);
+    assert.deepEqual(f.proofs,[[JSON.parse(f.logs[0]).timestamp,digest],[]]);
   },{unix:true});
 });
 

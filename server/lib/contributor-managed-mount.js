@@ -77,7 +77,7 @@ export function mountContributorManagedDesk(app,options={}){
   const publishAssets=env.CONTRIBUTOR_DESK_ASSETS_ENABLED==='1'&&typeof assetReview==='string'&&
     assetReview.trim()===assetReview&&/^review_[A-Za-z0-9_.:-]{8,120}$/.test(assetReview);
   const ingress=createContributorIngress(env);
-  app.use((req,_res,next)=>{ingress.observeProbe(req);next();});
+  app.use((req,res,next)=>{ingress.observeProbe(req,res);next();});
   if(env.CONTRIBUTOR_DESK_MANAGED_ENABLED!=='1'){
     // Preserve the existing verified direct-TLS receiving route. A plaintext
     // managed listener cannot expose an installed journey with the edge opt-in off.

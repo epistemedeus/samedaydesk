@@ -78,9 +78,9 @@
     "server/lib/contributor-environment-packet.js": "07ca0bfd8bfcbb3c4ef0b3ee5f780274ac6e3f4c34392031ab583ad411ff8214",
     "server/lib/contributor-host-observation.js": "42df6596dc4b1554f4d0ad78fea39deee5fafdcb0cc698187c787adea91fefcd",
     "server/lib/contributor-https-qualification.js": "09e503051d9bf832ddc3b925438477ca56ae819963ccad4f97d16ac251794814",
-    "server/lib/contributor-managed-mount.js": "e39d30d28533c36f1741e703a0988d87ec535c781eb3be072d745df072227eab",
+    "server/lib/contributor-managed-mount.js": "d0e59240f2b7e40bdc054846fe7120955ad462e8d3b7b875f4034d57b4050b56",
     "server/lib/contributor-mount-recovery.js": "b36d3160a351eb055149edbff0bc4bcaa0279454ded016acc7d2e97bdd53cdf1",
-    "server/lib/contributor-native-ingress.js": "4092ff40f5a58f28ec6d617b3fe855d1c1a8166b64c32caf7cf8294398306df3",
+    "server/lib/contributor-native-ingress.js": "4ecfe4cbfd4945ecc71a18448e632346e3a02dc873a5adb340c0338da5d7cbf1",
     "server/lib/correspondence-mount.js": "0eed54a732ebefdebf78e4eff59d5b3a0b309c5ba060f74fe3caaa38d1d125f7",
     "server/lib/declaration-paths.js": "ef2fc718b7524e7d0a9e3a6031fea1cd01bb7992370de10594447738bb50f0c0",
     "server/lib/discovery-log/bounds.mjs": "f5dd10c756261455f2475f69649260b59ff72dcc06224a9ed872cd555fc6ea5b",
@@ -310,7 +310,7 @@
     "server/routes/x402-quote.js": "3d29bb2a6885cf8d6c72db0261b5304db23eb0c87c498adcb134819eaa202be3",
     "server/scripts/fixtures/hosted-synthetic-upload-100511.json": "b2956cd3f1c2f4bd2b551d216f7aa2b9a627280f8077b00d13756a26e448664a",
     "server/scripts/qualify-contributor-https-edge.mjs": "9068044c60b26037ab346468da68663ca4013bd49b76f47a5ca7ece194e3d16b",
-    "server/scripts/refresh-installed-receiving-source.mjs": "8ff9a0c3161177af025ca1bf0a48da91220d654ef749f1fb6f2e8b47810ac12d",
+    "server/scripts/refresh-installed-receiving-source.mjs": "d46077db71d200f9a5aeadf963e8b61133b8d07ab0fbcfffa96cda2c8c677801",
     "server/scripts/resolve-contributor-source.mjs": "303ccf41a660340836a8667ec0764797169ee06713fd51124f0e2be12ff0bd72",
     "server/scripts/test-neomorphic-opportunity-isolation.mjs": "b5e127fdc90906391d491f82681ff40a7d52ae0e027f96c9017163ea4e2fb546",
     "server/scripts/verify-contributor-install.mjs": "ef7926f8a1b00ad71ae374b2726c51a4f711a420bab12086674f9db9e84bd139",
@@ -2015,6 +2015,11 @@
       "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:72646ffde3203041979050c623400fca29776a2decf790570e54723b4b4f3c37"
+    },
+    {
+      "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:003c3f8fd6d46a8e662b104e169acfda2536efde1258de6a38efdff9f8b7b975"
     }
   ]
 }

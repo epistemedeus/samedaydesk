@@ -93,26 +93,31 @@ export function createContributorIngress(env){
   }
 
   // One matching harmless health request per process, with an absolute <=10min
-  // expiry. No response data, endpoint, timer, environment dump or raw headers.
+  // expiry. Only its nonce digest and app timestamp leave in the response.
+  const probeDisabled=version=>env.CONTRIBUTOR_DESK_NATIVE_PROBE==='1'&&env.CONTRIBUTOR_JOURNEY_MODE==='disabled'&&
+    env.CONTRIBUTOR_DESK_ASSETS_ENABLED!=='1'&&(version==='2'
+      ?env.CONTRIBUTOR_DESK_MANAGED_ENABLED==='0'&&env.CONTRIBUTOR_JOURNEY_PUBLIC_READS==='0'
+      :env.CONTRIBUTOR_DESK_MANAGED_ENABLED!=='1'&&env.CONTRIBUTOR_JOURNEY_PUBLIC_READS!=='1');
   let probe=null,consumed=false;
-  if(env.CONTRIBUTOR_DESK_NATIVE_PROBE==='1'&&env.CONTRIBUTOR_JOURNEY_MODE==='disabled'&&
-      env.CONTRIBUTOR_DESK_MANAGED_ENABLED!=='1'&&env.CONTRIBUTOR_JOURNEY_PUBLIC_READS!=='1'){
+  const version=env.CONTRIBUTOR_DESK_NATIVE_PROBE_VERSION??'1';
+  if(['1','2'].includes(version)&&probeDisabled(version)){
     try{
       const nonce=env.CONTRIBUTOR_DESK_NATIVE_PROBE_NONCE,expiry=Date.parse(env.CONTRIBUTOR_DESK_NATIVE_PROBE_EXPIRES);
       const origin=env.CONTRIBUTOR_JOURNEY_ORIGIN,url=new URL(origin);
-      const version=env.CONTRIBUTOR_DESK_NATIVE_PROBE_VERSION??'1';
       if(/^[A-Za-z0-9_-]{32,128}$/.test(nonce??'')&&url.protocol==='https:'&&url.origin===origin&&
-          !url.username&&!url.password&&Number.isFinite(expiry)&&expiry>Date.now()&&expiry-Date.now()<=600000&&
-          ['1','2'].includes(version)&&(version!=='2'||env.CONTRIBUTOR_DESK_MANAGED_ENABLED==='0'&&env.CONTRIBUTOR_JOURNEY_PUBLIC_READS==='0')){
+          !url.username&&!url.password&&Number.isFinite(expiry)&&expiry>Date.now()&&expiry-Date.now()<=600000){
         probe={nonce:Buffer.from(nonce),expiry,host:url.host,origin,version,digest:createHash('sha256').update(nonce).digest('hex')};
       }
     }catch{}
   }
-  function observeProbe(req){
-    if(closed||!probe||consumed||Date.now()>=probe.expiry||req.method!=='GET'||req.originalUrl!=='/api/health')return;
+  function observeProbe(req,res){
+    if(closed||!probe||consumed||!probeDisabled(probe.version)||req.method!=='GET'||req.originalUrl!=='/api/health')return;
     const values=rawHeaderValues(req,'x-contributor-native-probe');
     if(values.length!==1||typeof values[0]!=='string'||Buffer.byteLength(values[0])!==probe.nonce.length||
         !timingSafeEqual(Buffer.from(values[0]),probe.nonce))return;
+    const observedAt=new Date();
+    if(observedAt.getTime()>=probe.expiry)return;
+    const timestamp=observedAt.toISOString();
     consumed=true;
     const secure=secureProtocol(req),hosts=rawHeaderValues(req,'host');
     const receipt={schema:'sds.contributor-native-ingress-probe.v1',
@@ -122,9 +127,13 @@ export function createContributorIngress(env){
       receipt.schema='sds.contributor-native-ingress-probe.v2';
       receipt.observation=observeContributorHost({listener,req,headerValues:rawHeaderValues,origin:probe.origin});
     }
+    if(receipt.hostMatches){
+      res.setHeader('X-Contributor-Native-Probe-Timestamp',timestamp);
+      res.setHeader('X-Contributor-Native-Probe-Nonce-Sha256',probe.digest);
+    }
     // Hostinger's authenticated runtime-log reader requires these three JSON
     // envelope fields; a plain console prefix is skipped by that reader.
-    console.log(JSON.stringify({timestamp:new Date().toISOString(),level:'INFO',message:'contributor_native_ingress_probe '+JSON.stringify(receipt)}));
+    console.log(JSON.stringify({timestamp,level:'INFO',message:'contributor_native_ingress_probe '+JSON.stringify(receipt)}));
     probe=null;
   }
   return Object.freeze({bindListener,bindLifecycle,passengerRequest,tcpRequest,litespeedRequest,observeProbe,close:()=>{
