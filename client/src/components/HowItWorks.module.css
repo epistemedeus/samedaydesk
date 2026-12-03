@@ -1,5 +1,5 @@
 .section { padding-block: calc(var(--section) / 2); }
-.head { margin-bottom: var(--space-xl); }
+.head { margin-bottom: var(--space-l); }
 .title { font-family: var(--font-display); font-size: var(--step-4); margin-top: var(--space-s); }
 
 .steps {

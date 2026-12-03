@@ -22,7 +22,8 @@
 .got { color: var(--ink-dim); max-width: 60ch; }
 .paid { color: var(--ink-faint); font-family: var(--font-mono); font-size: var(--step--1); }
 .links { display: flex; gap: var(--space-s); margin: 0; font-family: var(--font-mono); font-size: var(--step--1); }
-.links a, .calls a { color: var(--lime); }
+.links a, .calls a { color: var(--lime); display: inline-flex; align-items: center; min-height: 28px; }
+.for a { display: inline-block; padding-block: 2px; }
 .links a:hover, .calls a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Paid calls: one line a month, opening to its days; a day opens to its calls. */

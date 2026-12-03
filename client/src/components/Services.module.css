@@ -1,9 +1,10 @@
 .section { padding-block: calc(var(--section) / 2); }
-.head { max-width: 50ch; margin-bottom: var(--space-xl); }
+.head { max-width: min(100%, 46rem); margin-bottom: var(--space-l); }
+.fine { margin-top: var(--space-s); max-width: 60ch; font: 400 var(--step--2)/1.6 var(--font-mono); letter-spacing: 0.02em; color: var(--ink-faint); }
 .title { font-family: var(--font-display); font-size: var(--step-4); margin-top: var(--space-s); }
 .lead { margin-top: var(--space-s); color: var(--ink-dim); font-size: var(--step-1); max-width: 56ch; }
 
-.cats { display: flex; flex-direction: column; gap: var(--space-xl); }
+.cats { display: flex; flex-direction: column; gap: var(--space-l); }
 .cat { display: grid; gap: var(--space-m); }
 .catHead {
   display: flex;
@@ -78,11 +79,12 @@
 .includes li { display: flex; gap: 0.6em; font-size: var(--step--1); color: var(--ink-dim); }
 .check { color: var(--lime); font-weight: 700; }
 
-.cardCta { margin-top: auto; padding-top: var(--space-s); }
-.cardCta :global(.inner) { width: 100%; justify-content: center; }
+.cardCta { margin-top: auto; }
+/* The button spans the card at a calm height (the old :global(.inner) rule never matched). */
+.cardCta > span { width: 100%; justify-content: center; padding: 0.75em 1.2em; font-size: var(--step--1); }
 
 .custom {
-  margin-top: var(--space-xl);
+  margin-top: var(--space-l);
   display: grid;
   align-items: start;
   gap: var(--space-m);
@@ -96,6 +98,27 @@
 
 @media (min-width: 720px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
+}
+/* Wide screens: the three groups stand side by side, each a column of its two offers, so the
+   whole price list reads in one view. */
+@media (min-width: 1200px) {
+  .cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-m); align-items: start; }
+  .cats .cards { grid-template-columns: 1fr; }
+  .catHead { flex-direction: column; gap: 0.2rem; min-height: 4.2rem; }
+  .cardTop { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+  /* In a column, only the card that carries a tag keeps room for it. */
+  .cards:has(.badge) .card:not(:has(.badge)) { padding-top: var(--space-m); }
+  .cardName { font-size: var(--step-1); }
+  .amount { font-size: var(--step-3); }
+}
+/* The quote band: the ask on the left, the form on the right. */
+@media (min-width: 960px) {
+  .custom { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--space-l); }
+}
+@media (max-width: 719px) {
+  .card { padding: var(--space-s) 1.1rem; }
+  .cards:has(.badge) .card { padding-top: calc(var(--space-s) + 1.4em); }
+  .custom { padding: var(--space-m) 1.1rem; }
 }
 @media (min-width: 1040px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

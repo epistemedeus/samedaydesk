@@ -1,7 +1,12 @@
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; scroll-padding-top: calc(var(--nav-h) + 16px); }
+/* Large headings break into even lines, never one word left alone. */
+h1, h2 { text-wrap: balance; }
+/* Standalone links in tables and lists reach a 24 px target; links inside a sentence stay
+   inline. :where() keeps this at zero specificity, so any component style still wins. */
+:where(td, th) a, :where(li) > a:only-child { display: inline-block; padding-block: 3px; }
 body {
   background: var(--bg);
   color: var(--ink);

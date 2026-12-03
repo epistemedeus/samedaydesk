@@ -10,6 +10,11 @@
   gap: var(--space-l);
   padding-bottom: var(--space-xl);
 }
+/* Phones: the two link lists sit side by side under the name. */
+@media (max-width: 719px) {
+  .inner { grid-template-columns: 1fr 1fr; gap: var(--space-l) var(--space-m); }
+  .brandCol { grid-column: 1 / -1; }
+}
 .brand {
   display: inline-flex;
   align-items: center;

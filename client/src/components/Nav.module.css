@@ -78,7 +78,10 @@
   display: none;
 }
 .signin:hover { color: var(--ink); }
-.cta :global(.inner) { padding: 0.6em 1.1em; font-size: var(--step--1); }
+.cta { font-size: var(--step--1); }
+.cta > span { padding: 0.62em 1.15em; }
+.links a { display: inline-flex; align-items: center; min-height: 28px; }
+.signin { min-height: 28px; align-items: center; }
 
 /* The phone menu: a sheet under the header with the links, the agent rows and sign in. */
 .menuButton {
@@ -152,7 +155,7 @@
 
 @media (min-width: 900px) {
   .links { display: flex; }
-  .signin { display: inline; }
+  .signin { display: inline-flex; }
   .menuButton, .sheet { display: none; }
 }
 .links { gap: var(--space-s); }
