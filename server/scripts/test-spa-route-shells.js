@@ -388,7 +388,7 @@ test("generator derives route shells from the built index.html without rewriting
   const tool = inspectHtmlShell(readFileSync(shellFilePath(dist, "/tools/ai-readiness"), "utf8"));
   assert.match(tool.noscript, /Free, with no signup or email/);
   const firstUse = inspectHtmlShell(readFileSync(shellFilePath(dist, "/first-use-report"), "utf8"));
-  assert.match(firstUse.noscript, /\/checkout\?offer=agent_first_use_report">Order the report, 49 USD/);
+  assert.match(firstUse.noscript, /\/care\/buy\?offer=agent_first_use_report">Order the report, 49 USD/);
   assert.match(firstUse.noscript, /github\.com\/VishAlgoDev\/praman-desk\/issues\/1/);
   for (const routePath of ["/login", "/signup", "/dashboard", "/checkout"]) {
     const item = written.find((entry) => entry.path === routePath);
