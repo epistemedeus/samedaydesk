@@ -4,9 +4,9 @@
   "completeRoot": true,
   "site": "sds",
   "source": {
-    "files": 460,
-    "bytes": 59910995,
-    "inventorySha256": "6083c2e86c8b7f7ec632ddc9009ffead4c47b23c45496dda7563b3fb17dfd9fd"
+    "files": 462,
+    "bytes": 59912172,
+    "inventorySha256": "9eff8bfa0c1c2322b98dfb222dc5c5feff4a2a1cf34d6a34bda06405c7c5d652"
   },
   "members": [
     [
@@ -18,6 +18,16 @@
       "603435dfca216cef3eb7a0f5548d3475.txt",
       33,
       "2b7c4fe5bf976eaa36a07e849b2c27733ac5ffd31e65305df5871f8c51cde25f"
+    ],
+    [
+      "AUTH.md",
+      540,
+      "bc2a210224dea779479f616dcadcb18cd7ab1fd50a3c72f952c3b53faef95e72"
+    ],
+    [
+      "BILLING.md",
+      495,
+      "c44e1890af3db7656381c78fd6734d0d41fbd3c2cc54e16d3f892b9dbae86244"
     ],
     [
       "ai-visibility-audit.html",
@@ -2316,8 +2326,8 @@
     ],
     [
       "start.md",
-      2055,
-      "35d4e5e22e711b0ed6d14c686d81db18331d6d277dbdc8ff20cb645fa0154892"
+      2197,
+      "1f4a093e71178ec5c4249314b9651a853440781f954637ac56ca2261cf6eb866"
     ],
     [
       "tools/ai-crawler-checker.html",
@@ -2371,8 +2381,8 @@
     ]
   ],
   "expected": {
-    "files": 472,
-    "bytes": 61419261,
-    "inventorySha256": "217bb0ad22318b509a23cdec21bf814b2b53ab24a58da25de6e68d6167f27deb"
+    "files": 474,
+    "bytes": 61420438,
+    "inventorySha256": "52ade2b22dcc5f6fa8e18da641b6dc13b9f3d99103289b6048ceb93bbecf1b7f"
   }
 }

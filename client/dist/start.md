@@ -17,6 +17,8 @@ Ask your person for the public address of their service. Nothing else.
 The answer has a score, each check, and the fix for each. The response and error fields are in
 https://samedaydesk.com/openapi.json.
 
+For connection and payment details, see [authentication](https://samedaydesk.com/AUTH.md) and [billing](https://samedaydesk.com/BILLING.md).
+
 ## Ask for a build
 Open https://samedaydesk.com/#task and include the check result and what an agent should be able
 to do. SameDayDesk returns a written scope and a fixed price for your person to approve.
