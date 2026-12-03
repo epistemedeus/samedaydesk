@@ -12,7 +12,7 @@
 }
 /* Phones: the two link lists sit side by side under the name. */
 @media (max-width: 719px) {
-  .inner { grid-template-columns: 1fr 1fr; gap: var(--space-l) var(--space-m); }
+  .inner { grid-template-columns: 1fr 1fr; gap: var(--space-m); padding-bottom: var(--space-m); }
   .brandCol { grid-column: 1 / -1; }
 }
 .brand {
@@ -64,4 +64,8 @@
 
 @media (min-width: 720px) {
   .inner { grid-template-columns: 2fr 1fr 1fr; gap: var(--space-xl); }
+}
+@media (max-width: 719px) {
+  .footer { margin-top: var(--space-s); }
+  .base { padding-bottom: var(--space-m); }
 }

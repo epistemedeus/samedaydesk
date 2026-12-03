@@ -168,3 +168,44 @@
 .tech, .cardCta { position: relative; z-index: 1; }
 .badge { z-index: 1; }
 .card:hover .cardName { color: var(--lime); }
+
+/* Phones fold the card detail and the task form behind one row each; wider screens show both. */
+.more { display: contents; }
+.moreToggle { display: none; }
+@media (max-width: 719px) {
+  .moreToggle {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    width: 100%; min-height: 44px; padding: 0;
+    border: 0; border-top: 1px solid var(--line); background: none;
+    color: var(--ink-dim); font: inherit; font-size: var(--step--1); text-align: start; cursor: pointer;
+  }
+  .moreToggle:hover { color: var(--ink); }
+  .moreMark { color: var(--lime); font-family: var(--font-mono, monospace); font-size: 1.1em; line-height: 1; }
+  .more:not(.moreOpen) { display: none; }
+  .moreOpen { display: flex; flex-direction: column; gap: var(--space-xs); }
+  .customText .moreToggle { margin-top: var(--space-s); }
+}
+@media (max-width: 719px) {
+  .head { margin-bottom: var(--space-m); }
+  .lead { font-size: var(--step-0); }
+  .cats { gap: var(--space-m); }
+  .cat { gap: var(--space-s); }
+  .cards { gap: 0.75rem; }
+  .card { gap: 0.6rem; }
+  .cards:has(.badge) .card { padding-top: var(--space-s); }
+  .cards:has(.badge) .card:has(.badge) { padding-top: calc(var(--space-s) + 1.2em); }
+  .custom { margin-top: var(--space-m); }
+}
+@media (max-width: 719px) {
+  .cardName { font-size: var(--step-1); }
+  .amount { font-size: var(--step-3); }
+}
+@media (max-width: 719px) {
+  .cats { gap: var(--space-l); }
+  .catHead { flex-wrap: wrap; column-gap: var(--space-s); row-gap: 0.15rem; }
+  .catLabel { white-space: nowrap; }
+}
+@media (max-width: 719px) {
+  .section { padding-block: var(--space-m); }
+}

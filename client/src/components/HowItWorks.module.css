@@ -39,3 +39,17 @@
 .stepTech summary { cursor: pointer; min-height: 24px; font-size: 0.78em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
 .stepTech summary:hover { color: var(--ink); }
 .stepTech p { margin-top: 0.4rem; }
+
+/* Phones: the three steps on a tighter rhythm. */
+@media (max-width: 759px) {
+  .head { margin-bottom: var(--space-m); }
+  .steps { gap: var(--space-s); }
+  .step { padding-top: var(--space-s); }
+  .num { display: inline-block; margin: 0 0.5rem 0.2rem 0; font-size: var(--step-1); }
+  .stepTitle { display: inline; }
+  .stepDesc { margin-top: 0.4em; }
+  .cta { margin-top: var(--space-s); gap: var(--space-s); }
+}
+@media (max-width: 719px) {
+  .section { padding-block: var(--space-m); }
+}

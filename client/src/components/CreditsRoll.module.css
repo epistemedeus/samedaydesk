@@ -80,3 +80,8 @@
   .row { transition: none; }
   .screen .row:hover, .screen .row:focus-visible { transform: none; }
 }
+
+/* Phones: a shorter screen; the roll (or, still, the scroll) carries every entry through it. */
+@media (max-width: 719px) {
+  .screen { height: 13.5rem; }
+}
