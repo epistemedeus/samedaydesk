@@ -5,8 +5,8 @@
   "site": "sds",
   "source": {
     "files": 460,
-    "bytes": 59910456,
-    "inventorySha256": "63c47716d97aa35b081bb5033692e3f4dd398847851b176719d4d2aa3ee0aaca"
+    "bytes": 59910602,
+    "inventorySha256": "cf8b0c124ef65bfcb6e8b69c2ed739209ab5c0d346cc8e9415b407cd3482c504"
   },
   "members": [
     [
@@ -1681,8 +1681,8 @@
     ],
     [
       "llms.txt",
-      2880,
-      "1e63250c7ab446a288ee301302e67976dafadc5223cea4a6e73d2e4b5e2b0665"
+      3026,
+      "e29018560ff81ca7d4e4b49d7a61e9744a3159d13015867130cc00496de41dd6"
     ],
     [
       "og.png",
@@ -2372,7 +2372,7 @@
   ],
   "expected": {
     "files": 472,
-    "bytes": 61418722,
-    "inventorySha256": "bc97637c6b65d48863d7819ef22921cae064b7532d693c55182c76d0e83e951f"
+    "bytes": 61418868,
+    "inventorySha256": "5613c222b11130dd4aed0f57ee4d62e822f5cbe8668d9acf266a7198e35531e4"
   }
 }
