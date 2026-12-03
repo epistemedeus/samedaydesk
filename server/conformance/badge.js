@@ -4,6 +4,7 @@ const COLORS = {
   stale: "#535a66",
   failed: "#a32219",
   unknown: "#535a66",
+  unassessed: "#535a66",
 };
 
 export function escapeMarkup(value) {

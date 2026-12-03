@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { publicRoute } from "./privacy.js";
+import { isUnassessed, publicRoute } from "./privacy.js";
 import { githubRepoFromUrl, isMcpSubject, isX402Host } from "./subjects.js";
 
 const ORIGIN = "https://agents.samedaydesk.com";
@@ -45,6 +45,7 @@ export function loadExistingProbeRecords(repoRoot) {
         method: route.method,
         route: route.route,
         registryStatus: route.registryStatus ?? "unknown",
+        ...(isUnassessed(route) ? { status: "unassessed" } : {}),
         lastVerified: route.lastVerified,
         unpaid402: route.unpaid402,
         openapiPresent: route.openapiPresent,
@@ -73,7 +74,11 @@ export function loadExistingProbeRecords(repoRoot) {
       publishedAt: official?.publishedAt,
       updatedAt: official?.updatedAt,
     }];
-    if (initializeInfo?.version && initialize.jsonrpc === "2.0") {
+    if (isUnassessed(initialize)) {
+      observations.push({ id: "mcp-initialize", method: "unpaid initialize", status: "unassessed" });
+    } else if (initialize.jsonrpc === "2.0" && Number.isInteger(initialize.error?.code)) {
+      observations.push({ id: "mcp-initialize", method: "unpaid initialize", status: "failed" });
+    } else if (initializeInfo?.version && initialize.jsonrpc === "2.0") {
       observations.push({
         id: "mcp-initialize",
         method: "unpaid initialize",

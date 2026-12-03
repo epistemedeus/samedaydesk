@@ -42,7 +42,9 @@ const firstUseCallers=['client/src/data/firstUsePage.mjs','server/app.js',
   'server/lib/payment-attempt-store.js','server/lib/payment-attempt.js','server/lib/spa-fallback.js',
   'server/lib/spa-route-shells.js','server/lib/start-guide.js','server/routes/checkout.js','server/routes/mcp.js',
   'server/routes/stripe-webhook.js','supabase/migrations/0026_first_use_account_usdc.sql'];
-const directoryCallers=['server/app.js','tools/directory-wave2/index.mjs','tools/directory-wave2/protocol.mjs'];
+const directoryCallers=['server/app.js','tools/directory-wave2/index.mjs','tools/directory-wave2/protocol.mjs',
+  'server/conformance/badge.js','server/conformance/follow-up.js','server/conformance/privacy.js',
+  'server/conformance/records.js','server/conformance/render.js','server/conformance/scorecard.js'];
 const publicRepresentationCallers=['server.json','server/app.js','server/lib/apex-agent-card.js',
   'server/lib/apex-declarations.js','server/lib/declaration-paths.js','server/lib/spa-client.js',
   'server/lib/negotiated-public-pages.js','server/lib/public-page-markdown.js',

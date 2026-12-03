@@ -19,13 +19,13 @@
     "package.json": "b3f17960de279ab0c884d984ebc97a40351806c4f4a3d6d9dbf1c5112eca8a25",
     "release/offers.json": "7c2e06c89c86d51b7a28b69822c2c72a5a9778a94f6b05db070b80f4deced062",
     "server/app.js": "f6c48342b8215546490fb360dc4833a79e6db79b7b812671305e8107cdf40577",
-    "server/conformance/badge.js": "717b280947297534563ff0ca664ec70698fd6143cdc61ddee53ebd157270e2cf",
+    "server/conformance/badge.js": "3dbbabd3cb9b80e14eddf242fd28646996e53506d9a4ceca2ef037743b4940a7",
     "server/conformance/catalog.js": "90339268a505609e1dd3d0fba48f68f4e8d72fcf8eea4f8431f5f6704a58f87e",
-    "server/conformance/privacy.js": "55631162edac6d51e4986b6d5333dfd07e1096fa43068b8310c15f69cb752fff",
-    "server/conformance/records.js": "bf8ceb185bc93efa0a3073397cf79546a215f4e2e9c2348c9a57ba9b4ef978a8",
-    "server/conformance/render.js": "2330d3595385461c810373b4fedc6b4e12134dc232e98e2a0acebaa32febe707",
+    "server/conformance/privacy.js": "c9a51e1fe796a51e98916f203c9a954a4c3869dd272b9c13cb59ff1e2182866d",
+    "server/conformance/records.js": "31db09f9b1249b13ab655d2acb02d930f86cd11cbb90682461746a3f1c1359bb",
+    "server/conformance/render.js": "9f0f3a58abb4afae4badf1d35a6d5db37f89cb4828fe6aa494cfc25c33546677",
     "server/conformance/routes.js": "c6ebcb670784348483fddb48b9b8623a672d66e616b419a67d8e5406bfc1401e",
-    "server/conformance/scorecard.js": "d7a5eb23877ee0cbf6aff574221628b95d26f8b1f126df158ed6461d48df9c65",
+    "server/conformance/scorecard.js": "ea85bd8bc29aedd1999e0ebed39729ce2333ecafc63cadcdd27ed14d737b0a65",
     "server/conformance/subjects.js": "dd44fb887290588fd55f7ba3a4db4e34fc8c81e37de7c9edfb0820dd43635b04",
     "server/contributor-desk-host.mjs": "a491467e92ea0de1f931dbdd53b0b83f3819e8a6cc8c9c10533820761e7956cb",
     "server/foundry/activation/remote-private-journey.mjs": "d0ea01701c3e598a4358509b7f52d90313c30d498ab2c583d57f2db0236a940c",
@@ -310,7 +310,7 @@
     "server/routes/x402-quote.js": "3d29bb2a6885cf8d6c72db0261b5304db23eb0c87c498adcb134819eaa202be3",
     "server/scripts/fixtures/hosted-synthetic-upload-100511.json": "b2956cd3f1c2f4bd2b551d216f7aa2b9a627280f8077b00d13756a26e448664a",
     "server/scripts/qualify-contributor-https-edge.mjs": "9068044c60b26037ab346468da68663ca4013bd49b76f47a5ca7ece194e3d16b",
-    "server/scripts/refresh-installed-receiving-source.mjs": "002d0556c9c4407ebd3d9d5685de2c0df9bf0d5609825a0a2c23c259966bc1ac",
+    "server/scripts/refresh-installed-receiving-source.mjs": "8ff9a0c3161177af025ca1bf0a48da91220d654ef749f1fb6f2e8b47810ac12d",
     "server/scripts/resolve-contributor-source.mjs": "303ccf41a660340836a8667ec0764797169ee06713fd51124f0e2be12ff0bd72",
     "server/scripts/test-neomorphic-opportunity-isolation.mjs": "b5e127fdc90906391d491f82681ff40a7d52ae0e027f96c9017163ea4e2fb546",
     "server/scripts/verify-contributor-install.mjs": "ef7926f8a1b00ad71ae374b2726c51a4f711a420bab12086674f9db9e84bd139",
@@ -1592,7 +1592,8 @@
     "vendor/commons-contract/problem.mjs": "060291f93a8ba8beb002e31e9177b321b6517977836b1b3f13df4603bc31b908",
     "server/lib/caller-errors/caller-error-catalog.mjs": "88662fa4eac5a3a71e14bb88dfa34f0b3ba5db6b76219fb3972c43b98bb48ca6",
     "server/lib/caller-errors/caller-error-producer.mjs": "62383d0a7d81387201871eaa8d6feac5d363db7abe37f3756e7862c421cf7f1a",
-    "server/lib/caller-errors/samedaydesk.mjs": "0ec0b6f1044828463360b00df4a20e3050b12a122e2b281880251670405eaf29"
+    "server/lib/caller-errors/samedaydesk.mjs": "0ec0b6f1044828463360b00df4a20e3050b12a122e2b281880251670405eaf29",
+    "server/conformance/follow-up.js": "8cd5fbb57f21a11909333806cf779acb63fda99e34d4eef77898f2003c236e4d"
   },
   "receivedCallerClosures": [
     {
@@ -1999,6 +2000,11 @@
       "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:a9b54998dd6c048d4e21ed4eb6192bdfe79aff4cccbf15cfd5f7e91083b5b066"
+    },
+    {
+      "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:3422f6ae4da7909674fc4d6f21540129dfb34e8ebaa47485aad7d877158c9545"
     }
   ]
 }
