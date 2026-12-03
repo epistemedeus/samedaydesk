@@ -18,6 +18,10 @@ export default function Services() {
             Each one starts from the service you already have. You get it working, the code to keep,
             and if it does not work as promised, we keep fixing it.
           </p>
+          <p className={styles.fine}>
+            For engineers: MCP servers, x402 and MPP payment routes, and machine storefronts, built
+            on the service you already run, with the tests that prove them.
+          </p>
         </header>
 
         <div className={styles.cats}>

@@ -34,17 +34,9 @@ export default function Hero() {
           <HeroCheckForm onResult={(result, err, busy) => setCheck({ result, err, busy })} />
           <p className={styles.alt}><a href="#services"><strong>Fixed prices from 149 USD.</strong> See what we build</a></p>
         </div>
-        <p className={styles.fine} data-hero-fade>
-          For engineers: MCP servers, x402 and MPP payment routes, and machine storefronts, built
-          on the service you already run, with the tests that prove them.
-        </p>
 
       </div>
 
-      <a href="#proof" className={styles.scrollcue} aria-label="See what gets delivered">
-        <span className="mono">scroll</span>
-        <span className={styles.cueline} aria-hidden="true" />
-      </a>
     </section>
     <HeroCheckReceipt {...check} />
     </>

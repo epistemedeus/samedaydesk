@@ -403,7 +403,7 @@ export default function SellerConformance() {
             <pre>
               <code>{`uses: ${ACTION_PIN}`}</code>
             </pre>
-            <p>
+            <p className={styles.linkRow}>
               <a href={MARKETPLACE_URL} target="_blank" rel="noopener noreferrer">Marketplace listing</a>
               {" · "}
               <a href={INTEGRITY_REPO_URL} target="_blank" rel="noopener noreferrer">Source</a>

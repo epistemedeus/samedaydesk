@@ -12,18 +12,19 @@ export default function Proof() {
   return (
     <section id="proof" className={styles.section} data-proof>
       <div className="container">
-        <div className={styles.headRow}>
         <header className={styles.head} data-reveal>
           <p className="eyebrow">Before and after</p>
           <h2 className={styles.title}>
             It is done when <span className="lime">an AI can use it.</span>
           </h2>
         </header>
-          <button type="button" className={styles.switch} aria-pressed={aiView} onClick={() => setAiView(!aiView)}>
+        <div className={styles.figBar}>
+          <button type="button" className={styles.switch} aria-pressed={aiView} aria-controls="proof-figure" onClick={() => setAiView(!aiView)}>
             <span className={styles.knob} aria-hidden="true" /> What an AI sees
           </button>
         </div>
 
+        <div id="proof-figure">
         {aiView ? <AiView /> : <div className={styles.ticket} data-reveal>
           <div className={styles.col} data-step="in">
             <div className={styles.stamp}><span className={styles.dotMuted} /> Your service today</div>
@@ -48,6 +49,7 @@ export default function Proof() {
             </p>
           </div>
         </div>}
+        </div>
 
         <p className={styles.foot}>
           <a className="mono lime" href="/receipts">See the receipts</a> of work delivered and paid for
