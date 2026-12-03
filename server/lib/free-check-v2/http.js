@@ -3,12 +3,23 @@ import { storeReport, readReport } from './store.js';
 import { clientKey, consumeClient } from '../agent-readiness/rate-limit.js';
 let active = 0;
 
+function unavailableBody(error) {
+  const { message, code, assessment, reason, sourceStatus } = error;
+  return { error: message, code, assessment, reason, sourceStatus };
+}
+
 // Existing endpoint, opt-in v2. Its normal free-tool completion counter is owned
 // by the route and receives one terminal outcome, never a new tracker.
 export async function freeCheckHttp(req, res, record, { run = runFreeCheck, store = storeReport, read = readReport } = {}) {
   res.set('Cache-Control', 'no-store');
   if (req.query.report) {
     const report = await read(req.query.report);
+    const page = report?.requests?.[0];
+    if (page && (page.status === 0 || report.checks?.some(({ id, status }) => id === 'fetch' && status === 'problem'))) {
+      const { unassessedPage } = await import('./probe.js');
+      const issue = unassessedPage(page);
+      return res.status(issue.status).json(unavailableBody(issue));
+    }
     res.status(report ? 200 : 404).json(report || { error: 'This report was not found or has expired.' });
     return;
   }
@@ -38,10 +49,16 @@ export async function freeCheckHttp(req, res, record, { run = runFreeCheck, stor
     else res.json(result);
   } catch (error) {
     if (!ctrl.signal.aborted) {
-      record(error.status === 400 ? 'invalid_host' : 'other_failure');
-      const message = error.status === 400 ? error.message : 'The check could not finish. No result was saved.';
-      if (stream) { send('error', { error: message }); res.end(); }
-      else res.status(error.status === 400 ? 400 : 502).json({ error: message });
+      const unassessed = error.code === 'not_assessed';
+      const outcome = error.status === 400 ? 'invalid_host'
+        : unassessed && error.reason === 'deadline' ? 'timeout'
+          : unassessed && error.assessment === 'unreachable' ? 'unreachable' : 'other_failure';
+      record(outcome);
+      const status = unassessed || error.status === 400 ? error.status : 502;
+      const body = unassessed ? unavailableBody(error)
+        : { error: status === 400 ? error.message : 'The check could not finish. No result was saved.' };
+      if (stream) { send('error', body); res.end(); }
+      else res.status(status).json(body);
     }
   } finally { active -= 1; res.removeListener('close', onClose); ctrl.abort(); }
 }

@@ -186,8 +186,22 @@ export async function collectObservation(raw, { signal, onProgress = () => {}, f
     return observation;
   } finally { observation.elapsedMs = Date.now() - started; budget.dispose(); }
 }
+export function unassessedPage(page) {
+  const sourceStatus = page.status || null;
+  const reason = page.failure || (!sourceStatus ? 'unreachable' : page.challenge ? 'challenge' : page.oversize ? 'response-too-large' : 'unreadable-document');
+  const unreachable = !sourceStatus && ['unreachable', 'unresolved-host', 'deadline'].includes(reason);
+  const error = reason === 'deadline' ? 'The site took too long to respond'
+    : unreachable ? 'Could not reach that site'
+      : 'The site did not return a readable public HTML page';
+  return Object.assign(Error(error), {
+    status: unreachable ? 502 : 422,
+    code: 'not_assessed', assessment: unreachable ? 'unreachable' : 'not_assessed', reason, sourceStatus,
+  });
+}
+
 export async function runFreeCheck(raw, options) {
   const observation = await collectObservation(raw, options);
+  if (!observation.document) throw unassessedPage(observation.page);
   const report = evaluateReport(observation);
   return { ...report, elapsedMs: observation.elapsedMs };
 }

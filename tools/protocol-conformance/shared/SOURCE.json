@@ -1,0 +1,20 @@
+{
+  "repository": "epistemedeus/pilot",
+  "files": {
+    "pilot-live-health-check.mjs": {
+      "commit": "0e47b013a9a78d04b7b491c08dd91a766fa02139",
+      "path": "tools/ops/pilot-live-health-check.mjs",
+      "sha256": "f87e2059a369365c6435e914906808daca2dbbbc4aec2de328456688683e11d2"
+    },
+    "jcs-jws.mjs": {
+      "commit": "448c973e36cc74006c52aae99be2e9e5b30d9d71",
+      "path": "tools/mcp-a2a-validator/jcs-jws.mjs",
+      "sha256": "4f9a7b4d8563b57696fa78d0a4c4452760f809b5541769b324724dfe40be0df2"
+    },
+    "validators.mjs": {
+      "commit": "448c973e36cc74006c52aae99be2e9e5b30d9d71",
+      "path": "tools/mcp-a2a-validator/validators.mjs",
+      "sha256": "132d5df1d99322918ada88426a797f5f345a5b4cabca9f8a9c5978180bfeb1bd"
+    }
+  }
+}

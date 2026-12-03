@@ -1,0 +1,147 @@
+name: MCP Registry & A2A v1.0 Schema Conformance
+description: Validates MCP Registry server.json, /.well-known/mcp/server-card.json, and A2A v1.0 agent-card.json (+ RFC 8785 JCS/JWS signatures) with zero npm dependencies.
+
+inputs:
+  site:
+    description: Site profile for cross-brand leak checks (ein, samedaydesk, neomorphic, or empty)
+    required: false
+    default: ''
+  server-json:
+    description: Path to MCP Registry server.json manifest
+    required: false
+    default: ''
+  server-card:
+    description: Path to /.well-known/mcp/server-card.json
+    required: false
+    default: ''
+  agent-card:
+    description: Path to /.well-known/agent-card.json
+    required: false
+    default: ''
+  mcp-tools:
+    description: Optional path to MCP tools/list JSON manifest (flags draft-07 per mcp ts#2677/#2721)
+    required: false
+    default: ''
+  x402:
+    description: Optional path to x402 descriptor JSON (checks CAIP-2, atomic amounts, 8KB header budget)
+    required: false
+    default: ''
+  cq-units:
+    description: Optional path to Mozilla cq v1 knowledge units JSON (e.g. commons/units.json)
+    required: false
+    default: ''
+  cq-node:
+    description: Optional path to Mozilla cq v1 cq-node.json discovery file
+    required: false
+    default: ''
+  live-origin:
+    description: Optional read-only HTTPS origin to fetch /.well-known discovery files
+    required: false
+    default: ''
+  live-protocol-suite:
+    description: Run read-only live validation across SDS A2A/x402/402 and Neo cq units (true/false)
+    required: false
+    default: 'false'
+  strict-schema-version:
+    description: Fail on legacy MCP JSON Schema draft-07 emission (true/false)
+    required: false
+    default: 'false'
+  jwks-path:
+    description: Optional JWKS JSON file path for A2A v1.0 JWS cryptographic verification
+    required: false
+    default: ''
+  public-key-path:
+    description: Optional PEM public key path for A2A v1.0 JWS cryptographic verification
+    required: false
+    default: ''
+  require-signature:
+    description: Fail when agent-card.json lacks a verified A2A v1.0 JWS signature (true/false)
+    required: false
+    default: 'false'
+  allow-embedded-jwk:
+    description: Allow verifying JWS against embedded protected.jwk for test fixtures (true/false)
+    required: false
+    default: 'false'
+  strict-brand-hygiene:
+    description: Treat em/en dashes, internal codenames, and cross-brand leaks as blocking errors (true/false)
+    required: false
+    default: 'true'
+  max-card-bytes:
+    description: Maximum artifact byte size (default 153600 = 150 KB)
+    required: false
+    default: '153600'
+  json-report:
+    description: Optional output path for JSON conformance report
+    required: false
+    default: ''
+  node-version:
+    description: Node.js version to use
+    required: false
+    default: '22.23.2'
+
+outputs:
+  passed:
+    description: '"true" when all checks pass, "false" otherwise'
+    value: ${{ steps.validate.outputs.passed }}
+  error-count:
+    description: Total blocking conformance errors
+    value: ${{ steps.validate.outputs.error-count }}
+  warning-count:
+    description: Total non-blocking warnings
+    value: ${{ steps.validate.outputs.warning-count }}
+  report-path:
+    description: Absolute path to written JSON report, if json-report was set
+    value: ${{ steps.validate.outputs.report-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Validate MCP Registry and A2A v1.0 schemas
+      id: validate
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_SITE: ${{ inputs.site }}
+        INPUT_SERVER_JSON: ${{ inputs.server-json }}
+        INPUT_SERVER_CARD: ${{ inputs.server-card }}
+        INPUT_AGENT_CARD: ${{ inputs.agent-card }}
+        INPUT_MCP_TOOLS: ${{ inputs.mcp-tools }}
+        INPUT_X402: ${{ inputs.x402 }}
+        INPUT_CQ_UNITS: ${{ inputs.cq-units }}
+        INPUT_CQ_NODE: ${{ inputs.cq-node }}
+        INPUT_LIVE_ORIGIN: ${{ inputs.live-origin }}
+        INPUT_LIVE_PROTOCOL_SUITE: ${{ inputs.live-protocol-suite }}
+        INPUT_STRICT_SCHEMA_VERSION: ${{ inputs.strict-schema-version }}
+        INPUT_JWKS_PATH: ${{ inputs.jwks-path }}
+        INPUT_PUBLIC_KEY_PATH: ${{ inputs.public-key-path }}
+        INPUT_REQUIRE_SIGNATURE: ${{ inputs.require-signature }}
+        INPUT_ALLOW_EMBEDDED_JWK: ${{ inputs.allow-embedded-jwk }}
+        INPUT_STRICT_BRAND_HYGIENE: ${{ inputs.strict-brand-hygiene }}
+        INPUT_MAX_CARD_BYTES: ${{ inputs.max-card-bytes }}
+        INPUT_JSON_REPORT: ${{ inputs.json-report }}
+      run: |
+        set -euo pipefail
+        ARGS=(--github-summary --max-bytes "$INPUT_MAX_CARD_BYTES")
+        [[ -n "$INPUT_SITE" ]] && ARGS+=(--site "$INPUT_SITE")
+        [[ -n "$INPUT_SERVER_JSON" ]] && ARGS+=(--server-json "$INPUT_SERVER_JSON")
+        [[ -n "$INPUT_SERVER_CARD" ]] && ARGS+=(--server-card "$INPUT_SERVER_CARD")
+        [[ -n "$INPUT_AGENT_CARD" ]] && ARGS+=(--agent-card "$INPUT_AGENT_CARD")
+        [[ -n "$INPUT_MCP_TOOLS" ]] && ARGS+=(--mcp-tools "$INPUT_MCP_TOOLS")
+        [[ -n "$INPUT_X402" ]] && ARGS+=(--x402 "$INPUT_X402")
+        [[ -n "$INPUT_CQ_UNITS" ]] && ARGS+=(--cq-units "$INPUT_CQ_UNITS")
+        [[ -n "$INPUT_CQ_NODE" ]] && ARGS+=(--cq-node "$INPUT_CQ_NODE")
+        [[ -n "$INPUT_LIVE_ORIGIN" ]] && ARGS+=(--live-origin "$INPUT_LIVE_ORIGIN")
+        [[ "$INPUT_LIVE_PROTOCOL_SUITE" == "true" ]] && ARGS+=(--live-protocol-suite)
+        [[ "$INPUT_STRICT_SCHEMA_VERSION" == "true" ]] && ARGS+=(--strict-schema-version)
+        [[ -n "$INPUT_JWKS_PATH" ]] && ARGS+=(--jwks "$INPUT_JWKS_PATH")
+        [[ -n "$INPUT_PUBLIC_KEY_PATH" ]] && ARGS+=(--public-key "$INPUT_PUBLIC_KEY_PATH")
+        [[ "$INPUT_REQUIRE_SIGNATURE" == "true" ]] && ARGS+=(--require-signature)
+        [[ "$INPUT_ALLOW_EMBEDDED_JWK" == "true" ]] && ARGS+=(--allow-embedded-jwk)
+        [[ "$INPUT_STRICT_BRAND_HYGIENE" == "false" ]] && ARGS+=(--no-strict-brand-hygiene)
+        [[ -n "$INPUT_JSON_REPORT" ]] && ARGS+=(--out "$INPUT_JSON_REPORT")
+        node "$ACTION_PATH/../../../tools/mcp-a2a-validator/validate.mjs" "${ARGS[@]}"

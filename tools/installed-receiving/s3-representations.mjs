@@ -9,10 +9,14 @@ const [packet, phase, transport = site] = process.argv.slice(2);
 assert.ok(packet && ["before", "after"].includes(phase),
   "Usage: node s3-representations.mjs PACKET_DIR before|after [loopback-test-url]");
 if (transport !== site) assert.match(transport, /^http:\/\/127\.0\.0\.1:\d+$/);
-const manifest = JSON.parse(await readFile(resolve(packet, "S3-INVENTORY.json"), "utf8"));
-const baseline = phase === "after" ? JSON.parse(await readFile(resolve(packet, "S3-PREIMAGE-HTTP.json"), "utf8")) : null;
+const json = async name => JSON.parse(await readFile(resolve(packet, name), "utf8"));
 const identityFile = phase === "before" ? "S3-PREIMAGE-SOURCE.json" : "S3-INSTALLED-SOURCE.json";
-const identity = JSON.parse(await readFile(resolve(packet, identityFile), "utf8"));
+const identity = await json(identityFile).catch(error => {
+  if (error.code !== "ENOENT") throw error;
+  throw new Error(`Missing ${identityFile}. Stage the completed deployment receipt in the packet directory before running ${phase}.`);
+});
+const manifest = await json("S3-INVENTORY.json");
+const baseline = phase === "after" ? await json("S3-PREIMAGE-HTTP.json") : null;
 assert.match(identity.source, /^[a-f0-9]{40}$/);
 assert.match(identity.tree, /^[a-f0-9]{40}$/);
 if (transport === site) {
@@ -20,8 +24,8 @@ if (transport === site) {
   assert.match(identity.operation, /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
 }
 if (phase === "after") {
-  assert.equal(identity.source, manifest.source);
-  assert.equal(identity.tree, manifest.tree);
+  assert.equal(identity.source, manifest.source, "Installed source must match the release inventory");
+  assert.equal(identity.tree, manifest.tree, "Installed tree must match the release inventory");
   assert.equal(new URL(baseline.target).origin === site, transport === site,
     "Use a preimage from the same public or loopback receiving scope");
 }
