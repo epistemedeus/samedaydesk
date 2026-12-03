@@ -9,7 +9,10 @@ import { FOR_AGENTS_CRAWLER_HTML } from "../../client/src/data/machineEntry.mjs"
 import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery, queryKeyDiscoveryMarkdown } from "./query-key-discovery.mjs";
 import { indexWithStartGuide, offersForApp, START_GUIDE_LINK, START_GUIDE_PATH, startGuideMarkdown, withDiscoveryOffers } from "./start-guide.js";
-import { DECLARATION_FETCH_PATHS, MCP_REGISTRY_PATHS, MCP_SERVER_CARD_PATH } from "./declaration-paths.js";
+import {
+  AUTH_GUIDE_PATHS, BILLING_GUIDE_PATHS, DECLARATION_FETCH_PATHS,
+  MCP_REGISTRY_ALIAS_PATH, MCP_REGISTRY_PATHS, MCP_SERVER_CARD_PATH,
+} from "./declaration-paths.js";
 import { DOCUMENTATION_READINESS_FORMAT, DOCUMENTATION_READINESS_SCHEMA } from "./agent-readiness/documentation.js";
 import {
   AGENT_READINESS_RATE_LIMIT_DEFAULT,
@@ -866,6 +869,8 @@ export function apexSkillMarkdown(offers = []) {
     `GET \`${APEX_ORIGIN}${DOCUMENTATION_READINESS_PATH}\`. Replace example.com with the public docs host.`,
     "Checks initial HTML, sitemap discoverability and the optional llms.txt. Returns evidence and prioritized fixes without a score. It does not follow sitemap or index entries, invoke tools, sign up, or pay. This format is HTTP-only; the MCP checker remains scored.",
     "",
+    "- [Neomorphic Commons](https://neomorphic.io/commons/index.md). Browse troubleshooting notes and source links for agent and payment integrations.",
+    "",
     "## Protocol",
     "",
     `POST ${APEX_ORIGIN}/mcp with Content-Type application/json.`,
@@ -1098,13 +1103,20 @@ export function assertMachineDeclarationContract(openapi, skillMarkdown, catalog
   }
 }
 
+const registryReadPaths = [...MCP_REGISTRY_PATHS, MCP_REGISTRY_ALIAS_PATH];
+const markdownGuides = [START_GUIDE_PATH, ...AUTH_GUIDE_PATHS, ...BILLING_GUIDE_PATHS];
+const readAuthGuide = () => readFileSync(new URL("../../client/public/AUTH.md", import.meta.url), "utf8");
+const readBillingGuide = app => withDiscoveryOffers(
+  readFileSync(new URL("../../client/public/BILLING.md", import.meta.url), "utf8"), offersForApp(app),
+);
+
 const DECLARATION_TYPES = Object.freeze({
-  [START_GUIDE_PATH]: "text/markdown; charset=utf-8",
+  ...Object.fromEntries(markdownGuides.map(route => [route, "text/markdown; charset=utf-8"])),
   "/openapi.json": "application/openapi+json; charset=utf-8",
   "/skill.md": "text/markdown; charset=utf-8",
   "/.well-known/api-catalog": 'application/linkset+json; charset=utf-8; profile="https://www.rfc-editor.org/info/rfc9727"',
   [MCP_SERVER_CARD_PATH]: SERVER_CARD_MEDIA + "; charset=utf-8",
-  ...Object.fromEntries(MCP_REGISTRY_PATHS.map(route => [route, "application/json; charset=utf-8"])),
+  ...Object.fromEntries(registryReadPaths.map(route => [route, "application/json; charset=utf-8"])),
 });
 
 function sendPreflight(res) {
@@ -1138,11 +1150,13 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
   });
   const builders = {
     [START_GUIDE_PATH]: () => startGuideMarkdown(offersForApp(app)),
+    ...Object.fromEntries(AUTH_GUIDE_PATHS.map(route => [route, readAuthGuide])),
+    ...Object.fromEntries(BILLING_GUIDE_PATHS.map(route => [route, () => readBillingGuide(app)])),
     "/openapi.json": () => JSON.stringify(apexOpenApiDocument(env)),
     "/skill.md": () => apexSkillMarkdown(offersForApp(app)),
     "/.well-known/api-catalog": () => JSON.stringify(apexApiCatalog(env)),
     [MCP_SERVER_CARD_PATH]: () => JSON.stringify(apexMcpServerCard()),
-    ...Object.fromEntries(MCP_REGISTRY_PATHS.map(route => [route, () => REGISTRY_JSON])),
+    ...Object.fromEntries(registryReadPaths.map(route => [route, () => REGISTRY_JSON])),
   };
   for (const path of Object.keys(builders)) {
     if (!DECLARATION_FETCH_PATHS.includes(path)) throw new Error(`declaration path ${path} is not classified`);

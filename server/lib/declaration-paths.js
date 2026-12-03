@@ -1,6 +1,9 @@
 import { START_GUIDE_PATH } from "./start-guide.js";
 
 export const MCP_SERVER_CARD_PATH = "/.well-known/mcp/server-card.json";
+export const MCP_REGISTRY_ALIAS_PATH = "/.well-known/mcp.json";
+export const AUTH_GUIDE_PATHS = Object.freeze(["/AUTH.md", "/auth.md"]);
+export const BILLING_GUIDE_PATHS = Object.freeze(["/BILLING.md", "/billing.md"]);
 export const MCP_REGISTRY_PATHS = Object.freeze(["/.well-known/mcp/server.json", "/server.json"]);
 
 // Paths whose GET is a machine-declaration fetch. Pulse reuses byPath for the
@@ -8,9 +11,12 @@ export const MCP_REGISTRY_PATHS = Object.freeze(["/.well-known/mcp/server.json",
 export const DECLARATION_FETCH_PATHS = Object.freeze([
   "/openapi.json",
   START_GUIDE_PATH,
+  ...AUTH_GUIDE_PATHS,
+  ...BILLING_GUIDE_PATHS,
   "/skill.md",
   "/.well-known/api-catalog",
   "/.well-known/agent-card.json",
   MCP_SERVER_CARD_PATH,
+  MCP_REGISTRY_ALIAS_PATH,
   ...MCP_REGISTRY_PATHS,
 ]);
