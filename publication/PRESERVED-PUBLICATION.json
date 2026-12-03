@@ -4,9 +4,9 @@
   "completeRoot": true,
   "site": "sds",
   "source": {
-    "files": 462,
-    "bytes": 59912869,
-    "inventorySha256": "3be8c146ef697995652b23f9a8c04bcbba5c9c1a05a1d6d5cb7f25dcd6c1bb2a"
+    "files": 465,
+    "bytes": 59922002,
+    "inventorySha256": "b64ccd1f8615ca8387f74b678277ab2996637d5b9ea110b2c216e95d76522585"
   },
   "members": [
     [
@@ -1836,8 +1836,8 @@
     ],
     [
       "route-shells/.public-first-render/for-agents.html",
-      42717,
-      "bc03d27d206a72f4cdd0706dee0124160a82a6f06e386fc66948453ca8208811"
+      42779,
+      "30a25f22d99602d59b5e9c5c555aaf2079d888e5dc53327e52787c3b8836d89c"
     ],
     [
       "route-shells/.public-first-render/for-agents__consumer-repeat.html",
@@ -2365,6 +2365,11 @@
       "5186ac741490d967e79337e660f693288c69c6ce734dc8d840e81c00bfdc4224"
     ],
     [
+      "webmcp/samedaydesk.mjs",
+      2674,
+      "aa3ec65c9658f1fefd54a740b24c298a7983ad9b8243996313992d107f290e41"
+    ],
+    [
       "x402/README.md",
       3236,
       "53262f0d135fa8f3ff535c372dbcd35edc095fc9b17e85fe9104ccb50f74df87"
@@ -2381,8 +2386,8 @@
     ]
   ],
   "expected": {
-    "files": 474,
-    "bytes": 61420438,
-    "inventorySha256": "52ade2b22dcc5f6fa8e18da641b6dc13b9f3d99103289b6048ceb93bbecf1b7f"
+    "files": 475,
+    "bytes": 61423174,
+    "inventorySha256": "523412d13b7fcb5324e0507ae5dc9acb739b9ba937bf4aa237c93d77d964c4fa"
   }
 }

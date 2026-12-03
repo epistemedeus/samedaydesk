@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const RECEIPT = 'publication/PRESERVED-PUBLICATION.json';
+const CONFIGURED_RECEIPT = 'publication/CONFIGURED-PUBLICATION.json';
 const DIST = 'client/dist';
 const SCHEMA = 'pilot.root22900.preserved-publication.v2';
 const FILE_CAP = 16 * 1024 * 1024;
@@ -19,6 +20,7 @@ export const BUILD_SOURCE = [...CLIENT_SOURCE,
   'server/scripts/publish-preserved-client.mjs', 'tools/browser-smoke/lib.mjs'];
 const PUBLIC_BUILD_ENV = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY',
   'VITE_STRIPE_PUBLISHABLE_KEY', 'VITE_POSTHOG_KEY', 'VITE_POSTHOG_HOST'];
+const CLIENT_ENV_FILES = ['.env', '.env.local', '.env.production', '.env.production.local'];
 
 function refuse(reason) {
   throw new Error(reason);
@@ -65,9 +67,9 @@ function inventory(root, paths, missing) {
   return { rows, files: rows.length, bytes: total, inventorySha256: digest };
 }
 
-function distInventory() {
-  if (!lstatSync(DIST, { throwIfNoEntry: false })?.isDirectory()) refuse('dist_required');
-  return inventory(DIST, [''], 'dist_required');
+function distInventory(root = DIST) {
+  if (!lstatSync(root, { throwIfNoEntry: false })?.isDirectory()) refuse('dist_required');
+  return inventory(root, [''], 'dist_required');
 }
 
 function sourceInventory() {
@@ -78,11 +80,14 @@ function expected({ files, bytes, inventorySha256 }) {
   return { files, bytes, inventorySha256 };
 }
 
-function verifyReceipt() {
-  if (!lstatSync(RECEIPT, { throwIfNoEntry: false })?.isFile()) refuse('publication_receipt_required');
+function readReceipt(file, source) {
+  const configured = file === CONFIGURED_RECEIPT;
+  if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) {
+    refuse(configured ? 'configured_publication_required' : 'publication_receipt_required');
+  }
   let receipt;
   try {
-    receipt = JSON.parse(readFileSync(RECEIPT, 'utf8'));
+    receipt = JSON.parse(readFileSync(file, 'utf8'));
   } catch {
     refuse('publication_receipt_refused');
   }
@@ -91,12 +96,10 @@ function verifyReceipt() {
     refuse('subset_receipt_refused');
   }
 
-  const source = sourceInventory();
   if (receipt.source?.files !== source.files || receipt.source?.inventorySha256 !== source.inventorySha256) {
     refuse('publication_source_drift');
   }
 
-  const dist = distInventory();
   const members = new Map();
   for (const row of receipt.members) {
     if (!Array.isArray(row) || row.length !== 3 || !safeRelative(row[0]) || members.has(row[0])) {
@@ -107,6 +110,12 @@ function verifyReceipt() {
     }
     members.set(row[0], row);
   }
+  if (configured && !/^[a-f0-9]{64}$/.test(receipt.browserInputsSha256 ?? '')) refuse('configured_publication_refused');
+  return { receipt, members };
+}
+
+function verifyOutput(dist, sealed) {
+  const { receipt, members } = sealed;
   if (dist.files !== members.size) refuse(dist.files < members.size ? 'full_root_required' : 'extra_member_refused');
   for (const [name, bytes, hash] of dist.rows) {
     const row = members.get(name);
@@ -115,7 +124,14 @@ function verifyReceipt() {
   }
   if (receipt.expected?.files !== dist.files || receipt.expected?.bytes !== dist.bytes ||
       receipt.expected?.inventorySha256 !== dist.inventorySha256) refuse('whole_inventory_digest_refused');
-  return { source, dist };
+  return dist;
+}
+
+function verifyMountedOutput(sealed) {
+  const override = process.env.SAMEDAYDESK_CLIENT_DIST;
+  if (override && path.resolve(override) !== path.resolve(DIST)) {
+    verifyOutput(distInventory(path.resolve(override)), sealed);
+  }
 }
 
 function runNpm(args, env) {
@@ -143,9 +159,11 @@ function buildForReceipt() {
 
 async function recordPublication() {
   await buildForReceipt();
-  const source = sourceInventory();
-  const dist = distInventory();
-  writeFileSync(RECEIPT, JSON.stringify({
+  writeReceipt(RECEIPT, sourceInventory(), distInventory());
+}
+
+function writeReceipt(file, source, dist, inputs) {
+  writeFileSync(file, JSON.stringify({
     schema: SCHEMA,
     consumedBeforeServe: true,
     completeRoot: true,
@@ -153,59 +171,120 @@ async function recordPublication() {
     source: expected(source),
     members: dist.rows,
     expected: expected(dist),
+    ...(inputs ? { browserInputsSha256: inputs } : {}),
   }, null, 2) + '\n');
 }
 
-function hasBrowserBuildInputs() {
-  if (PUBLIC_BUILD_ENV.some(name => Boolean(process.env[name]))) return true;
-  // Vite can also receive public values from a local production-mode dotenv file.
-  if (['.env', '.env.local', '.env.production', '.env.production.local']
-    .some(name => lstatSync(path.join('client', name), { throwIfNoEntry: false }))) return true;
-  return Boolean(process.env.NODE_ENV && process.env.NODE_ENV !== 'production');
+function browserBuildInputs() {
+  const values = PUBLIC_BUILD_ENV.map(name => [name, process.env[name] ?? null]);
+  const dotenv = CLIENT_ENV_FILES.flatMap(name => {
+    const file = path.join('client', name);
+    const member = lstatSync(file, { throwIfNoEntry: false });
+    if (!member) return [];
+    if (!member.isFile() || member.size > FILE_CAP) refuse('client_dotenv_refused');
+    return [[name, sha256(readFileSync(file))]];
+  });
+  const nodeEnv = process.env.NODE_ENV ?? null;
+  const configured = values.some(([, value]) => Boolean(value)) || dotenv.length || (nodeEnv && nodeEnv !== 'production');
+  return configured ? sha256(JSON.stringify({ values, dotenv, nodeEnv })) : null;
 }
 
-async function buildManagedClient(sealed) {
-  await buildPreservingArt(() => {
-    runNpm(['--prefix', 'client', 'ci', '--include=dev', '--no-audit', '--no-fund'], process.env);
-    runNpm(['--prefix', 'client', 'run', 'build'], process.env);
-  });
-  if (sourceInventory().inventorySha256 !== sealed.source.inventorySha256) refuse('publication_source_drift');
-
-  // Vite hashes the configured browser bundles and their dependent HTML anew.
-  // The static corpus must still be exactly the one checked in normal CI.
+function verifyStaticCorpus(dist, canonical) {
   const isStatic = ([name]) => name !== 'index.html' &&
     !['.vite/', 'assets/', 'route-shells/'].some(prefix => name.startsWith(prefix));
-  const dist = distInventory();
-  if (JSON.stringify(dist.rows.filter(isStatic)) !== JSON.stringify(sealed.dist.rows.filter(isStatic))) {
+  if (JSON.stringify(dist.rows.filter(isStatic)) !== JSON.stringify(canonical.receipt.members.filter(isStatic))) {
     refuse('managed_static_output_drift');
   }
-  return dist;
+}
+
+async function buildManagedClient(source, canonical, inputs, accept) {
+  const staging = mkdtempSync(`${DIST}.preserved-`);
+  const backup = path.join(staging, 'before');
+  let retainBackup = false;
+  try {
+    renameSync(DIST, backup);
+    retainBackup = true;
+    try {
+      await buildPreservingArt(() => {
+        runNpm(['--prefix', 'client', 'ci', '--include=dev', '--no-audit', '--no-fund'], process.env);
+        runNpm(['--prefix', 'client', 'run', 'build'], process.env);
+      });
+      if (sourceInventory().inventorySha256 !== source.inventorySha256) refuse('publication_source_drift');
+      if (browserBuildInputs() !== inputs) refuse('configured_browser_input_drift');
+      const dist = distInventory();
+      verifyStaticCorpus(dist, canonical);
+      accept(dist, staging);
+      retainBackup = false;
+      return dist;
+    } catch (error) {
+      rmSync(DIST, { recursive: true, force: true });
+      renameSync(backup, DIST);
+      retainBackup = false;
+      throw error;
+    }
+  } finally {
+    if (!retainBackup) rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+async function publish(mode) {
+  if (mode === '--record') await recordPublication();
+  const source = sourceInventory();
+  const canonical = readReceipt(RECEIPT, source);
+  if (mode === '--reproduce') {
+    verifyOutput(distInventory(), canonical);
+    await buildForReceipt();
+    if (sourceInventory().inventorySha256 !== source.inventorySha256) refuse('publication_source_drift');
+  }
+  const recording = mode === '--record-configured';
+  const inputs = !mode || recording ? browserBuildInputs() : null;
+  if (recording && !inputs) refuse('configured_browser_inputs_required');
+
+  let dist;
+  let sealed = canonical;
+  if (inputs) {
+    const previous = distInventory();
+    const fromCanonical = previous.inventorySha256 === canonical.receipt.expected?.inventorySha256;
+    const configured = recording && fromCanonical ? undefined : readReceipt(CONFIGURED_RECEIPT, source);
+    if (!recording && configured.receipt.browserInputsSha256 !== inputs) refuse('configured_browser_input_drift');
+    verifyOutput(previous, configured?.receipt.expected?.inventorySha256 === previous.inventorySha256 ? configured : canonical);
+    if (!recording) {
+      sealed = configured;
+      verifyMountedOutput(sealed);
+    }
+    dist = await buildManagedClient(source, canonical, inputs, (built, staging) => {
+      if (recording) {
+        const pending = path.join(staging, 'configured.json');
+        writeReceipt(pending, source, built, inputs);
+        renameSync(pending, CONFIGURED_RECEIPT);
+      } else {
+        verifyOutput(built, configured);
+        verifyMountedOutput(configured);
+      }
+    });
+  } else {
+    dist = verifyOutput(distInventory(), canonical);
+    if (!mode) verifyMountedOutput(canonical);
+  }
+
+  const viteInvoked = Boolean(inputs) || mode === '--record' || mode === '--reproduce';
+  console.log(JSON.stringify({
+    ok: true,
+    viteInvoked,
+    ...expected(dist),
+    sealedInventorySha256: recording ? dist.inventorySha256 : sealed.receipt.expected.inventorySha256,
+    sourceInventorySha256: source.inventorySha256,
+    ...(inputs ? { browserInputsSha256: inputs } : {}),
+  }));
 }
 
 if (import.meta.main) {
   try {
     const [mode, ...extra] = process.argv.slice(2);
-    if (extra.length || (mode && !['--record', '--reproduce', '--verify'].includes(mode))) {
+    if (extra.length || (mode && !['--record', '--record-configured', '--reproduce', '--verify'].includes(mode))) {
       refuse('publication_mode_refused');
     }
-    if (mode === '--record') await recordPublication();
-    if (mode === '--reproduce') {
-      verifyReceipt();
-      await buildForReceipt();
-    }
-    const sealed = verifyReceipt();
-    // With no browser overrides, consume the authenticated complete client tree.
-    // Configured browser values retain the normal managed build path.
-    const rebuild = !mode && hasBrowserBuildInputs();
-    const dist = rebuild ? await buildManagedClient(sealed) : sealed.dist;
-    const viteInvoked = rebuild || mode === '--record' || mode === '--reproduce';
-    console.log(JSON.stringify({
-      ok: true,
-      viteInvoked,
-      ...expected(dist),
-      sealedInventorySha256: sealed.dist.inventorySha256,
-      sourceInventorySha256: sealed.source.inventorySha256,
-    }));
+    await publish(mode);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

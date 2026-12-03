@@ -78,32 +78,76 @@ test('the unconfigured managed publisher consumes the complete seal without npm'
   assert.deepEqual(JSON.parse(result.stdout), JSON.parse(runPublisher(sandbox, '--verify').stdout));
 });
 
-test('configured browser inputs keep the managed install and build in order', t => {
+test('the configured publisher requires a seal, reproduces it, and recovers from human output drift', t => {
   const sandbox = makeSandbox(t);
   const bin = path.join(sandbox, 'bin');
   const calls = path.join(sandbox, 'npm-calls.jsonl');
+  const configFile = path.join(sandbox, 'publication', 'CONFIGURED-PUBLICATION.json');
+  const index = path.join(sandbox, dist, 'index.html');
+  const canonical = readFileSync(index);
   mkdirSync(bin);
   writeFileSync(path.join(bin, 'npm'), `#!${process.execPath}
-import { appendFileSync } from 'node:fs';
-appendFileSync(process.env.CALLS, JSON.stringify(process.argv.slice(2)) + String.fromCharCode(10));
+import { appendFileSync, cpSync } from 'node:fs';
+const args = process.argv.slice(2);
+if (process.env.VITE_POSTHOG_KEY !== 'fixture-public-input' || process.env.FIXTURE_EXISTING_SETTING !== 'preserved') process.exit(2);
+appendFileSync(process.env.CALLS, JSON.stringify(args) + String.fromCharCode(10));
+if (args.includes('build')) {
+  cpSync(process.env.BASELINE, 'client/dist', { recursive: true });
+  appendFileSync('client/dist/index.html', process.env.FIXTURE_DRIFT || '<!-- approved configured output -->');
+}
 `, { mode: 0o700 });
-  const env = { PATH: bin, CALLS: calls, NODE_ENV: 'production' };
+  const env = {
+    PATH: bin, CALLS: calls, NODE_ENV: 'production', BASELINE: path.join(repoRoot, dist),
+    VITE_POSTHOG_KEY: 'fixture-public-input', FIXTURE_EXISTING_SETTING: 'preserved',
+  };
+  const run = (options = {}, args = []) => spawnSync(process.execPath, [publisher, ...args], {
+    cwd: sandbox, encoding: 'utf8', env: { ...env, ...options },
+  });
   const expected = [
     ['--prefix', 'client', 'ci', '--include=dev', '--no-audit', '--no-fund'],
     ['--prefix', 'client', 'run', 'build'],
   ];
-  const fromEnvironment = spawnSync(process.execPath, [publisher], {
-    cwd: sandbox, encoding: 'utf8', env: { ...env, VITE_POSTHOG_KEY: 'fixture-public-input' },
-  });
-  assert.equal(fromEnvironment.status, 0, fromEnvironment.stderr);
-  assert.equal(JSON.parse(fromEnvironment.stdout).viteInvoked, true);
+  const unsealed = run();
+  assert.equal(unsealed.status, 1);
+  assert.equal(unsealed.stderr.trim(), 'configured_publication_required');
+  assert.deepEqual(readFileSync(index), canonical);
+  assert.throws(() => readFileSync(calls), { code: 'ENOENT' });
+
+  const recorded = run({}, ['--record-configured']);
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const report = JSON.parse(recorded.stdout);
+  assert.equal(report.viteInvoked, true);
+  assert.equal(report.inventorySha256, report.sealedInventorySha256);
+  const receipt = readFileSync(configFile, 'utf8');
+  assert.ok(!receipt.includes('fixture-public-input'));
+  const configured = readFileSync(index);
+  assert.notDeepEqual(configured, canonical);
+
+  const wrongInputs = run({ VITE_POSTHOG_KEY: 'changed-input' });
+  assert.equal(wrongInputs.status, 1);
+  assert.equal(wrongInputs.stderr.trim(), 'configured_browser_input_drift');
+  const dotenv = path.join(sandbox, 'client/.env.production.local');
+  writeFileSync(dotenv, 'VITE_POSTHOG_KEY=another-shape\n');
+  assert.equal(run().stderr.trim(), 'configured_browser_input_drift');
+  rmSync(dotenv);
   assert.deepEqual(readFileSync(calls, 'utf8').trim().split('\n').map(JSON.parse), expected);
 
-  writeFileSync(path.join(sandbox, 'client/.env.production.local'), 'VITE_POSTHOG_KEY=fixture-public-input\n');
-  const fromDotenv = spawnSync(process.execPath, [publisher], { cwd: sandbox, encoding: 'utf8', env });
-  assert.equal(fromDotenv.status, 0, fromDotenv.stderr);
-  assert.equal(JSON.parse(fromDotenv.stdout).viteInvoked, true);
-  assert.deepEqual(readFileSync(calls, 'utf8').trim().split('\n').map(JSON.parse), [...expected, ...expected]);
+  const failure = run({ FIXTURE_DRIFT: '<!-- unsealed human output -->' });
+  assert.equal(failure.status, 1);
+  assert.equal(failure.stderr.trim(), 'baseline_mismatch: index.html');
+  assert.deepEqual(readFileSync(index), configured);
+  assert.equal(readFileSync(configFile, 'utf8'), receipt);
+  const recovered = run();
+  assert.equal(recovered.status, 0, recovered.stderr);
+  assert.deepEqual(JSON.parse(recovered.stdout), report);
+  assert.deepEqual(readFileSync(index), configured);
+
+  const alternate = path.join(sandbox, 'alternate-client');
+  linkMembers(path.join(repoRoot, dist), alternate);
+  const wrongMount = run({ SAMEDAYDESK_CLIENT_DIST: alternate });
+  assert.equal(wrongMount.status, 1);
+  assert.equal(wrongMount.stderr.trim(), 'baseline_mismatch: index.html');
+  assert.deepEqual(readFileSync(calls, 'utf8').trim().split('\n').map(JSON.parse), [...expected, ...expected, ...expected]);
 });
 
 test('the managed publisher refuses a source-only copy edit before compilation', t => {
