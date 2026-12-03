@@ -29,6 +29,7 @@ import { firstUseAgentInstructions, firstUsePaymentInstructions, firstUsePayment
 import { projectDeclaredEvidence, safeCode } from "../lib/funnel-evidence/project-evidence.mjs";
 import { formatAgentReadiness, runAgentReadinessCheck } from "../lib/agent-readiness/service.js";
 import { appendCommonsHelp, commonsUnits, missingMcpInitialize } from "../lib/commons-help.mjs";
+import { recordCallerError } from "../lib/caller-errors/samedaydesk.mjs";
 import { mcpErrorResult } from "../../vendor/commons-contract/problem.mjs";
 import {
   FIXPACK_MCP_BUY_URL,
@@ -258,7 +259,10 @@ router.get("/", (req, res) => {
 // stays accepted for clients that predate the header, including this probe.
 router.post("/", async (req, res) => {
   const admission = mcpAdmissionForRequest(req);
-  if (admission.error) return res.status(admission.status).json(admission.error);
+  if (admission.error) {
+    void recordCallerError(req, "mcp");
+    return res.status(admission.status).json(admission.error);
+  }
   const ctx = { clientKey: clientKey(req), care: req.app.get("sdsCare") };
   // Validate and bound the entire producer body before choosing any async tool.
   // Per-entry failures must not discard valid work from a legacy mixed batch.
@@ -280,7 +284,18 @@ router.post("/", async (req, res) => {
     }
   }))).filter(Boolean);
   if (!out.length) return res.status(202).end();
-  if (out.some(reply => reply.result?.isError && reply.result.structuredContent?.help?.unit === commonsUnits.mcpMount.id)) {
+  let mountHelp = false;
+  for (const reply of out) {
+    if (!reply.error && reply.result?.isError !== true) continue;
+    const mountFailed = reply.result?.structuredContent?.help?.unit === commonsUnits.mcpMount.id;
+    if (mountFailed) {
+      mountHelp = true;
+      void recordCallerError(req, "mcp", "mcp_initialize_failed", "mcp_initialize_result_missing");
+    } else {
+      void recordCallerError(req, "mcp");
+    }
+  }
+  if (mountHelp) {
     appendCommonsHelp(res, commonsUnits.mcpMount);
   }
   return res.status(admission.status).json(admission.batch ? out : out[0]);

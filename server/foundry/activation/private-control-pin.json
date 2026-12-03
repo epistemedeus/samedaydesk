@@ -299,7 +299,7 @@
     "server/routes/care.js": "791621db3bd35884b6bf80f4972c13219cf79638f7ef18c3806427c0feac6acb",
     "server/routes/checkout.js": "c38873fd490075846506f214c0d2ca7f290ab007fb5ac39712b83b31ffffd4f5",
     "server/routes/legacy-checkout.js": "633a3244d8c7065e4f6d9556760afffc4f2689e521448d958bcb3a40552ee429",
-    "server/routes/mcp.js": "eee9f3ae077891b95697209ee8755930a654f321b2a8b94e064dc3acdad5196e",
+    "server/routes/mcp.js": "84a4d4518215f06c83678b23a694728772b4d3f977c6e3739f2516490fd7d9ba",
     "server/routes/order-payments.js": "6670db17504246de98eb10854978359a13cbdb143873af6e2480a1feff692108",
     "server/routes/pulse.js": "692c503e71415d376bbca8679560b161442c104826a28eeb34e43a52f41530e4",
     "server/routes/requests.js": "9f42868435cfd9e40041a324fb3e272535ee6ca914d8224487434c4a110aec8b",
@@ -307,10 +307,10 @@
     "server/routes/scan.js": "8a45d4ade819e535374e2d11d2b79567d400ec46973a224b6f1f4d04bbbcff35",
     "server/routes/stripe-webhook.js": "0dd0ab438942ec9de8ae62f1111a468d510287e8493b481bae3e28b930f7d716",
     "server/routes/tools.js": "fb66ce372a6767aa568039d895ec461f573b3e6a0f804076944196d3fda02215",
-    "server/routes/x402-quote.js": "31fbe06db91a65979162ecb96668941565bd9a33329ac65ddd7e31f3e86d3cb9",
+    "server/routes/x402-quote.js": "9a914fe715b1d202cf875b5d01ad4a14e84414c081ef97aac920c4c403a1d1a1",
     "server/scripts/fixtures/hosted-synthetic-upload-100511.json": "b2956cd3f1c2f4bd2b551d216f7aa2b9a627280f8077b00d13756a26e448664a",
     "server/scripts/qualify-contributor-https-edge.mjs": "9068044c60b26037ab346468da68663ca4013bd49b76f47a5ca7ece194e3d16b",
-    "server/scripts/refresh-installed-receiving-source.mjs": "0fd2437d57d80151cfeb4d524258544733e6023a24e6f101bb88188282ec59a6",
+    "server/scripts/refresh-installed-receiving-source.mjs": "a63304a0c7da11b9dca84fea7bd505da6512172837b7d10531d2a45c222c06b6",
     "server/scripts/resolve-contributor-source.mjs": "303ccf41a660340836a8667ec0764797169ee06713fd51124f0e2be12ff0bd72",
     "server/scripts/test-neomorphic-opportunity-isolation.mjs": "b5e127fdc90906391d491f82681ff40a7d52ae0e027f96c9017163ea4e2fb546",
     "server/scripts/verify-contributor-install.mjs": "ef7926f8a1b00ad71ae374b2726c51a4f711a420bab12086674f9db9e84bd139",
@@ -1589,7 +1589,10 @@
     "server/lib/commons-help.mjs": "edb4fbef16a29fdaec6b46cb442d0c4eeb3c87cd0c3e54191f6f74a182ab17d8",
     "tools/verify/lib/envelope.mjs": "84dd0c4b4ee45beaa509fcc5e55d64afb3b41360bd9a1331db813d5f931ca22c",
     "vendor/commons-contract/SOURCE.json": "0de59c10c9e4618331682487d54d10c1d71b7818c7941fcb8c134e1d9506acc9",
-    "vendor/commons-contract/problem.mjs": "060291f93a8ba8beb002e31e9177b321b6517977836b1b3f13df4603bc31b908"
+    "vendor/commons-contract/problem.mjs": "060291f93a8ba8beb002e31e9177b321b6517977836b1b3f13df4603bc31b908",
+    "server/lib/caller-errors/caller-error-catalog.mjs": "88662fa4eac5a3a71e14bb88dfa34f0b3ba5db6b76219fb3972c43b98bb48ca6",
+    "server/lib/caller-errors/caller-error-producer.mjs": "62383d0a7d81387201871eaa8d6feac5d363db7abe37f3756e7862c421cf7f1a",
+    "server/lib/caller-errors/samedaydesk.mjs": "39abc39e71cee2a47b55bdbf2a77a5813b769fb3487efeaff9bc27b6f197173c"
   },
   "receivedCallerClosures": [
     {
