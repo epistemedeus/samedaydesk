@@ -23,6 +23,7 @@ import pulseRouter from "./routes/pulse.js";
 import mcpRouter from "./routes/mcp.js";
 import funnelEvidenceRouter, { funnelEvidenceParser, funnelEvidenceBodyError } from "./routes/funnel-evidence.js";
 import { mcpHeaders, mcpJsonParser, mcpBodyError } from "./lib/mcp-http.js";
+import { observeCallerErrorResponse, recordMalformedHttpBody } from "./lib/caller-errors/samedaydesk.mjs";
 import agentReadinessRouter from "./routes/agent-readiness.js";
 import { apexAgentCard } from "./lib/apex-agent-card.js";
 import { mountApexDeclarations } from "./lib/apex-declarations.js";
@@ -62,6 +63,7 @@ const app = express();
 const care = Object.hasOwn(options, "care") ? options.care : configuredCareService();
 app.set("sdsCare", care);
 app.disable("x-powered-by");
+app.use(observeCallerErrorResponse);
 
 // Exact contributor assets/API own their edge checks and failures before host
 // redirects, parsers and SPA fallback. No global proxy or CORS policy changes.
@@ -164,6 +166,7 @@ app.use("/mcp", mcpJsonParser, mcpBodyError);
 app.use("/api/funnel-evidence", funnelEvidenceParser, funnelEvidenceBodyError);
 // Everything else parses JSON normally. Already-read MCP/raw bodies are skipped.
 app.use(express.json({ limit: "1mb" }));
+app.use(recordMalformedHttpBody);
 
 // 2b) In-memory, no-PII traffic analytics (records page/content GETs). Must run
 //     before the routers so it sees every request, including /scan and the SPA.
