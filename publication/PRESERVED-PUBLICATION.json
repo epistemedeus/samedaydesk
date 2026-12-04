@@ -5,8 +5,8 @@
   "site": "sds",
   "source": {
     "files": 465,
-    "bytes": 59929848,
-    "inventorySha256": "6088e03eabf904e7c797b957c0db11a00501d8eac8e0087cb585299c3392dfba"
+    "bytes": 59929884,
+    "inventorySha256": "8b5c9b9db99e74424c78e46ed42f0213a25ff668287bff0b6c0a7db53d94c927"
   },
   "members": [
     [
@@ -1806,8 +1806,8 @@
     ],
     [
       "robots.txt",
-      592,
-      "f6090adca09ade96dd1ca6a072b0472cb73441c579ff4a9e25636dc87f4633a9"
+      628,
+      "c2899caf2965c185708d5335ecfcac3d7f97cb72c499896529acf416b8002229"
     ],
     [
       "route-shells/.public-first-render/care__buy--agent_front_door.html",
@@ -2387,7 +2387,7 @@
   ],
   "expected": {
     "files": 475,
-    "bytes": 61431345,
-    "inventorySha256": "44e3f8b60d57118de718249e87b89d06cb00449af8eeff0564262e8099ca6b78"
+    "bytes": 61431381,
+    "inventorySha256": "9325e6e001f94cf933c7b38ffc9ad2f148250d997b59ff6e64ec5f28e7347e9c"
   }
 }
