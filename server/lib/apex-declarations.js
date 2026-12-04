@@ -10,7 +10,7 @@ import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery, queryKeyDiscoveryMarkdown } from "./query-key-discovery.mjs";
 import { indexWithStartGuide, offersForApp, START_GUIDE_LINK, START_GUIDE_PATH, startGuideMarkdown, withDiscoveryOffers } from "./start-guide.js";
 import {
-  AUTH_GUIDE_PATHS, BILLING_GUIDE_PATHS, DECLARATION_FETCH_PATHS,
+  AGENT_REGISTRATION_PATH, AUTH_GUIDE_PATHS, BILLING_GUIDE_PATHS, DECLARATION_FETCH_PATHS,
   MCP_REGISTRY_ALIAS_PATH, MCP_REGISTRY_PATHS, MCP_SERVER_CARD_PATH,
 } from "./declaration-paths.js";
 import { DOCUMENTATION_READINESS_FORMAT, DOCUMENTATION_READINESS_SCHEMA } from "./agent-readiness/documentation.js";
@@ -26,6 +26,7 @@ import { mcpTools } from "./first-use-usdc.js";
 import { MCP_BATCH_MIN, MCP_BATCH_MAX, MCP_BATCH_PROTOCOL_VERSIONS, MCP_BODY_LIMIT, rpcMessageSchema, rpcIdSchema, rpcBatchSchema } from "./mcp-admission.js";
 
 export const PAID_ORIGIN = "https://agents.samedaydesk.com";
+const AGENT_REGISTRATION_JSON = readFileSync(new URL("../config/agent-registration.json", import.meta.url), "utf8");
 const REGISTRY_JSON = readFileSync(new URL("../../server.json", import.meta.url), "utf8");
 const registry = JSON.parse(REGISTRY_JSON);
 const SERVER_CARD_MEDIA = "application/mcp-server-card+json";
@@ -1115,6 +1116,7 @@ const DECLARATION_TYPES = Object.freeze({
   "/openapi.json": "application/openapi+json; charset=utf-8",
   "/skill.md": "text/markdown; charset=utf-8",
   "/.well-known/api-catalog": 'application/linkset+json; charset=utf-8; profile="https://www.rfc-editor.org/info/rfc9727"',
+  [AGENT_REGISTRATION_PATH]: "application/json; charset=utf-8",
   [MCP_SERVER_CARD_PATH]: SERVER_CARD_MEDIA + "; charset=utf-8",
   ...Object.fromEntries(registryReadPaths.map(route => [route, "application/json; charset=utf-8"])),
 });
@@ -1155,6 +1157,7 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
     "/openapi.json": () => JSON.stringify(apexOpenApiDocument(env)),
     "/skill.md": () => apexSkillMarkdown(offersForApp(app)),
     "/.well-known/api-catalog": () => JSON.stringify(apexApiCatalog(env)),
+    [AGENT_REGISTRATION_PATH]: () => AGENT_REGISTRATION_JSON,
     [MCP_SERVER_CARD_PATH]: () => JSON.stringify(apexMcpServerCard()),
     ...Object.fromEntries(registryReadPaths.map(route => [route, () => REGISTRY_JSON])),
   };

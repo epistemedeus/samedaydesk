@@ -1,5 +1,6 @@
 import { START_GUIDE_PATH } from "./start-guide.js";
 
+export const AGENT_REGISTRATION_PATH = "/.well-known/agent-registration.json";
 export const MCP_SERVER_CARD_PATH = "/.well-known/mcp/server-card.json";
 export const MCP_REGISTRY_ALIAS_PATH = "/.well-known/mcp.json";
 export const AUTH_GUIDE_PATHS = Object.freeze(["/AUTH.md", "/auth.md"]);
@@ -16,6 +17,7 @@ export const DECLARATION_FETCH_PATHS = Object.freeze([
   "/skill.md",
   "/.well-known/api-catalog",
   "/.well-known/agent-card.json",
+  AGENT_REGISTRATION_PATH,
   MCP_SERVER_CARD_PATH,
   MCP_REGISTRY_ALIAS_PATH,
   ...MCP_REGISTRY_PATHS,
