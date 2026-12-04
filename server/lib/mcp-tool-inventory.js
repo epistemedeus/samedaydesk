@@ -16,6 +16,7 @@ export const MCP_TOOL_NAME_MAX_LEN = Math.max(...MCP_TOOL_NAMES.map((name) => na
 export const TOOLS = [
   {
     name: MCP_TOOL_NAMES[0],
+    title: "Check AI Search Readiness",
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     description:
       "Check whether a website is visible to AI search engines (ChatGPT, Perplexity, Claude, Google AI Overviews). " +
@@ -31,6 +32,7 @@ export const TOOLS = [
   },
   {
     name: MCP_TOOL_NAMES[1],
+    title: "Check Agent Readiness",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     description:
       "Free. Check whether agents can discover and call a public website. Fetches discovery files, follows MCP links " +
@@ -84,6 +86,7 @@ export const TOOLS = [
   },
   {
     name: MCP_TOOL_NAMES[2],
+    title: "Generate AI Readiness Fix Pack",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     description:
       "PAID. Returns the complete, ready-to-paste AI-readiness Fix Pack for a site: tailored Organization + FAQPage " +
@@ -101,6 +104,7 @@ export const TOOLS = [
   },
   {
     name: MCP_TOOL_NAMES[3],
+    title: "Plan TaskMarket Delegation",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     description:
       "Prepare a bounded TaskMarket delegation for research, coding, data collection, benchmarking, or verification. " +
@@ -127,6 +131,7 @@ export const TOOLS = [
   },
   {
     name: MCP_TOOL_NAMES[4],
+    title: "Browse TaskMarket Tasks",
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     description:
       "Browse current public TaskMarket inventory through the official read API. Filter by lifecycle status, mode, tag, " +
@@ -146,6 +151,7 @@ export const TOOLS = [
   },
   {
     name: MCP_TOOL_NAMES[5],
+    title: "Track TaskMarket Task",
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     description:
       "Track one public TaskMarket task through the official read API. Returns status, deadline, submissions, artifact " +
@@ -160,6 +166,7 @@ export const TOOLS = [
   },
   {
     name: MCP_TOOL_NAMES[6],
+    title: "Project Funnel Evidence",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       "Free. Project one declared source-separated observation packet into the accepted funnel decision. " +
@@ -185,4 +192,7 @@ export const TOOLS = [
       }],
     },
   },
-];
+].map(tool => ({
+  ...tool,
+  annotations: { ...tool.annotations, title: tool.title },
+}));

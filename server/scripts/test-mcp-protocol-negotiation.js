@@ -129,13 +129,25 @@ test("apex tools remain listed; tools/call still serves readiness, Fix Pack, and
   const optionalOutput = '        help: { type: "object" },\n';
   assert.equal(toolsBlock.split(optionalInput).length, 2);
   assert.equal(toolsBlock.split(optionalOutput).length, 2);
-  assert.equal(sha256(toolsBlock.replace(optionalInput, "").replace(optionalOutput, "")), FROZEN_TOOLS_BLOCK_SHA256);
+  const titleProjection = `].map(tool => ({
+  ...tool,
+  annotations: { ...tool.annotations, title: tool.title },
+}));`;
+  assert.equal(toolsBlock.split(titleProjection).length, 2);
+  const titles = /^    title: "[^"\n]+",\n/gm;
+  assert.equal([...toolsBlock.matchAll(titles)].length, EXPECTED_TOOL_NAMES.length);
+  const priorBlock = toolsBlock.replace(titleProjection, "];").replace(titles, "");
+  assert.equal(sha256(priorBlock.replace(optionalInput, "").replace(optionalOutput, "")), FROZEN_TOOLS_BLOCK_SHA256);
 
   const tools = toolsFromSource();
   const agent = tools.find(tool => tool.name === "check_agent_readiness");
   assert.deepEqual(agent.inputSchema.properties.requireMcp, { type: "boolean", description: "Return a tool error when MCP initialize fails." });
   assert.deepEqual(agent.outputSchema.properties.help, { type: "object" });
   const previousTools = structuredClone(tools);
+  for (const tool of previousTools) {
+    delete tool.title;
+    delete tool.annotations.title;
+  }
   const previousAgent = previousTools.find(tool => tool.name === "check_agent_readiness");
   delete previousAgent.inputSchema.properties.requireMcp;
   delete previousAgent.outputSchema.properties.help;
@@ -236,7 +248,8 @@ test("tools/list exposes annotations on every apex tool", async () => {
   assert.deepEqual(listed, toolsFromSource(MCP_SOURCE));
   assert.equal(JSON.stringify(json).includes("tools/call"), false);
   for (const tool of listed) {
-    assert.deepEqual(tool.annotations, EXPECTED_ANNOTATIONS[tool.name]);
+    assert.match(tool.title, /^[A-Z][A-Za-z ]+$/);
+    assert.deepEqual(tool.annotations, { ...EXPECTED_ANNOTATIONS[tool.name], title: tool.title });
     if (tool.name === "check_ai_readiness" || tool.name === "browse_taskmarket_tasks" || tool.name === "track_taskmarket_task") {
       assert.equal(tool.annotations.readOnlyHint, true);
     }
