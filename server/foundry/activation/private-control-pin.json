@@ -246,7 +246,7 @@
     "server/lib/managed-watch/worker-main.mjs": "475fcb4e2c2c2d0a19fcf2b7ac253e403601ee79a06c745c99d93e8616372c1f",
     "server/lib/mcp-admission.js": "b8e6d52564baf55db8d6d84ae189dfaa779c2ce8946ae14222f42d8e85762d74",
     "server/lib/mcp-http.js": "b94d43998780429348de9697c7ba955b4612d364f7003a8bb0e6618f2660bd85",
-    "server/lib/mcp-tool-inventory.js": "a0fece0a8c40a9e3399a1253c84f455577a17db9ba361da14db65e3c8c8ed40c",
+    "server/lib/mcp-tool-inventory.js": "d1107691f8b540d70fc62176fbf118447badf81e6050eb7ba7ad041ec9f98c03",
     "server/lib/neomorphic-contributor-journey-mount.js": "799fe5d4d0fbcd62a80f23bd053902b236b63d6f3eee61bd501c4b2a08731157",
     "server/lib/neomorphic-opportunity-mount.js": "ae97f69cbe092cc06cc846abd32bf2cf79e803ec0502abb0582bbca64d4c5043",
     "server/lib/neomorphic-original-continuation-mount.js": "0eb6aad1436563ac0a1f61f6792b797055e84fbb386c35472bb01746f479c210",
@@ -2031,6 +2031,11 @@
       "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:1db51ae7834e7b109c462fa88ae1c577aa17c5aded2792611026588133829588"
+    },
+    {
+      "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:104717a20ccf8db1c4eb45c807099b78aa5fe9fb4d06a41c6332ebf2dbe00705"
     }
   ]
 }
