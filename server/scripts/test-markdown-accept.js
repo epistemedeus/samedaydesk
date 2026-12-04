@@ -157,3 +157,44 @@ test("the production app negotiates GET and HEAD without changing HTML or canoni
   assert.equal(unknown.status, 404);
   assert.equal((await request(port, { method: "POST", headers: MARKDOWN_ACCEPT })).status, 404);
 });
+
+test("the apex declaration handler serves both existing ERC-8004 identities", async (t) => {
+  const { createSdsApp } = await import("../app.js");
+  const { server, port } = await listen(createSdsApp({ care: null }));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const path = "/.well-known/agent-registration.json";
+  const probe = (method, target = path) => request(port, {
+    method, path: target, headers: { "X-Pilot-QA": "1", accept: "application/json" },
+  });
+  const get = await probe("GET");
+  assert.equal(get.status, 200);
+  assert.equal(get.headers["content-type"], "application/json; charset=utf-8");
+  assert.equal(get.headers["access-control-allow-origin"], "*");
+  const registration = JSON.parse(get.body);
+  assert.equal(registration.type, "https://eips.ethereum.org/EIPS/eip-8004#registration-v1");
+  assert.equal(registration.x402Support, true);
+  assert.deepEqual(registration.registrations, [
+    {
+      agentId: "597bPBEpu6ebAtzrWKeckgVYovBcfLfCML6iwhrj1j3g",
+      agentRegistry: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp:8oo4dC4JvBLwy5tGgiH3WwK4B9PWxL9Z4XjA2jzkQMbQ",
+    },
+    {
+      agentId: 60634,
+      agentRegistry: "eip155:8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    },
+  ]);
+  const endpoints = Object.fromEntries(registration.services.map(({ name, endpoint }) => [name, endpoint]));
+  assert.equal(endpoints.MCP, "https://samedaydesk.com/mcp");
+  assert.equal(endpoints.A2A, "https://agents.samedaydesk.com/.well-known/agent-card.json");
+  assert.equal(endpoints.x402, "https://agents.samedaydesk.com/.well-known/x402");
+  assert.equal(endpoints.MPP, "https://agents.samedaydesk.com/mpp-openapi.json");
+  const head = await probe("HEAD");
+  assert.equal(head.status, 200);
+  assert.equal(head.headers["content-length"], get.headers["content-length"]);
+  assert.equal(head.body.length, 0);
+  const preflight = await probe("OPTIONS");
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers["access-control-allow-methods"], "GET, HEAD, OPTIONS");
+  assert.equal((await probe("GET", path + ".missing")).status, 404);
+  assert.deepEqual((await probe("GET")).body, get.body);
+});
