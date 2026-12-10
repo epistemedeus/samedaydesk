@@ -1,0 +1,1596 @@
+{
+  "receipt": "sds-ci",
+  "role": "VM 19, samedaydesk full CI",
+  "repo": "https://github.com/epistemedeus/samedaydesk",
+  "output_branch": "ci/dec10-samedaydesk-full-ci",
+  "pull_request": "not opened. DEMAND: autoCreatePR is false and pr_submitted=false.",
+  "base": {
+    "ref": "main",
+    "sha": "7b8f218f9a629e6ecc4a140a6851ec0832c13939",
+    "committed_at": "2026-12-04 07:12:36 -0800",
+    "subject": "Merge pull request #490 from epistemedeus/codex/wave18-robots-20261204t1340",
+    "evidence_class": "FILE_ON_MAIN",
+    "how": "git fetch origin main and git log -1 --format on origin/main"
+  },
+  "vm": {
+    "os": "ubuntu 24.04",
+    "node": "v22.23.5",
+    "npm": "10.9.9",
+    "postgresql": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "pg_config_bindir": "/usr/lib/postgresql/16/bin",
+    "chrome": "/opt/google/chrome/google-chrome",
+    "docker": "not installed",
+    "python3": "Python 3.12.3",
+    "prlimit": "/usr/bin/prlimit"
+  },
+  "evidence_note": "Source findings use FILE_ON_MAIN. The homepage fetch uses LIVE. Task constraints use DEMAND. PR-FILE, ADMIT-ONLY, and source_claim were not needed. Command rows are vm-command measurements on this VM and are not assigned a source evidence class. A command whose log does not show a cause has evidence_class insufficient-evidence.",
+  "tally": {
+    "commands": 75,
+    "tests": 67,
+    "test_exit_0": 48,
+    "test_exit_nonzero": 19
+  },
+  "nonzero_test_scripts": [
+    "test:hosted-useful-visitor",
+    "test:relevant-activation",
+    "test:seller-repair-briefs",
+    "test:pulse",
+    "test:neomorphic-opportunity",
+    "test:publish-preserved-client",
+    "test:managed-platform",
+    "test:browser-desktop",
+    "test:browser-mobile",
+    "test:geo5-guides",
+    "test:recurring-job-recipes",
+    "test:portfolio-search-readiness:live",
+    "test:buyer-runtimes",
+    "test:foundry-generation",
+    "test:foundry-private-pass",
+    "test:foundry-runtime-progress",
+    "test:foundry-runtime-layout",
+    "test:foundry-contribution-transport",
+    "test:machine-services"
+  ],
+  "offers": [
+    {
+      "id": "agent_workflow",
+      "plain": "Hand one job to AI",
+      "usd": 149,
+      "cadence": "once",
+      "buy_control": "Buy",
+      "evidence_class": "FILE_ON_MAIN",
+      "places": [
+        "client/src/lib/services.ts price 149, slug agent_workflow",
+        "client/src/lib/services.ts PAYMENT_LINKS /checkout?offer=agent_workflow",
+        "server/pricing.js OFFERS amount 14900",
+        "release/offers.json cents 14900 mode payment",
+        "client/index.html JSON-LD price 149 and noscript 149 USD"
+      ]
+    },
+    {
+      "id": "agent_mcp_server",
+      "plain": "Put your app inside ChatGPT and Claude",
+      "usd": 349,
+      "cadence": "once",
+      "buy_control": "Buy",
+      "flagship": true,
+      "evidence_class": "FILE_ON_MAIN",
+      "places": [
+        "client/src/lib/services.ts price 349, slug agent_mcp_server, flagship true",
+        "client/src/lib/services.ts PAYMENT_LINKS /checkout?offer=agent_mcp_server",
+        "server/pricing.js OFFERS amount 34900",
+        "release/offers.json cents 34900 mode payment",
+        "client/index.html JSON-LD price 349 and noscript 349 USD"
+      ]
+    },
+    {
+      "id": "machine_payment_route",
+      "plain": "Get paid by AI agents",
+      "usd": 499,
+      "cadence": "once",
+      "buy_control": "Buy",
+      "evidence_class": "FILE_ON_MAIN",
+      "places": [
+        "client/src/lib/services.ts price 499, slug machine_payment_route",
+        "client/src/lib/services.ts PAYMENT_LINKS /care/buy?offer=machine_payment_route",
+        "server/pricing.js OFFERS amount 49900",
+        "server/lib/care-contract.js cents 49900 mode payment",
+        "release/offers.json cents 49900 mode payment",
+        "client/index.html JSON-LD price 499 and noscript 499 USD"
+      ]
+    },
+    {
+      "id": "agent_storefront",
+      "plain": "A shop AI agents can buy from",
+      "usd": 999,
+      "cadence": "once",
+      "buy_control": "Buy",
+      "best_value": true,
+      "evidence_class": "FILE_ON_MAIN",
+      "places": [
+        "client/src/lib/services.ts price 999, slug agent_storefront, bestValue true",
+        "client/src/lib/services.ts PAYMENT_LINKS /care/buy?offer=agent_storefront",
+        "server/pricing.js OFFERS amount 99900",
+        "server/lib/care-contract.js cents 99900 mode payment",
+        "release/offers.json cents 99900 mode payment",
+        "client/index.html JSON-LD price 999 and noscript 999 USD"
+      ]
+    },
+    {
+      "id": "agent_front_door",
+      "plain": "One line for your customers' AI",
+      "usd": 249,
+      "cadence": "once",
+      "buy_control": "Buy",
+      "evidence_class": "FILE_ON_MAIN",
+      "places": [
+        "client/src/lib/services.ts price 249, slug agent_front_door, no per field",
+        "client/src/lib/services.ts PAYMENT_LINKS /care/buy?offer=agent_front_door",
+        "client/src/components/Services.tsx builds Buy plus the price when per is absent",
+        "server/lib/care-contract.js cents 24900 mode payment",
+        "release/offers.json cents 24900 mode payment entry /care/buy?offer=agent_front_door",
+        "client/index.html JSON-LD price 249 name One line for your customers' AI",
+        "client/index.html noscript: One line for your customers' AI: 249 USD"
+      ],
+      "absent_from": "server/pricing.js OFFERS has no 249 and no agent_front_door. FILE_ON_MAIN."
+    },
+    {
+      "id": "keep_it_working",
+      "plain": "Keep it working",
+      "usd": 100,
+      "cadence": "month",
+      "buy_control": "Start",
+      "per": "/mo",
+      "evidence_class": "FILE_ON_MAIN",
+      "places": [
+        "client/src/lib/services.ts price 100, per /mo, slug keep_it_working",
+        "client/src/lib/services.ts PAYMENT_LINKS /care/buy?offer=keep_it_working",
+        "client/src/components/Services.tsx aria label adds ' a month' when per is set, and the visible control is Start plus the price and /mo",
+        "server/lib/care-contract.js cents 10000 mode subscription",
+        "release/offers.json cents 10000 mode subscription interval month",
+        "client/index.html JSON-LD price 100 name Keep it working, monthly",
+        "client/index.html noscript: Keep it working: 100 USD a month"
+      ],
+      "absent_from": "server/pricing.js OFFERS has no 100 and no keep_it_working. FILE_ON_MAIN."
+    }
+  ],
+  "live_homepage": {
+    "evidence_class": "LIVE",
+    "url": "https://samedaydesk.com/",
+    "method": "GET",
+    "user_agent_contact": "contact@neomorphic.io",
+    "http": "HTTP/2 200",
+    "date": "Thu, 10 Dec 2026 11:35:53 GMT",
+    "last_modified": "Fri, 04 Dec 2026 15:17:32 GMT",
+    "content_type": "text/html; charset=utf-8",
+    "set_cookie": "present; value not copied",
+    "body_counts": {
+      "149 USD": 5,
+      "249 USD": 3,
+      "349 USD": 3,
+      "499 USD": 3,
+      "999 USD": 3,
+      "100 USD": 3,
+      "100 USD a month": 2,
+      "jsonld_price_149": 1,
+      "jsonld_price_249": 1,
+      "jsonld_price_349": 1,
+      "jsonld_price_499": 1,
+      "jsonld_price_999": 1,
+      "jsonld_price_100": 1
+    },
+    "buy_card_249": {
+      "aria_label": "Buy One line for your customers' AI for 249 USD",
+      "visible": "Buy, middle dot U+00B7, 249 USD"
+    },
+    "alongside": [
+      "aria-label Buy Hand one job to AI for 149 USD",
+      "aria-label Buy Put your app inside ChatGPT and Claude for 349 USD",
+      "aria-label Buy Get paid by AI agents for 499 USD",
+      "aria-label Buy A shop AI agents can buy from for 999 USD",
+      "aria-label Buy Keep it working for 100 USD a month",
+      "visible Start, middle dot, 100 USD/mo"
+    ]
+  },
+  "not_run": [
+    {
+      "item": "Playwright",
+      "evidence_class": "FILE_ON_MAIN",
+      "detail": "No playwright.config was found. tools/browser-smoke tests assert the root and client lockfiles do not contain playwright. research/08-tooling-mcp-analytics.md and research/00-SYNTHESIS.md recommend Playwright. That recommendation was not executed. Browser smoke used system Chrome through test:browser-desktop, test:browser-mobile, and test:browser-s79."
+    },
+    {
+      "item": "Gradle",
+      "evidence_class": "FILE_ON_MAIN",
+      "detail": "No gradlew, build.gradle, or build.gradle.kts was found. No Gradle command was run."
+    },
+    {
+      "item": "vendor TypeScript projects",
+      "evidence_class": "insufficient-evidence",
+      "detail": "Typecheck was run for client tsconfig.json, tsconfig.app.json, and tsconfig.node.json. These other tsconfig files were not typechecked: vendor/visitor-foundry-receiver/services/correspondence/tsconfig.json, vendor/neomorphic-opportunity/services/earned-work/tsconfig.json, tools/base-agent-attribution/tsconfig.json, tools/base-agent-attribution/test/tsconfig.json, vendor/neomorphic-opportunity/experiments/arena/workability-dimensions/tsconfig.json, vendor/neomorphic-opportunity/experiments/arena/workability-dimensions/tsconfig.f01.json, vendor/neomorphic-opportunity/packs/funded-task-terms/tsconfig.json."
+    },
+    {
+      "item": "nested package test scripts",
+      "evidence_class": "insufficient-evidence",
+      "detail": "The executed tests are the 67 root package.json scripts whose names start with test:. Separate test scripts inside nested package.json files were not started on their own."
+    },
+    {
+      "item": "FOUNDRY_TEST_NODE_2218",
+      "evidence_class": "insufficient-evidence",
+      "detail": "test:foundry-generation failed in every case with FOUNDRY_TEST_NODE_2218 must name official Node22.18.0. This VM node is v22.23.5. An official Node 22.18.0 binary was not supplied, so those test bodies were not reached."
+    }
+  ],
+  "demands": [
+    {
+      "evidence_class": "DEMAND",
+      "item": "Run lint, typecheck, tests, and build on this VM."
+    },
+    {
+      "evidence_class": "DEMAND",
+      "item": "Grep the 249 USD buy card alongside 149, 349, 499, 999, and 100 USD per month."
+    },
+    {
+      "evidence_class": "DEMAND",
+      "item": "Commit only ci-receipts/sds-ci.md and ci-receipts/sds-ci.json."
+    },
+    {
+      "evidence_class": "DEMAND",
+      "item": "Do not edit human-facing site copy. No copy files were edited."
+    },
+    {
+      "evidence_class": "DEMAND",
+      "item": "Push only ci/dec10-samedaydesk-full-ci. Do not open a pull request."
+    }
+  ],
+  "commands": [
+    {
+      "name": "npm-ci-root",
+      "exit": 0,
+      "start": "2026-12-10T11:36:29Z",
+      "end": "2026-12-10T11:36:33Z",
+      "tap": null,
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "npm-ci-client",
+      "exit": 0,
+      "start": "2026-12-10T11:36:33Z",
+      "end": "2026-12-10T11:36:36Z",
+      "tap": null,
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "lint",
+      "exit": 1,
+      "start": "2026-12-10T11:36:36Z",
+      "end": "2026-12-10T11:36:40Z",
+      "tap": null,
+      "hints": [
+        "9:38  error  Unexpected control character(s) in regular expression: \\x00, \\x1f  no-control-regex"
+      ],
+      "note": "eslint reported 2 problems (1 error, 1 warning). Error: client/src/lib/firstUseReport.ts:9:38 no-control-regex. Warning: client/src/pages/FirstUseReport.tsx:25:5 unused eslint-disable.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "typecheck",
+      "exit": 1,
+      "start": "2026-12-10T11:36:40Z",
+      "end": "2026-12-10T11:36:40Z",
+      "tap": null,
+      "hints": [
+        "error TS5083: Cannot read file '/agent/repos/samedaydesk/tsconfig.json'."
+      ],
+      "note": "cwd was the repo root. There is no root tsconfig.json. This is a bad invocation, not a client type error.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "build",
+      "exit": 0,
+      "start": "2026-12-10T11:36:40Z",
+      "end": "2026-12-10T11:37:00Z",
+      "tap": null,
+      "hints": [],
+      "note": "npm run build exit 0. The script runs client ci, client build (including tsc -b and vite), and node scripts/check-public-copy.mjs. Copy log ends with: 315 files, 8 with findings. {\"process-jargon\":20,\"negative-self-definition\":2} and 7 files, 0 with findings. {}",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:hosted-useful-visitor",
+      "exit": 1,
+      "start": "2026-12-10T11:37:01Z",
+      "end": "2026-12-10T11:37:19Z",
+      "tap": {
+        "tests": 38,
+        "pass": 37,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 18609.802624
+      },
+      "hints": [
+        "error: 'patched server failed to start'"
+      ],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:relevant-activation",
+      "exit": 1,
+      "start": "2026-12-10T11:37:19Z",
+      "end": "2026-12-10T11:37:22Z",
+      "tap": {
+        "tests": 11,
+        "pass": 4,
+        "fail": 7,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 2667.766639
+      },
+      "hints": [
+        "readiness_contract_mismatch"
+      ],
+      "note": "Log also reports SOL384_EIN_SOURCE must name the isolated exact EIN175 source before backend.test.mjs loads. Several later failures print readiness_contract_mismatch with 2 !== 0.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:hosted-startup",
+      "exit": 0,
+      "start": "2026-12-10T11:37:22Z",
+      "end": "2026-12-10T11:37:24Z",
+      "tap": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1809.369862
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:proxy-addr",
+      "exit": 0,
+      "start": "2026-12-10T11:37:24Z",
+      "end": "2026-12-10T11:37:31Z",
+      "tap": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 7428.075554
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:seller-repair-briefs",
+      "exit": 1,
+      "start": "2026-12-10T11:37:31Z",
+      "end": "2026-12-10T11:37:32Z",
+      "tap": {
+        "tests": 9,
+        "pass": 8,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 85.906733
+      },
+      "hints": [
+        "The input did not match the regular expression /not a repair sale/. Input:"
+      ],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:verified-feed",
+      "exit": 0,
+      "start": "2026-12-10T11:37:32Z",
+      "end": "2026-12-10T11:37:32Z",
+      "tap": {
+        "tests": 28,
+        "pass": 28,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 109.293248
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:seller-repair-checkout",
+      "exit": 0,
+      "start": "2026-12-10T11:37:32Z",
+      "end": "2026-12-10T11:37:32Z",
+      "tap": {
+        "tests": 54,
+        "pass": 53,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 269.202233
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:pulse",
+      "exit": 1,
+      "start": "2026-12-10T11:37:32Z",
+      "end": "2026-12-10T11:37:34Z",
+      "tap": {
+        "tests": 73,
+        "pass": 70,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1645.349454
+      },
+      "hints": [
+        "# pulse_postgres_missing_binary:/usr/lib/postgresql/17/bin/initdb"
+      ],
+      "note": "Default binary path is /usr/lib/postgresql/17/bin. This VM has PostgreSQL 16.16 at /usr/lib/postgresql/16/bin. PULSE_PG_BIN was unset on the first run.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:taskmarket",
+      "exit": 0,
+      "start": "2026-12-10T11:37:34Z",
+      "end": "2026-12-10T11:37:34Z",
+      "tap": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 61.938673
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:mcp",
+      "exit": 0,
+      "start": "2026-12-10T11:37:34Z",
+      "end": "2026-12-10T11:37:35Z",
+      "tap": {
+        "tests": 47,
+        "pass": 47,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 717.309935
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:funnel-evidence",
+      "exit": 0,
+      "start": "2026-12-10T11:37:35Z",
+      "end": "2026-12-10T11:37:36Z",
+      "tap": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 925.788337
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:machine-discovery",
+      "exit": 0,
+      "start": "2026-12-10T11:37:36Z",
+      "end": "2026-12-10T11:37:38Z",
+      "tap": {
+        "tests": 10,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 1902.887125
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:agent-readiness",
+      "exit": 0,
+      "start": "2026-12-10T11:37:38Z",
+      "end": "2026-12-10T11:37:40Z",
+      "tap": {
+        "tests": 232,
+        "pass": 232,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1834.319331
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:l08-agent-repair",
+      "exit": 0,
+      "start": "2026-12-10T11:37:40Z",
+      "end": "2026-12-10T11:38:01Z",
+      "tap": {
+        "tests": 29,
+        "pass": 29,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 20509.952621
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:checkout-idempotency",
+      "exit": 0,
+      "start": "2026-12-10T11:38:01Z",
+      "end": "2026-12-10T11:38:01Z",
+      "tap": {
+        "tests": 22,
+        "pass": 22,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 326.245969
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:spa-fallback",
+      "exit": 0,
+      "start": "2026-12-10T11:38:01Z",
+      "end": "2026-12-10T11:38:01Z",
+      "tap": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 140.985204
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:correspondence-mount",
+      "exit": 0,
+      "start": "2026-12-10T11:38:01Z",
+      "end": "2026-12-10T11:38:02Z",
+      "tap": {
+        "tests": 10,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 547.473901
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:neomorphic-opportunity",
+      "exit": 1,
+      "start": "2026-12-10T11:38:02Z",
+      "end": "2026-12-10T11:38:02Z",
+      "tap": {
+        "tests": 15,
+        "pass": 2,
+        "fail": 12,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 393.163018
+      },
+      "hints": [
+        "error: 'connect ECONNREFUSED 127.0.0.1:55432'",
+        "code: 'ECONNREFUSED'"
+      ],
+      "note": "Nothing was listening on 127.0.0.1:55432. The compose file vendor/neomorphic-opportunity/services/earned-work/docker-compose.yml maps that port. Docker is not installed on this VM.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:original-task",
+      "exit": 0,
+      "start": "2026-12-10T11:38:02Z",
+      "end": "2026-12-10T11:38:13Z",
+      "tap": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 11029.573988
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "typecheck-client",
+      "exit": 0,
+      "start": "2026-12-10T11:38:19Z",
+      "end": "2026-12-10T11:38:23Z",
+      "tap": null,
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:managed-watch",
+      "exit": 0,
+      "start": "2026-12-10T11:38:13Z",
+      "end": "2026-12-10T11:38:25Z",
+      "tap": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 11607.216768
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "typecheck-app",
+      "exit": 0,
+      "start": "2026-12-10T11:38:23Z",
+      "end": "2026-12-10T11:38:26Z",
+      "tap": null,
+      "hints": [],
+      "note": "Shares its recorded start and end with typecheck-node. The pair was timed together. Both exited 0.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "typecheck-node",
+      "exit": 0,
+      "start": "2026-12-10T11:38:23Z",
+      "end": "2026-12-10T11:38:26Z",
+      "tap": null,
+      "hints": [],
+      "note": "Shares its recorded start and end with typecheck-app. The pair was timed together. Both exited 0.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:foundry-host",
+      "exit": 0,
+      "start": "2026-12-10T11:38:25Z",
+      "end": "2026-12-10T11:38:36Z",
+      "tap": {
+        "tests": 22,
+        "pass": 22,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 11148.495142
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:foundry-activation",
+      "exit": 0,
+      "start": "2026-12-10T11:38:36Z",
+      "end": "2026-12-10T11:38:39Z",
+      "tap": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 2374.282915
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:publish-preserved-client",
+      "exit": 1,
+      "start": "2026-12-10T11:38:39Z",
+      "end": "2026-12-10T11:38:40Z",
+      "tap": {
+        "tests": 6,
+        "pass": 2,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1066.785354
+      },
+      "hints": [
+        "baseline_mismatch: .vite/manifest.json"
+      ],
+      "note": "This run followed npm run build, which had rewritten tracked client/dist. The failure text is baseline_mismatch: .vite/manifest.json.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:managed-node",
+      "exit": 0,
+      "start": "2026-12-10T11:38:40Z",
+      "end": "2026-12-10T11:38:47Z",
+      "tap": {
+        "tests": 41,
+        "pass": 40,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 7289.776519
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:managed-platform",
+      "exit": 1,
+      "start": "2026-12-10T11:38:47Z",
+      "end": "2026-12-10T11:38:50Z",
+      "tap": {
+        "tests": 15,
+        "pass": 14,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 2824.829594
+      },
+      "hints": [
+        "{\"ok\":false,\"stage\":\"materialize\",\"code\":\"fixture_failure\",\"actual\":null,\"expected\":null}"
+      ],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:market-observations",
+      "exit": 0,
+      "start": "2026-12-10T11:38:50Z",
+      "end": "2026-12-10T11:38:51Z",
+      "tap": {
+        "tests": 13,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 238.698433
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:observatory",
+      "exit": 0,
+      "start": "2026-12-10T11:38:51Z",
+      "end": "2026-12-10T11:38:52Z",
+      "tap": {
+        "tests": 80,
+        "pass": 78,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 2,
+        "todo": 0,
+        "duration_ms": 690.890148
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:observatory-capture",
+      "exit": 0,
+      "start": "2026-12-10T11:38:52Z",
+      "end": "2026-12-10T11:38:52Z",
+      "tap": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 127.845311
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:spa-route-shells",
+      "exit": 0,
+      "start": "2026-12-10T11:38:52Z",
+      "end": "2026-12-10T11:38:53Z",
+      "tap": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 804.424966
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:useful-jobs-public",
+      "exit": 0,
+      "start": "2026-12-10T11:38:53Z",
+      "end": "2026-12-10T11:38:58Z",
+      "tap": {
+        "tests": 28,
+        "pass": 28,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 5119.88185
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:e4-discovery",
+      "exit": 0,
+      "start": "2026-12-10T11:38:58Z",
+      "end": "2026-12-10T11:38:58Z",
+      "tap": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 128.46035
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:agent-docs",
+      "exit": 0,
+      "start": "2026-12-10T11:38:58Z",
+      "end": "2026-12-10T11:39:01Z",
+      "tap": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 2806.866748
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:unpaid-cold",
+      "exit": 0,
+      "start": "2026-12-10T11:39:01Z",
+      "end": "2026-12-10T11:39:05Z",
+      "tap": {
+        "tests": 88,
+        "pass": 88,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 4234.607005
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:browser-desktop",
+      "exit": 1,
+      "start": "2026-12-10T11:39:05Z",
+      "end": "2026-12-10T11:39:12Z",
+      "tap": {
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 6132.03508
+      },
+      "hints": [
+        "\"message\": \"body missing \\\"operator clock\\\"\""
+      ],
+      "note": "Chrome ran. Failures include body missing operator clock, an x402 h1 missing AI agents pay, and an AI readiness h1 missing visible to AI search, plus body missing JSON-LD.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:browser-mobile",
+      "exit": 1,
+      "start": "2026-12-10T11:39:12Z",
+      "end": "2026-12-10T11:39:17Z",
+      "tap": {
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 5514.507318
+      },
+      "hints": [
+        "\"message\": \"body missing \\\"operator clock\\\"\""
+      ],
+      "note": "Same class of visible-copy mismatches as the desktop smoke, including body missing operator clock.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:browser-s79",
+      "exit": 0,
+      "start": "2026-12-10T11:39:17Z",
+      "end": "2026-12-10T11:39:24Z",
+      "tap": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 6314.972478
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:result-reuse",
+      "exit": 0,
+      "start": "2026-12-10T11:39:24Z",
+      "end": "2026-12-10T11:39:24Z",
+      "tap": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 445.892524
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:result-reuse:vm",
+      "exit": 0,
+      "start": "2026-12-10T11:39:24Z",
+      "end": "2026-12-10T11:39:28Z",
+      "tap": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 3716.092191
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:public-entry",
+      "exit": 0,
+      "start": "2026-12-10T11:39:28Z",
+      "end": "2026-12-10T11:39:29Z",
+      "tap": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 744.009071
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:geo5-guides",
+      "exit": 1,
+      "start": "2026-12-10T11:39:29Z",
+      "end": "2026-12-10T11:39:29Z",
+      "tap": {
+        "tests": 8,
+        "pass": 7,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 51.571101
+      },
+      "hints": [
+        "client/public/llms.txt"
+      ],
+      "note": "Failure names client/public/llms.txt for the check that marketing customer surfaces do not name Neomorphic.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:recurring-job-recipes",
+      "exit": 1,
+      "start": "2026-12-10T11:39:29Z",
+      "end": "2026-12-10T11:39:30Z",
+      "tap": {
+        "tests": 90,
+        "pass": 83,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 3,
+        "todo": 0,
+        "duration_ms": 646.214388
+      },
+      "hints": [
+        "error: 'expected sibling x402-url-extractor with name x402-merchant'",
+        "error: 'S25 merchant checkout missing; expected sibling x402-url-extractor or MERCHANT_INPUT_ROOT'"
+      ],
+      "note": "Failures name a missing sibling checkout epistemedeus/x402-url-extractor with package name x402-merchant, or MERCHANT_INPUT_ROOT.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:offer-routing",
+      "exit": 0,
+      "start": "2026-12-10T11:39:30Z",
+      "end": "2026-12-10T11:39:30Z",
+      "tap": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 47.181283
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:portfolio-discovery",
+      "exit": 0,
+      "start": "2026-12-10T11:39:30Z",
+      "end": "2026-12-10T11:39:30Z",
+      "tap": {
+        "tests": 54,
+        "pass": 54,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 244.301018
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:evidence-records",
+      "exit": 0,
+      "start": "2026-12-10T11:39:30Z",
+      "end": "2026-12-10T11:39:31Z",
+      "tap": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 126.491372
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:evidence-reconcile",
+      "exit": 0,
+      "start": "2026-12-10T11:39:31Z",
+      "end": "2026-12-10T11:39:31Z",
+      "tap": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 87.705134
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:schema-validator-search",
+      "exit": 0,
+      "start": "2026-12-10T11:39:31Z",
+      "end": "2026-12-10T11:39:31Z",
+      "tap": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 66.462003
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:portfolio-discovery:live",
+      "exit": 0,
+      "start": "2026-12-10T11:39:31Z",
+      "end": "2026-12-10T11:39:32Z",
+      "tap": null,
+      "hints": [],
+      "note": "CLI JSON ok true. Printed totals ok 19, missing 0, invalid 0, not_applicable 2.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:portfolio-search-readiness:live",
+      "exit": 1,
+      "start": "2026-12-10T11:39:32Z",
+      "end": "2026-12-10T11:39:34Z",
+      "tap": null,
+      "hints": [
+        "{\"ok\":false,\"mode\":\"search-readiness\",\"searchClaims\":{\"crawlability\":\"http_evaluated\",\"indexing\":\"not_observed\",\"ranking\":\"not_observed\",\"geo_citation\":\"not_observed\",\"traffic\":\"not_observed\"},\"limits\":{\"sitemapDeclarationLimit\":8,\"sitemapS"
+      ],
+      "note": "CLI JSON ok false. Printed totals ok 31, missing 6, invalid 1, not_applicable 4. probeCount 50.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:indexnow",
+      "exit": 0,
+      "start": "2026-12-10T11:39:34Z",
+      "end": "2026-12-10T11:39:34Z",
+      "tap": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 56.953525
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:lqdist1",
+      "exit": 0,
+      "start": "2026-12-10T11:39:34Z",
+      "end": "2026-12-10T11:39:35Z",
+      "tap": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 76.225274
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:buyer-runtimes",
+      "exit": 1,
+      "start": "2026-12-10T11:39:35Z",
+      "end": "2026-12-10T11:39:36Z",
+      "tap": {
+        "tests": 12,
+        "pass": 10,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 778.22195
+      },
+      "hints": [
+        "'$0.005' !== 0.005",
+        "actual: '$0.005'"
+      ],
+      "note": "One failure is '$0.005' !== 0.005. The other is Bazaar search returned no extract resource.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:presence",
+      "exit": 0,
+      "start": "2026-12-10T11:39:36Z",
+      "end": "2026-12-10T11:39:36Z",
+      "tap": {
+        "tests": 26,
+        "pass": 25,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 443.88711
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:bazaar-tracker",
+      "exit": 0,
+      "start": "2026-12-10T11:39:36Z",
+      "end": "2026-12-10T11:39:36Z",
+      "tap": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 268.928151
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:foundry-generation",
+      "exit": 1,
+      "start": "2026-12-10T11:39:36Z",
+      "end": "2026-12-10T11:39:37Z",
+      "tap": {
+        "tests": 15,
+        "pass": 0,
+        "fail": 15,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 125.18028
+      },
+      "hints": [
+        "error: 'FOUNDRY_TEST_NODE_2218 must name official Node22.18.0'"
+      ],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:foundry-private-pass",
+      "exit": 1,
+      "start": "2026-12-10T11:39:37Z",
+      "end": "2026-12-10T11:39:37Z",
+      "tap": null,
+      "hints": [],
+      "note": "npm output is only the script banner. A direct withoutHostUtilities call returned code 1, reason null, and empty stdout. runBounded keeps stdout and drops stderr. /tmp/cpython-standalone.tar.gz was absent. Cause of the exit is insufficient-evidence.",
+      "evidence_class": "insufficient-evidence",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:foundry-entry-reservation",
+      "exit": 0,
+      "start": "2026-12-10T11:39:37Z",
+      "end": "2026-12-10T11:40:59Z",
+      "tap": {
+        "tests": 20,
+        "pass": 20,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 82191.361917
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:foundry-runtime-progress",
+      "exit": 1,
+      "start": "2026-12-10T11:40:59Z",
+      "end": "2026-12-10T11:42:35Z",
+      "tap": {
+        "tests": 9,
+        "pass": 1,
+        "fail": 8,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 96112.375901
+      },
+      "hints": [
+        "error: 'fixture_startup_failure'"
+      ],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:foundry-runtime-layout",
+      "exit": 1,
+      "start": "2026-12-10T11:42:35Z",
+      "end": "2026-12-10T11:42:40Z",
+      "tap": {
+        "tests": 8,
+        "pass": 0,
+        "fail": 8,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 4675.166132
+      },
+      "hints": [],
+      "note": "First failure body includes {\"code\":1,\"reason\":null,\"exited\":true,\"stdoutSha256\":\"6c4a54f7fd608a7a31015a4711ecf30ff48a5f611c90d243d2c7a066b73a3435\"} and 1 !== 0.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:foundry-contribution-transport",
+      "exit": 1,
+      "start": "2026-12-10T11:42:40Z",
+      "end": "2026-12-10T11:42:40Z",
+      "tap": null,
+      "hints": [],
+      "note": "Same harness and same empty-stdout exit 1 as test:foundry-private-pass. Cause is insufficient-evidence.",
+      "evidence_class": "insufficient-evidence",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:llms-txt",
+      "exit": 0,
+      "start": "2026-12-10T11:42:40Z",
+      "end": "2026-12-10T11:42:42Z",
+      "tap": {
+        "tests": 32,
+        "pass": 32,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1285.450135
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:machine-services",
+      "exit": 1,
+      "start": "2026-12-10T11:42:42Z",
+      "end": "2026-12-10T11:42:56Z",
+      "tap": {
+        "tests": 69,
+        "pass": 68,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 13251.009994
+      },
+      "hints": [
+        "'Error: getaddrinfo ENOTFOUND localhost.localdomain'",
+        "error: 'getaddrinfo ENOTFOUND localhost.localdomain'"
+      ],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:machine-services:sqlite",
+      "exit": 0,
+      "start": "2026-12-10T11:42:56Z",
+      "end": "2026-12-10T11:43:15Z",
+      "tap": {
+        "tests": 100,
+        "pass": 100,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 19451.925677
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:machine-services:regression",
+      "exit": 0,
+      "start": "2026-12-10T11:43:15Z",
+      "end": "2026-12-10T11:43:20Z",
+      "tap": {
+        "tests": 50,
+        "pass": 50,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 4503.423501
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:machine-services:url-extract-vendor",
+      "exit": 0,
+      "start": "2026-12-10T11:43:20Z",
+      "end": "2026-12-10T11:43:20Z",
+      "tap": null,
+      "hints": [],
+      "note": "Script printed: verified 10 vendored files.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:keep-list",
+      "exit": 0,
+      "start": "2026-12-10T11:43:20Z",
+      "end": "2026-12-10T11:43:20Z",
+      "tap": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 117.939981
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:task-requests",
+      "exit": 0,
+      "start": "2026-12-10T11:43:20Z",
+      "end": "2026-12-10T11:43:21Z",
+      "tap": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 201.037652
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "test:free-check-v2",
+      "exit": 0,
+      "start": "2026-12-10T11:43:21Z",
+      "end": "2026-12-10T11:43:39Z",
+      "tap": {
+        "tests": 47,
+        "pass": 47,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 18342.821876
+      },
+      "hints": [],
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "rerun-pulse",
+      "exit": 0,
+      "start": "2026-12-10T11:48:04Z",
+      "end": "2026-12-10T11:48:09Z",
+      "tap": {
+        "tests": 82,
+        "pass": 82,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 5034.830993
+      },
+      "hints": [],
+      "note": "PULSE_PG_BIN=/usr/lib/postgresql/16/bin, which is pg_config --bindir. Exit 0, 82 pass, 0 fail.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "rerun-machine-services",
+      "exit": 0,
+      "start": "2026-12-10T11:48:09Z",
+      "end": "2026-12-10T11:48:23Z",
+      "tap": {
+        "tests": 69,
+        "pass": 69,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 13295.956556
+      },
+      "hints": [],
+      "note": "After adding 127.0.0.1 localhost.localdomain to /etc/hosts, exit 0, 69 pass, 0 fail.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "rerun-publish-preserved-client",
+      "exit": 1,
+      "start": "2026-12-10T11:48:23Z",
+      "end": "2026-12-10T11:48:24Z",
+      "tap": {
+        "tests": 6,
+        "pass": 2,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1051.231042
+      },
+      "hints": [
+        "extra_member_refused"
+      ],
+      "note": "client/dist was restored to the base commit before this rerun. The failure text changed to extra_member_refused. Exit remained 1.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "rerun-foundry-private-pass",
+      "exit": 1,
+      "start": "2026-12-10T11:48:24Z",
+      "end": "2026-12-10T11:48:24Z",
+      "tap": null,
+      "hints": [],
+      "note": "Repeated with PULSE_PG_BIN set. Still exit 1 with only the npm banner. Cause remains insufficient-evidence.",
+      "evidence_class": "insufficient-evidence",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "rerun-foundry-contribution-transport",
+      "exit": 1,
+      "start": "2026-12-10T11:48:24Z",
+      "end": "2026-12-10T11:48:25Z",
+      "tap": null,
+      "hints": [],
+      "note": "Repeated with PULSE_PG_BIN set. Still exit 1 with only the npm banner. Cause remains insufficient-evidence.",
+      "evidence_class": "insufficient-evidence",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "rerun-neomorphic-opportunity",
+      "exit": 1,
+      "start": "2026-12-10T11:48:25Z",
+      "end": "2026-12-10T11:48:25Z",
+      "tap": {
+        "tests": 15,
+        "pass": 2,
+        "fail": 12,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 395.945461
+      },
+      "hints": [
+        "error: 'connect ECONNREFUSED 127.0.0.1:55432'",
+        "code: 'ECONNREFUSED'"
+      ],
+      "note": "initdb cluster failed to start: could not create lock file /var/run/postgresql/.s.PGSQL.55432.lock: Permission denied. The test still saw ECONNREFUSED. This rerun did not exercise the host tests.",
+      "record_kind": "vm-command"
+    },
+    {
+      "name": "rerun2-neomorphic-opportunity",
+      "exit": 0,
+      "start": "2026-12-10T11:51:45Z",
+      "end": "2026-12-10T11:51:49Z",
+      "tap": {
+        "tests": 15,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 3840.814015
+      },
+      "hints": [],
+      "note": "A disposable PostgreSQL 16 cluster listened on 127.0.0.1:55432 with a writable socket directory and trust auth. Exit 0, 14 pass, 0 fail, 1 skipped.",
+      "record_kind": "vm-command"
+    }
+  ]
+}
