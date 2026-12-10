@@ -1,0 +1,10 @@
+{
+  "name": "samedaydesk-ci-and-dev",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "install": "npm ci",
+  "start": "bash scripts/cursor-bootstrap.sh",
+  "agentCanUpdateSnapshot": true
+}
