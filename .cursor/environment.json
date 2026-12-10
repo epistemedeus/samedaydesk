@@ -4,7 +4,6 @@
     "dockerfile": "Dockerfile",
     "context": ".."
   },
-  "install": "npm ci",
-  "start": "bash scripts/cursor-bootstrap.sh",
-  "agentCanUpdateSnapshot": true
+  "install": "bash -lc 'for d in . repos/* /agent/repos/*; do [ -f \"$d/package.json\" ] && cd \"$d\" && exec npm ci; done'",
+  "start": "bash -lc 'for d in . repos/* /agent/repos/*; do [ -f \"$d/scripts/cursor-bootstrap.sh\" ] && cd \"$d\" && exec bash scripts/cursor-bootstrap.sh; done'"
 }
