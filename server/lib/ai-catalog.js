@@ -11,7 +11,12 @@ export function apexAiCatalog() {
     url: `${ORIGIN}${path}`,
   });
   return {
-    specVersion: "1.0",
+    specVersion: "0.9",
+    host: {
+      displayName: "SameDayDesk",
+      identifier: "samedaydesk.com",
+      documentationUrl: "https://samedaydesk.com/docs/gpt-migration.md",
+    },
     entries: [
       entry("urn:air:samedaydesk.com:mcp:samedaydesk-agent-tools", "application/mcp-server-card+json", "/mcp/server-card"),
       entry("urn:air:samedaydesk.com:mcp:legacy-server-card", "application/mcp-server-card+json", "/.well-known/mcp/server-card.json"),

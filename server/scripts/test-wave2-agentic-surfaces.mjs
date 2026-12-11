@@ -84,9 +84,14 @@ test("canonical discovery routes match the legacy server card and AI catalog", a
   const canonicalBody = await canonical.text();
   const legacyBody = await legacy.text();
   assert.equal(canonicalBody, legacyBody);
+  const serverCard = JSON.parse(canonicalBody);
+  assert.equal(Object.hasOwn(serverCard, "specVersion"), false);
   assert.equal(canonicalBody, JSON.stringify((await import("../lib/apex-declarations.js")).apexMcpServerCard()));
   const catalogBody = await catalog.json();
-  assert.equal(catalogBody.specVersion, "1.0");
+  assert.equal(catalogBody.specVersion, "0.9");
+  assert.equal(catalogBody.host.displayName, "SameDayDesk");
+  assert.equal(catalogBody.host.identifier, "samedaydesk.com");
+  assert.equal(catalogBody.host.documentationUrl, "https://samedaydesk.com/docs/gpt-migration.md");
   assert.deepEqual(catalogBody, apexAiCatalog());
   const mcpEntry = catalogBody.entries.find((entry) => entry.identifier === "urn:air:samedaydesk.com:mcp:samedaydesk-agent-tools");
   assert.equal(mcpEntry.type, "application/mcp-server-card+json");
