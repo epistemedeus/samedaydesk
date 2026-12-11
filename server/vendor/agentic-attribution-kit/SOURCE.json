@@ -3,6 +3,12 @@
   "repository": "epistemedeus/x402-data-gateway-skills",
   "commit": "f5ec2928f6be6ec77ab8d50e3d1c3ae6cf33cbc7",
   "license": "MIT",
+  "localPatches": [
+    "JWK private parameters d, p, q, dp, dq, qi, oth, and k are refused",
+    "Forbidden keys ignore underscores and hyphens",
+    "Allowlisted Stripe values refuse an at-sign, an IPv4 dotted quad, and a 0x wallet",
+    "Checkout child metadata keeps existing operational keys"
+  ],
   "files": [
     "agentic-attribution.mjs",
     "schema/agentic-attribution-journey.schema.json",

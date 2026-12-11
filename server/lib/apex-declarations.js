@@ -1,6 +1,7 @@
 // Apex machine declarations. Generated from the mounted MCP inventory and the
 // HTTP routes this process actually serves. Paid gateway documents stay on
 // agents.samedaydesk.com; canonical links do not establish availability.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gatewayAvailability, gatewayGuideBlock } from "./paid-gateway-availability.js";
@@ -1170,15 +1171,38 @@ function sendPreflight(res) {
   res.sendStatus(204);
 }
 
+const ETAG_MEDIA = new Set(["application/mcp-server-card+json", "application/ai-catalog+json"]);
+
+function quotedSha256(payload) {
+  return `"${createHash("sha256").update(payload).digest("hex")}"`;
+}
+
+function ifNoneMatchHits(header, etag) {
+  if (typeof header !== "string" || header.length === 0) return false;
+  for (const part of header.split(",")) {
+    const token = part.trim();
+    if (token === "*") return true;
+    const bare = token.startsWith("W/") ? token.slice(2).trim() : token;
+    if (bare === etag) return true;
+  }
+  return false;
+}
+
 function sendDeclaration(req, res, body, contentType) {
   const payload = Buffer.from(body, "utf8");
-  res.status(200);
+  const media = contentType.split(";")[0].trim();
+  const etag = ETAG_MEDIA.has(media) ? quotedSha256(payload) : null;
+  const matched = etag && ifNoneMatchHits(req.headers["if-none-match"], etag);
+  res.status(matched ? 304 : 200);
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
   res.set("Access-Control-Allow-Headers", "Accept, Content-Type");
+  if (etag) res.set("Access-Control-Expose-Headers", "ETag");
   res.set("Cache-Control", "no-cache");
   res.set("Link", '</.well-known/api-catalog>; rel="api-catalog"');
   res.set("Content-Type", contentType);
+  if (etag) res.set("ETag", etag);
+  if (matched) return res.end();
   res.set("Content-Length", String(payload.length));
   if (req.method === "HEAD") return res.end();
   return res.end(payload);

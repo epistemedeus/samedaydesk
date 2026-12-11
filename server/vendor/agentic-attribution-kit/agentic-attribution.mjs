@@ -33,7 +33,7 @@ export const FORBIDDEN_PII_KEYS = Object.freeze([
 ]);
 
 const FORBIDDEN_NORM = new Set(
-  FORBIDDEN_PII_KEYS.map((key) => key.toLowerCase().replace(/-/g, "_")),
+  FORBIDDEN_PII_KEYS.map((key) => String(key).toLowerCase().replace(/[_-]/g, "")),
 );
 
 export const BAGGAGE_ALLOWLIST = Object.freeze(["hop", "ref"]);
@@ -136,6 +136,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const WELL_KNOWN = "/.well-known/http-message-signatures-directory";
 const DIRECTORY_BYTE_LIMIT = 64000;
 const DIRECTORY_KEY_LIMIT = 100;
+const JWK_PRIVATE_FIELDS = Object.freeze(["d", "p", "q", "dp", "dq", "qi", "oth", "k"]);
 
 const REFERRER_RE =
   /^utm_source=fixture&utm_medium=fixture&fixture_click_id=(fixture-click-[a-z0-9-]{1,32})$/;
@@ -150,10 +151,9 @@ function privacy(qa) {
 }
 
 function forbiddenKey(name) {
-  if (typeof name !== "string" || name.length === 0 || name.length > 128) {
-    return false;
-  }
-  return FORBIDDEN_NORM.has(name.toLowerCase().replace(/-/g, "_"));
+  const normalized = String(name).toLowerCase().replace(/[_-]/g, "");
+  if (normalized.length === 0 || normalized.length > 128) return false;
+  return FORBIDDEN_NORM.has(normalized);
 }
 
 export function assertNoForbiddenPii(value, seen = new Set()) {
@@ -165,7 +165,9 @@ export function assertNoForbiddenPii(value, seen = new Set()) {
     return;
   }
   for (const key of Object.keys(value)) {
-    if (forbiddenKey(key)) throw new AttributionError("forbidden_pii");
+    if (FORBIDDEN_NORM.has(String(key).toLowerCase().replace(/[_-]/g, ""))) {
+      throw new AttributionError("forbidden_pii");
+    }
     assertNoForbiddenPii(value[key], seen);
   }
 }
@@ -421,10 +423,51 @@ export function acceptStripeSettlement(event, headers, options = {}) {
   }, { headers, webhookVerified: options.webhookVerified === true });
 }
 
+const IPV4_QUAD_RE = /(?:\d{1,3}\.){3}\d{1,3}/;
+const WALLET_RE = /0x[0-9a-fA-F]{40}/;
+
 function metadataValue(value) {
   if (typeof value === "string") return value;
   if (typeof value === "boolean" || Number.isFinite(value)) return String(value);
   throw new AttributionError("stripe_metadata");
+}
+
+function metadataCarriesIdentity(value) {
+  return value.includes("@") || IPV4_QUAD_RE.test(value) || WALLET_RE.test(value);
+}
+
+function objectRecord(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+function assertAllowlistedMap(metadata) {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return;
+  for (const key of STRIPE_METADATA_KEYS) {
+    if (!Object.hasOwn(metadata, key) || metadata[key] == null) continue;
+    if (metadataCarriesIdentity(metadataValue(metadata[key]))) {
+      throw new AttributionError("stripe_metadata");
+    }
+  }
+}
+
+export function assertAllowlistedMetadata(session) {
+  if (!session || typeof session !== "object") return;
+  const invoice = session.invoice_creation && session.invoice_creation.invoice_data;
+  assertAllowlistedMap(session.metadata);
+  assertAllowlistedMap(session.payment_intent_data && session.payment_intent_data.metadata);
+  assertAllowlistedMap(session.subscription_data && session.subscription_data.metadata);
+  assertAllowlistedMap(invoice && invoice.metadata);
+}
+
+function mergedChild(params, key, attributionMetadata) {
+  const child = objectRecord(params && params[key]);
+  return {
+    ...child,
+    metadata: {
+      ...objectRecord(child.metadata),
+      ...attributionMetadata,
+    },
+  };
 }
 
 export function stripeDualMetadata(fields) {
@@ -437,7 +480,7 @@ export function stripeDualMetadata(fields) {
     if (!STRIPE_METADATA_KEY_SET.has(key)) throw new AttributionError("stripe_metadata");
     if (forbiddenKey(key)) throw new AttributionError("forbidden_pii");
     const value = metadataValue(raw);
-    if (value.length === 0 || value.length > 500 || value.includes("@")) {
+    if (value.length === 0 || value.length > 500 || metadataCarriesIdentity(value)) {
       throw new AttributionError("stripe_metadata");
     }
     if (key === "hop" && !["0", "1", "2"].includes(value)) {
@@ -463,45 +506,47 @@ export function stripeDualMetadata(fields) {
 
 export function applyStripeCheckoutAttribution(params, fields) {
   const dual = stripeDualMetadata(fields);
-  const mode = params && params.mode;
+  const source = params && typeof params === "object" && !Array.isArray(params) ? params : {};
   const next = {
-    ...(params && typeof params === "object" ? params : {}),
+    ...source,
     metadata: {
-      ...(params && params.metadata),
+      ...objectRecord(source.metadata),
       ...dual.metadata,
     },
   };
-  if (mode === "subscription") {
-    return {
+  let result;
+  if (source.mode === "subscription") {
+    result = {
       ...next,
-      subscription_data: {
-        ...(params && params.subscription_data),
-        metadata: { ...dual.subscription_data.metadata },
-      },
+      subscription_data: mergedChild(source, "subscription_data", dual.subscription_data.metadata),
     };
-  }
-  if (mode === "payment") {
-    return {
+  } else if (source.mode === "payment") {
+    const invoice = objectRecord(source.invoice_creation);
+    const invoiceData = objectRecord(invoice.invoice_data);
+    result = {
       ...next,
-      payment_intent_data: {
-        ...(params && params.payment_intent_data),
-        metadata: { ...dual.payment_intent_data.metadata },
-      },
+      payment_intent_data: mergedChild(source, "payment_intent_data", dual.payment_intent_data.metadata),
       invoice_creation: {
         enabled: true,
-        ...(params && params.invoice_creation),
+        ...invoice,
         invoice_data: {
-          ...(params && params.invoice_creation && params.invoice_creation.invoice_data),
-          metadata: { ...dual.invoice_creation.invoice_data.metadata },
+          ...invoiceData,
+          metadata: {
+            ...objectRecord(invoiceData.metadata),
+            ...dual.invoice_creation.invoice_data.metadata,
+          },
         },
       },
     };
+  } else {
+    result = {
+      ...next,
+      payment_intent_data: mergedChild(source, "payment_intent_data", dual.payment_intent_data.metadata),
+      subscription_data: mergedChild(source, "subscription_data", dual.subscription_data.metadata),
+    };
   }
-  return {
-    ...next,
-    payment_intent_data: { metadata: { ...dual.payment_intent_data.metadata } },
-    subscription_data: { metadata: { ...dual.subscription_data.metadata } },
-  };
+  assertAllowlistedMetadata(result);
+  return result;
 }
 
 function ipv4ToInt(ip) {
@@ -663,7 +708,8 @@ export function readDirectoryJwks(json) {
     return { ok: false, reason: "directory_jwks" };
   }
   for (const key of list) {
-    if (key && typeof key === "object" && Object.hasOwn(key, "d")) {
+    if (!key || typeof key !== "object") continue;
+    if (JWK_PRIVATE_FIELDS.some((field) => Object.hasOwn(key, field))) {
       return { ok: false, reason: "jwk_private_field" };
     }
   }

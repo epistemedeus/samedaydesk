@@ -5,6 +5,7 @@ import {
   AttributionError,
   acceptStripeSettlement,
   applyStripeCheckoutAttribution,
+  assertAllowlistedMetadata,
   assertNoForbiddenPii,
   classifyQuote,
   createAttributionMiddleware,
@@ -98,6 +99,7 @@ export function sealCheckoutSession(params, source = {}) {
     assertNoForbiddenPii(sealed.metadata);
     if (sealed.payment_intent_data) assertNoForbiddenPii(sealed.payment_intent_data.metadata);
     if (sealed.subscription_data) assertNoForbiddenPii(sealed.subscription_data.metadata);
+    assertAllowlistedMetadata(sealed);
     return sealed;
   } catch (error) {
     if (error instanceof CareError) throw error;

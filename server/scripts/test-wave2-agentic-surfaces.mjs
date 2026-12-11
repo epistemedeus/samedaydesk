@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
@@ -11,6 +12,7 @@ import { createStripeWebhookRouter } from "../routes/stripe-webhook.js";
 import {
   AttributionError,
   FORBIDDEN_PII_KEYS,
+  applyStripeCheckoutAttribution,
   assertNoForbiddenPii,
   canonicalTxHash,
   createLedger,
@@ -39,6 +41,24 @@ function careOrder(offer) {
 
 function baggageBody(hop = "1") {
   return { _meta: { baggage: { hop, ref: REF } } };
+}
+
+function quotedSha256(body) {
+  return `"${createHash("sha256").update(body).digest("hex")}"`;
+}
+
+async function assertConditionalGet(get, path, body, response) {
+  const etag = quotedSha256(body);
+  assert.equal(response.headers.get("etag"), etag, path);
+  assert.equal(response.headers.get("access-control-expose-headers"), "ETag", path);
+  const fresh = await get(path, { headers: { "if-none-match": etag } });
+  assert.equal(fresh.status, 304, path);
+  assert.equal(await fresh.text(), "");
+  assert.equal(fresh.headers.get("etag"), etag, path);
+  assert.equal(fresh.headers.get("access-control-expose-headers"), "ETag", path);
+  const stale = await get(path, { headers: { "if-none-match": "\"missing\"" } });
+  assert.equal(stale.status, 200, path);
+  assert.equal(await stale.text(), body);
 }
 
 function assertClean(text, label) {
@@ -83,11 +103,21 @@ test("canonical discovery routes match the legacy server card and AI catalog", a
   assert.equal(jsonld.headers.get("content-type").split(";")[0], "application/ld+json");
   const canonicalBody = await canonical.text();
   const legacyBody = await legacy.text();
+  const catalogText = await catalog.text();
   assert.equal(canonicalBody, legacyBody);
   const serverCard = JSON.parse(canonicalBody);
   assert.equal(Object.hasOwn(serverCard, "specVersion"), false);
   assert.equal(canonicalBody, JSON.stringify((await import("../lib/apex-declarations.js")).apexMcpServerCard()));
-  const catalogBody = await catalog.json();
+  const catalogBody = JSON.parse(catalogText);
+  await assertConditionalGet(get, "/mcp/server-card", canonicalBody, canonical);
+  await assertConditionalGet(get, "/.well-known/mcp/server-card.json", legacyBody, legacy);
+  await assertConditionalGet(get, "/.well-known/ai-catalog.json", catalogText, catalog);
+  const head = await get("/mcp/server-card", { method: "HEAD" });
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get("etag"), quotedSha256(canonicalBody));
+  assert.equal(await head.text(), "");
+  const anyCatalog = await get("/.well-known/ai-catalog.json", { headers: { "if-none-match": "*" } });
+  assert.equal(anyCatalog.status, 304);
   assert.equal(catalogBody.specVersion, "0.9");
   assert.equal(catalogBody.host.displayName, "SameDayDesk");
   assert.equal(catalogBody.host.identifier, "samedaydesk.com");
@@ -224,6 +254,103 @@ test("attribution fails closed on forbidden keys and still allows a receipt emai
     assert.throws(() => assertNoForbiddenPii({ list: [{ [key]: "secret" }] }), (error) => error.code === "forbidden_pii", key);
     assert.throws(() => sealCheckoutSession(base, { channel: "care", body: { attribution: { [key]: "secret" } } }), (error) => error instanceof CareError && error.status === 400 && error.code === "forbidden_pii", key);
   }
+});
+
+test("private JWKs, disguised keys, identity-bearing values, and child metadata stay closed", () => {
+  const publicX = Buffer.alloc(32, 7).toString("base64url");
+  const open = readDirectoryJwks({ keys: [{ kty: "OKP", crv: "Ed25519", x: publicX }] });
+  assert.equal(open.ok, true);
+  assert.equal(open.keys.length, 1);
+  for (const field of ["d", "p", "q", "dp", "dq", "qi", "oth", "k"]) {
+    const closed = readDirectoryJwks({ keys: [{ kty: "OKP", crv: "Ed25519", x: publicX, [field]: "secret" }] });
+    assert.equal(closed.ok, false, field);
+    assert.equal(closed.reason, "jwk_private_field", field);
+  }
+
+  for (const key of ["user_Id", "from_address", "user-id", "from-address", "pay_to", "to_address", "Pay-To", "TO_ADDRESS"]) {
+    assert.throws(() => assertNoForbiddenPii({ [key]: "secret" }), (error) => error.code === "forbidden_pii", key);
+    assert.throws(() => assertNoForbiddenPii({ nested: { [key]: "secret" } }), (error) => error.code === "forbidden_pii", key);
+  }
+
+  const fields = {
+    brand: "samedaydesk",
+    stage: "checkout_start",
+    channel: "care",
+    attr_landing: "/care",
+    hop: "1",
+    ref: REF,
+  };
+  const identities = ["buyer@example.test", "203.0.113.10", `0x${"ab".repeat(20)}`, "edge 8.8.4.4 now"];
+  for (const value of identities) {
+    assert.throws(
+      () => applyStripeCheckoutAttribution({ metadata: { attr_first: value } }, fields),
+      (error) => error instanceof AttributionError && error.code === "stripe_metadata",
+      value,
+    );
+    assert.throws(
+      () => applyStripeCheckoutAttribution({}, { ...fields, attr_mcp_client: value }),
+      (error) => error instanceof AttributionError && error.code === "stripe_metadata",
+      value,
+    );
+    assert.throws(
+      () => sealCheckoutSession({
+        mode: "payment",
+        metadata: { attr_first: value },
+        payment_intent_data: { metadata: { finding_id: "find-1", sds_care_order: ORDER_ID } },
+      }, { channel: "care", body: { email: "buyer@example.test" } }),
+      (error) => error instanceof CareError && error.status === 400 && error.code === "stripe_metadata",
+      value,
+    );
+  }
+  assert.throws(
+    () => applyStripeCheckoutAttribution({
+      mode: "payment",
+      payment_intent_data: { metadata: { finding_id: "find-pay", attr_first: "203.0.113.10" } },
+    }, fields),
+    (error) => error.code === "stripe_metadata",
+  );
+  assert.throws(
+    () => sealCheckoutSession({
+      mode: "subscription",
+      subscription_data: { metadata: { sds_care_order: ORDER_ID, attr_last: "10.1.2.3" } },
+    }, { channel: "care", body: {} }),
+    (error) => error instanceof CareError && error.code === "stripe_metadata",
+  );
+
+  const kept = applyStripeCheckoutAttribution({
+    payment_intent_data: { metadata: { sds_care_order: ORDER_ID, finding_id: "find-pay" } },
+    subscription_data: { metadata: { sds_care_order: ORDER_ID, finding_id: "find-sub" } },
+  }, fields);
+  assert.equal(kept.payment_intent_data.metadata.sds_care_order, ORDER_ID);
+  assert.equal(kept.payment_intent_data.metadata.finding_id, "find-pay");
+  assert.equal(kept.payment_intent_data.metadata.hop, "1");
+  assert.equal(kept.subscription_data.metadata.finding_id, "find-sub");
+  assert.equal(kept.subscription_data.metadata.ref, REF);
+
+  const payment = applyStripeCheckoutAttribution({
+    mode: "payment",
+    payment_intent_data: { metadata: { sds_care_order: ORDER_ID, finding_id: "find-pay" } },
+  }, fields);
+  assert.equal(payment.payment_intent_data.metadata.sds_care_order, ORDER_ID);
+  assert.equal(payment.payment_intent_data.metadata.finding_id, "find-pay");
+  assert.equal(payment.payment_intent_data.metadata.brand, "samedaydesk");
+  assert.equal(payment.invoice_creation.invoice_data.metadata.hop, "1");
+
+  const subscription = applyStripeCheckoutAttribution({
+    mode: "subscription",
+    subscription_data: { metadata: { sds_care_order: ORDER_ID, finding_id: "find-sub", journey_session: ORDER_ID } },
+  }, fields);
+  assert.equal(subscription.subscription_data.metadata.sds_care_order, ORDER_ID);
+  assert.equal(subscription.subscription_data.metadata.finding_id, "find-sub");
+  assert.equal(subscription.subscription_data.metadata.journey_session, ORDER_ID);
+  assert.equal(subscription.subscription_data.metadata.channel, "care");
+
+  const replaced = applyStripeCheckoutAttribution({
+    mode: "payment",
+    payment_intent_data: { metadata: { sds_care_order: ORDER_ID, attr_landing: "203.0.113.10" } },
+  }, fields);
+  assert.equal(replaced.payment_intent_data.metadata.attr_landing, "/care");
+  assert.equal(replaced.payment_intent_data.metadata.sds_care_order, ORDER_ID);
 });
 
 test("canonical refs, signature directories, and settlement partitions stay closed", async () => {
