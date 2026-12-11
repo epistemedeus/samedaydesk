@@ -1,0 +1,422 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { after, before, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createSdsApp } from "../app.js";
+import { diagnoseEndpoint, gradeFor } from "../lib/endpoint-diagnostic.js";
+import { setGraphSignalSink } from "../lib/pilot-attribution.js";
+import { resetRateLimits } from "../lib/agent-readiness/rate-limit.js";
+import { publishedOffer } from "../lib/wire-repair-catalog.js";
+
+process.env.AGENT_READINESS_RATE_LIMIT = "1000";
+
+const repo = fileURLToPath(new URL("../..", import.meta.url));
+const LEAK = "SECRET_BODY_TOKEN_9f3a";
+const RAY = "cf-ray-secret-9f3a";
+const REF = "11111111-1111-4111-8111-111111111111";
+const PUBLIC = "https://public.example/";
+
+const calls = [];
+const lookups = [];
+let scene = null;
+
+function listen(app) {
+  return new Promise((resolve) => {
+    const server = app.listen(0, "127.0.0.1", () => resolve(server));
+  });
+}
+
+function close(server) {
+  return new Promise((resolve) => {
+    server.closeAllConnections?.();
+    server.close(resolve);
+  });
+}
+
+function jsonBody(value, status = 200, headers = {}) {
+  return {
+    status,
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify({ ...value, leak: LEAK }),
+  };
+}
+
+const discoveryPass = {
+  "/.well-known/mcp/server-card.json": jsonBody({ name: "Example" }),
+  "/.well-known/ai-catalog.json": jsonBody({ specVersion: "1", entries: [] }),
+  "/.well-known/agent-card.json": jsonBody({ name: "Example", skills: [] }),
+  "/llms.txt": { status: 200, headers: { "content-type": "text/plain" }, body: `Example tools\n${LEAK}\n` },
+};
+
+function page(status, headers = {}, body = `<html>${LEAK}</html>`) {
+  return { status, headers: { "content-type": "text/html", "set-cookie": `session=${LEAK}`, ...headers }, body };
+}
+
+function split(browser, bot) {
+  return (ua) => (/GPTBot|ClaudeBot|PerplexityBot/.test(ua || "") ? bot : browser);
+}
+
+function useScene(forUa, paths = {}) {
+  scene = { path: "/", forUa, paths: { ...discoveryPass, ...paths } };
+}
+
+async function lookup(host) {
+  lookups.push(host);
+  if (host === "rebind.example") return [{ address: "10.1.2.3", family: 4 }];
+  if (host === "missing.example") return [];
+  return [{ address: "93.184.216.34", family: 4 }];
+}
+
+async function exchange(target, { userAgent }) {
+  const url = target instanceof URL ? target : new URL(String(target));
+  calls.push({ path: url.pathname, ua: userAgent, href: `${url.origin}${url.pathname}` });
+  if (!scene) throw new Error("exchange should not run");
+  const exact = scene.paths[url.pathname];
+  if (exact) return typeof exact === "function" ? exact(userAgent) : exact;
+  if (url.pathname === scene.path) return scene.forUa(userAgent);
+  throw new Error(`unexpected path ${url.pathname}`);
+}
+
+function resetProbe() {
+  calls.length = 0;
+  lookups.length = 0;
+}
+
+async function diagnose(url) {
+  resetProbe();
+  return diagnoseEndpoint({ url }, { exchange, lookup });
+}
+
+let base;
+let server;
+
+describe("live endpoint diagnostic", { concurrency: false }, () => {
+  before(async () => {
+    resetRateLimits();
+    const app = createSdsApp();
+    app.set("diagnosticTransport", { exchange, lookup });
+    server = await listen(app);
+    base = `http://127.0.0.1:${server.address().port}`;
+  });
+
+  after(async () => {
+    if (server) await close(server);
+  });
+
+  test("grades use the published bands", () => {
+    assert.equal(gradeFor(100), "A");
+    assert.equal(gradeFor(90), "A");
+    assert.equal(gradeFor(80), "B");
+    assert.equal(gradeFor(70), "C");
+    assert.equal(gradeFor(66), "D");
+    assert.equal(gradeFor(59), "F");
+  });
+
+  test("rejects private, loopback, link-local, http, and credentialed URLs before any probe", async () => {
+    const blocked = [
+      "http://public.example/",
+      "https://127.0.0.1/",
+      "https://localhost/",
+      "https://10.0.0.1/",
+      "https://192.168.1.20/",
+      "https://169.254.169.254/",
+      "https://[::1]/",
+      "https://[::ffff:127.0.0.1]/",
+      "https://alice:s3cret-pass@public.example/",
+      "https://public.example/?token=super-secret-token",
+    ];
+    for (const url of blocked) {
+      const outcome = await diagnose(url);
+      assert.equal(outcome.ok, false, url);
+      assert.equal(outcome.status, 400, url);
+      assert.equal(calls.length, 0, url);
+      const text = JSON.stringify(outcome);
+      assert.equal(text.includes("s3cret-pass"), false);
+      assert.equal(text.includes("alice"), false);
+      assert.equal(text.includes("super-secret-token"), false);
+    }
+    const http = await diagnose("http://public.example/");
+    assert.match(http.text, /Use https/);
+    const creds = await diagnose("https://alice:s3cret-pass@public.example/");
+    assert.match(creds.text, /username and password/);
+  });
+
+  test("rejects a DNS answer that is not a public address", async () => {
+    const rebound = await diagnose("https://rebind.example/");
+    assert.equal(rebound.ok, false);
+    assert.equal(calls.length, 0);
+    assert.match(rebound.text, /public host/);
+    const missing = await diagnose("https://missing.example/");
+    assert.equal(missing.ok, false);
+    assert.equal(calls.length, 0);
+    assert.match(missing.text, /did not resolve/);
+  });
+
+  test("a passing URL scores 100 and the HTTP route attributes the care checkout", async () => {
+    useScene(split(page(200), page(200)));
+    const direct = await diagnose(PUBLIC);
+    assert.equal(direct.ok, true);
+    assert.equal(direct.body.score, 100);
+    assert.equal(direct.body.grade, "A");
+    assert.deepEqual(direct.body.failingChecks, []);
+    assert.equal(direct.body.recommended.id, "keep_it_working");
+    assert.equal(direct.body.recommended.usd, 100);
+    assert.equal(direct.body.claimUrl, publishedOffer("keep_it_working").checkoutUrl);
+    assert.equal(calls.length, 8);
+    assert.ok(calls.some((call) => call.ua.includes("GPTBot")));
+    assert.ok(calls.some((call) => call.ua.includes("ClaudeBot")));
+    assert.ok(calls.some((call) => call.ua.includes("PerplexityBot")));
+    assert.equal(JSON.stringify(direct).includes(LEAK), false);
+
+    const response = await fetch(`${base}/api/wire-repair/diagnose?url=${encodeURIComponent(PUBLIC)}`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const body = await response.json();
+    assert.equal(body.score, 100);
+    assert.equal(body.url, "https://public.example/");
+    const claim = new URL(body.claimUrl);
+    assert.equal(claim.origin + claim.pathname, "https://samedaydesk.com/care/buy");
+    assert.equal(claim.searchParams.get("offer"), "keep_it_working");
+    assert.match(claim.searchParams.get("attr_ref") || "", /^[0-9a-f-]{36}$/);
+    assert.equal(claim.searchParams.get("attr_tool"), "diagnose_endpoint_for_repair");
+    assert.equal(JSON.stringify(body).includes(LEAK), false);
+  });
+
+  test("HTTP 403 to GPTBot, ClaudeBot, and PerplexityBot maps to the 149 USD repair", async () => {
+    const challenge = page(403, { server: "cloudflare", "cf-mitigated": "challenge", "cf-ray": RAY });
+    useScene(split(page(200), challenge));
+    const outcome = await diagnose(PUBLIC);
+    assert.equal(outcome.body.score, 66);
+    assert.equal(outcome.body.grade, "D");
+    assert.deepEqual(outcome.body.failingChecks, ["ai_bot_ua_blocked"]);
+    assert.equal(outcome.body.recommended.id, "agent_workflow");
+    assert.equal(outcome.body.recommended.usd, 149);
+    assert.equal(outcome.body.recommended.name, publishedOffer("agent_workflow").name);
+    assert.equal(outcome.body.claimUrl, publishedOffer("agent_workflow").checkoutUrl);
+    const check = outcome.body.checks.find((item) => item.id === "ai_bot_user_agent");
+    assert.equal(check.browserStatus, 200);
+    assert.equal(check.challenge, true);
+    assert.deepEqual(check.bots.map((bot) => bot.id), ["gptbot", "claudebot", "perplexitybot"]);
+    assert.ok(check.bots.every((bot) => bot.blocked && bot.httpStatus === 403));
+    assert.match(check.detail, /149 USD/);
+    assert.equal(JSON.stringify(outcome).includes(RAY), false);
+    assert.equal(JSON.stringify(outcome).includes(LEAK), false);
+
+    const response = await fetch(`${base}/api/wire-repair/diagnose?url=${encodeURIComponent(PUBLIC)}`);
+    const body = await response.json();
+    assert.equal(body.recommended.usd, 149);
+    assert.equal(new URL(body.claimUrl).searchParams.get("offer"), "agent_workflow");
+  });
+
+  test("HTTP 401 is sign-in at 349 USD and a dead URL is 249 USD", async () => {
+    useScene(split(
+      page(401, { "www-authenticate": `Bearer realm="${LEAK}"` }),
+      page(401, { "www-authenticate": `Bearer realm="${LEAK}"` }),
+    ));
+    const oauth = await diagnose(PUBLIC);
+    assert.equal(oauth.body.score, 75);
+    assert.equal(oauth.body.grade, "C");
+    assert.deepEqual(oauth.body.failingChecks, ["auth_required"]);
+    assert.equal(oauth.body.recommended.id, "agent_mcp_server");
+    assert.equal(oauth.body.recommended.usd, 349);
+    const oauthCheck = oauth.body.checks.find((item) => item.id === "primary_endpoint");
+    assert.equal(oauthCheck.authClass, "oauth");
+    assert.equal(oauthCheck.httpStatus, 401);
+    assert.match(oauthCheck.detail, /349 USD/);
+    assert.equal(JSON.stringify(oauth).includes(LEAK), false);
+
+    useScene(split(page(401, { "www-authenticate": "ApiKey" }), page(401, { "www-authenticate": "ApiKey" })));
+    const key = await diagnose(PUBLIC);
+    assert.equal(key.body.checks.find((item) => item.id === "primary_endpoint").authClass, "api_key");
+    assert.equal(key.body.recommended.usd, 349);
+
+    useScene(split(page(403, { "cf-access-domain": "access.example" }), page(200)));
+    const access = await diagnose(PUBLIC);
+    const accessCheck = access.body.checks.find((item) => item.id === "primary_endpoint");
+    assert.equal(accessCheck.authClass, "cloudflare_access");
+    assert.equal(access.body.recommended.id, "agent_mcp_server");
+    assert.equal(access.body.failingChecks.includes("ai_bot_ua_blocked"), false);
+    assert.equal(JSON.stringify(access).includes("access.example"), false);
+
+    for (const status of [404, 500]) {
+      useScene(split(page(status), page(status)));
+      const dead = await diagnose(PUBLIC);
+      assert.equal(dead.body.score, 75, String(status));
+      assert.equal(dead.body.grade, "C", String(status));
+      assert.deepEqual(dead.body.failingChecks, ["endpoint_dead"]);
+      assert.equal(dead.body.recommended.id, "agent_front_door");
+      assert.equal(dead.body.recommended.usd, 249);
+      assert.equal(dead.body.claimUrl, publishedOffer("agent_front_door").checkoutUrl);
+      const deadCheck = dead.body.checks.find((item) => item.id === "primary_endpoint");
+      assert.equal(deadCheck.httpStatus, status);
+      assert.match(deadCheck.detail, /249 USD/);
+    }
+  });
+
+  test("a bot block plus a missing server card recommends the higher published repair", async () => {
+    useScene(
+      split(page(200), page(403, { server: "cloudflare", "cf-ray": RAY }, "Just a moment")),
+      { "/.well-known/mcp/server-card.json": page(404) },
+    );
+    const outcome = await diagnose(PUBLIC);
+    assert.equal(outcome.body.score, 56);
+    assert.equal(outcome.body.grade, "F");
+    assert.ok(outcome.body.failingChecks.includes("ai_bot_ua_blocked"));
+    assert.ok(outcome.body.failingChecks.includes("sep2127_missing_canonical_server_card"));
+    assert.equal(outcome.body.recommended.id, "agent_front_door");
+    assert.equal(outcome.body.recommended.usd, 249);
+    const bot = outcome.body.checks.find((item) => item.id === "ai_bot_user_agent");
+    assert.equal(bot.challenge, true);
+  });
+
+  test("a timeout still returns the dead-endpoint repair", async () => {
+    useScene(() => { throw new Error("timed out"); });
+    const outcome = await diagnose(PUBLIC);
+    assert.equal(outcome.ok, true);
+    assert.equal(outcome.body.recommended.id, "agent_front_door");
+    assert.equal(outcome.body.recommended.usd, 249);
+    assert.ok(outcome.body.failingChecks.includes("endpoint_dead"));
+    assert.equal(outcome.body.checks.find((item) => item.id === "primary_endpoint").httpStatus, 0);
+  });
+
+  test("the MCP tool returns the same repair and an attributed handoff", async () => {
+    useScene(split(page(200), page(403, { server: "cloudflare", "cf-mitigated": "challenge", "cf-ray": RAY })));
+    const events = [];
+    setGraphSignalSink((event) => { events.push(event); });
+    try {
+      const listed = await fetch(`${base}/mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      });
+      const listedBody = await listed.json();
+      const tool = listedBody.result.tools.find((item) => item.name === "diagnose_endpoint_for_repair");
+      assert.ok(tool);
+      assert.equal(tool.title, "Diagnose Endpoint For Repair");
+      assert.deepEqual(tool.annotations, {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+        title: "Diagnose Endpoint For Repair",
+      });
+
+      events.length = 0;
+      const called = await fetch(`${base}/mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: "diagnose",
+          method: "tools/call",
+          params: {
+            name: "diagnose_endpoint_for_repair",
+            arguments: { url: PUBLIC },
+            clientInfo: { name: "cursor", version: "1.2" },
+            _meta: { baggage: { hop: 1, ref: REF } },
+          },
+        }),
+      });
+      assert.equal(called.status, 200);
+      const payload = await called.json();
+      assert.equal(payload.result.isError, undefined);
+      const structured = payload.result.structuredContent;
+      assert.equal(structured.recommended.usd, 149);
+      assert.equal(structured.failingChecks.includes("ai_bot_ua_blocked"), true);
+      const claim = new URL(structured.claimUrl);
+      assert.equal(claim.searchParams.get("offer"), "agent_workflow");
+      assert.equal(claim.searchParams.get("attr_tool"), "diagnose_endpoint_for_repair");
+      assert.equal(claim.searchParams.get("mcp_client"), "cursor/1.2");
+      assert.equal(claim.searchParams.get("attr_hop"), "1");
+      assert.equal(claim.searchParams.get("ref"), REF);
+      assert.match(claim.searchParams.get("attr_ref") || "", /^[0-9a-f-]{36}$/);
+      assert.match(payload.result.content[0].text, /149 USD/);
+      assert.equal(JSON.stringify(payload).includes(LEAK), false);
+      assert.equal(JSON.stringify(payload).includes(RAY), false);
+      const handoff = events.find((event) => event.kind === "mcp_handoff_issued");
+      assert.ok(handoff);
+      assert.equal(handoff.schema, "pilot.graph-signal.v1");
+      assert.equal(handoff.buyerMetrics, false);
+      assert.equal(handoff.tool, "diagnose_endpoint_for_repair");
+      assert.equal(events.every((event) => event.buyerMetrics === false), true);
+
+      const refused = await fetch(`${base}/mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: "refused",
+          method: "tools/call",
+          params: {
+            name: "diagnose_endpoint_for_repair",
+            arguments: { url: PUBLIC },
+            _meta: { baggage: { userId: "secret-user" } },
+          },
+        }),
+      });
+      assert.equal(refused.status, 400);
+      const refusedText = await refused.text();
+      assert.equal(refusedText.includes("secret-user"), false);
+      assert.equal(events.some((event) => JSON.stringify(event).includes("secret-user")), false);
+    } finally {
+      setGraphSignalSink(null);
+    }
+  });
+
+  test("discovery documents name the diagnostic and keep the six prices", async () => {
+    const services = await (await fetch(`${base}/discovery/services.jsonld`)).json();
+    assert.equal(services.numberOfItems, 6);
+    assert.deepEqual(services.itemListElement.map((row) => row.item.offers.price), ["149", "249", "349", "499", "999", "100"]);
+    assert.ok(services.subjectOf.includes("https://samedaydesk.com/api/wire-repair/diagnose"));
+    const llms = await (await fetch(`${base}/llms.txt`)).text();
+    assert.match(llms, /\/api\/wire-repair\/diagnose/);
+    assert.match(llms, /diagnose_endpoint_for_repair/);
+    assert.match(llms, /149 USD/);
+    assert.match(llms, /249 USD/);
+    assert.match(llms, /349 USD/);
+    assert.equal(llms.includes("\u2014"), false);
+    assert.equal(llms.includes("\u2013"), false);
+    const openapi = await (await fetch(`${base}/openapi.json`)).json();
+    assert.ok(openapi.paths["/api/wire-repair/diagnose"].get);
+    const doc = readFileSync(new URL("../../docs/machine-discovery/services.md", import.meta.url), "utf8");
+    assert.match(doc, /\/api\/wire-repair\/diagnose/);
+    assert.equal(doc.includes("\u2014"), false);
+    const registrations = JSON.parse(readFileSync(new URL("../../server/config/agent-registration.json", import.meta.url), "utf8"));
+    assert.deepEqual(registrations.registrations.map((row) => row.agentId), [
+      "597bPBEpu6ebAtzrWKeckgVYovBcfLfCML6iwhrj1j3g",
+      60634,
+    ]);
+    execFileSync("git", ["diff", "--exit-code", "origin/main", "--", "client"], { cwd: repo });
+    for (const [id, cents] of [
+      ["agent_workflow", 14900],
+      ["agent_front_door", 24900],
+      ["agent_mcp_server", 34900],
+      ["machine_payment_route", 49900],
+      ["agent_storefront", 99900],
+      ["keep_it_working", 10000],
+    ]) assert.equal(publishedOffer(id).cents, cents);
+  });
+
+  test("the route rate limit answers 429 without a second probe", async () => {
+    const previous = process.env.AGENT_READINESS_RATE_LIMIT;
+    process.env.AGENT_READINESS_RATE_LIMIT = "1";
+    resetRateLimits();
+    useScene(split(page(200), page(200)));
+    try {
+      const first = await fetch(`${base}/api/wire-repair/diagnose?url=${encodeURIComponent(PUBLIC)}`);
+      assert.equal(first.status, 200);
+      await first.json();
+      const seen = calls.length;
+      const second = await fetch(`${base}/api/wire-repair/diagnose?url=${encodeURIComponent(PUBLIC)}`);
+      assert.equal(second.status, 429);
+      assert.ok(second.headers.get("retry-after"));
+      const body = await second.json();
+      assert.match(body.error, /Too many checks/);
+      assert.equal(calls.length, seen);
+    } finally {
+      process.env.AGENT_READINESS_RATE_LIMIT = previous;
+      resetRateLimits();
+    }
+  });
+});

@@ -1,0 +1,583 @@
+// Read-only diagnostic for one public HTTPS endpoint.
+// Scores discovery, bot access, and whether the URL is a sign-in or a dead page.
+// Maps each failing check to a published SameDayDesk repair. No checkout, no mail, no stored state.
+import { decorateCheckoutLinks } from "./pilot-attribution.js";
+import { CONTACT, publishedOffer } from "./wire-repair-catalog.js";
+import { PublicHostError, assertPublicUrl } from "./agent-readiness/ssrf.js";
+import { createRequestBudget } from "./agent-readiness/request-budget.js";
+import { rawExchange } from "./agent-readiness/probe.js";
+import { RateLimitError, clientKey, consumeClient } from "./agent-readiness/rate-limit.js";
+
+export const DIAGNOSE_PATH = "/api/wire-repair/diagnose";
+export const DIAGNOSE_TOOL_NAME = "diagnose_endpoint_for_repair";
+export const DIAGNOSE_TIMEOUT_MS = 5000;
+export const DIAGNOSE_MAX_BYTES = 8192;
+
+export const CHECK_WEIGHTS = Object.freeze({
+  mcp_server_card: 10,
+  ai_catalog: 8,
+  agent_card: 10,
+  llms_txt: 8,
+  cors_and_headers: 5,
+  ai_bot_user_agent: 34,
+  primary_endpoint: 25,
+});
+
+const WEIGHT_TOTAL = Object.values(CHECK_WEIGHTS).reduce((sum, points) => sum + points, 0);
+if (WEIGHT_TOTAL !== 100) throw new Error("diagnostic weights must total 100");
+
+export const DIAGNOSTIC_REPAIR = Object.freeze({
+  ai_bot_ua_blocked: "agent_workflow",
+  auth_required: "agent_mcp_server",
+  endpoint_dead: "agent_front_door",
+  sep2127_missing_canonical_server_card: "agent_front_door",
+  sep2127_missing_ai_catalog: "agent_front_door",
+  a2a_invalid_or_missing_card: "agent_workflow",
+  llms_txt_missing: "agent_front_door",
+  cors_missing_payment_required: "machine_payment_route",
+  x402_header_overflow_8192: "machine_payment_route",
+  x402_header_over_6500: "machine_payment_route",
+  x402_missing_bazaar_extension: "agent_storefront",
+});
+
+const PUBLIC_URL = "Use a public https URL such as https://example.com/.";
+const HTTP_ONLY = "Use https. Paste a public URL such as https://example.com/.";
+const CREDENTIALS = "Remove the username and password from the URL, then paste the https URL again.";
+const PRIVATE_HOST = "Use a public host such as example.com.";
+const UNRESOLVED = "That host did not resolve to a public address.";
+const SECRET_QUERY = /(?:^|&)(?:access_token|token|password|passwd|secret|api_key|apikey|auth|signature|sig|jwt|session)=/i;
+
+const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const BOTS = Object.freeze([
+  { id: "gptbot", label: "GPTBot", ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot" },
+  { id: "claudebot", label: "ClaudeBot", ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ClaudeBot/1.0; +https://www.anthropic.com" },
+  { id: "perplexitybot", label: "PerplexityBot", ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot" },
+]);
+
+const DISCOVERY = Object.freeze([
+  { id: "mcp_server_card", path: "/.well-known/mcp/server-card.json", code: "sep2127_missing_canonical_server_card", missing: "Publish the MCP server card.", found: "Found the MCP server card." },
+  { id: "ai_catalog", path: "/.well-known/ai-catalog.json", code: "sep2127_missing_ai_catalog", missing: "Publish the AI catalog.", found: "Found the AI catalog." },
+  { id: "agent_card", path: "/.well-known/agent-card.json", code: "a2a_invalid_or_missing_card", missing: "Publish the agent card.", found: "Found the agent card." },
+  { id: "llms_txt", path: "/llms.txt", code: "llms_txt_missing", missing: "Publish llms.txt.", found: "Found llms.txt." },
+]);
+
+export const diagnoseMcpTool = Object.freeze({
+  name: DIAGNOSE_TOOL_NAME,
+  title: "Diagnose Endpoint For Repair",
+  annotations: Object.freeze({
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true,
+  }),
+  description:
+    "Free. Read one public https URL and return the wire score, the letter grade, each check that needs a repair, the published price, and the checkout link. " +
+    "Compares a browser read with GPTBot, ClaudeBot, and PerplexityBot. " +
+    "HTTP 403 to those bots maps to the 149 USD repair. HTTP 401 maps to the 349 USD server. HTTP 404 or 5xx maps to the 249 USD front door.",
+  inputSchema: Object.freeze({
+    type: "object",
+    additionalProperties: false,
+    required: ["url"],
+    properties: Object.freeze({
+      url: {
+        type: "string",
+        minLength: 8,
+        maxLength: 2048,
+        description: "One public https URL, such as https://example.com/.",
+      },
+    }),
+  }),
+});
+
+function invalid(text, status = 400, code = "invalid_url") {
+  return { ok: false, status, text, body: { error: code } };
+}
+
+function limited(error) {
+  return {
+    ok: false,
+    status: 429,
+    retryAfterSec: error.retryAfterSec || 60,
+    text: "Too many checks. Please try again later.",
+    body: { error: "rate_limit" },
+  };
+}
+
+function plainObject(value) {
+  return value != null && typeof value === "object" && !Array.isArray(value);
+}
+
+function refusalFor(error) {
+  if (error instanceof PublicHostError && error.message === "Could not resolve that host") return UNRESOLVED;
+  return PRIVATE_HOST;
+}
+
+export function gradeFor(score) {
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  return "F";
+}
+
+function repairSentence(offer) {
+  const price = offer.interval ? `${offer.usd} USD a ${offer.interval}` : `${offer.usd} USD`;
+  return `The repair is ${offer.name}, ${price}.`;
+}
+
+function offerFor(code) {
+  return publishedOffer(DIAGNOSTIC_REPAIR[code]);
+}
+
+function recommend(codes) {
+  let best = null;
+  for (const code of codes) {
+    if (!DIAGNOSTIC_REPAIR[code]) continue;
+    const offer = offerFor(code);
+    if (!best || offer.cents > best.cents) best = offer;
+  }
+  return best || publishedOffer("keep_it_working");
+}
+
+function parseArgs(input) {
+  if (typeof input === "string") return { ok: true, url: input };
+  if (!plainObject(input) || Object.keys(input).some((key) => key !== "url") || typeof input.url !== "string") {
+    return { ok: false, result: invalid("Invalid input. Next: send a url.") };
+  }
+  return { ok: true, url: input.url };
+}
+
+function parseDiagnoseUrl(raw) {
+  if (typeof raw !== "string") return invalid(PUBLIC_URL);
+  const text = raw.trim();
+  if (!text || text.length > 2048 || /[\s\u0000]/.test(text)) return invalid(PUBLIC_URL);
+  let parsed;
+  try { parsed = new URL(text); }
+  catch { return invalid(PUBLIC_URL); }
+  if (parsed.username || parsed.password) return invalid(CREDENTIALS);
+  if (SECRET_QUERY.test(parsed.search.slice(1))) return invalid(CREDENTIALS);
+  if (parsed.protocol === "http:") return invalid(HTTP_ONLY);
+  if (parsed.protocol !== "https:") return invalid(PUBLIC_URL);
+  parsed.hash = "";
+  return { ok: true, url: parsed };
+}
+
+function schemeOf(value) {
+  const token = String(value || "").slice(0, 64).split(/[^A-Za-z0-9-]/)[0] || "";
+  return /^[A-Za-z][A-Za-z0-9-]{0,31}$/.test(token) ? token : "";
+}
+
+function sanitizeHeaders(headers) {
+  const out = {
+    allowOrigin: "",
+    exposePayment: false,
+    scheme: "",
+    access: false,
+    challengeHeader: false,
+    cloudflare: false,
+    cfRay: false,
+    paymentLength: 0,
+    contentType: "",
+    bytes: 0,
+    overflow: false,
+  };
+  if (!headers || typeof headers !== "object") return out;
+  const entries = Object.entries(headers).slice(0, 48);
+  if (Object.keys(headers).length > 48) out.overflow = true;
+  for (const [key, raw] of entries) {
+    const name = String(key).toLowerCase();
+    if (["set-cookie", "cookie", "authorization", "proxy-authorization"].includes(name)) continue;
+    const text = Array.isArray(raw) ? raw.map((item) => String(item)).join(", ") : String(raw ?? "");
+    out.bytes += Buffer.byteLength(name) + Buffer.byteLength(text) + 4;
+    if (name === "payment-required") {
+      out.paymentLength = Buffer.byteLength(text);
+      continue;
+    }
+    if (name === "www-authenticate") {
+      out.scheme = schemeOf(text);
+      if (/cloudflareaccess/i.test(text.slice(0, 240))) out.access = true;
+      continue;
+    }
+    if (name === "cf-mitigated") {
+      out.challengeHeader = /challenge/i.test(text.slice(0, 64));
+      continue;
+    }
+    if (name === "server") {
+      out.cloudflare = /cloudflare/i.test(text.slice(0, 80));
+      continue;
+    }
+    if (name === "cf-ray") {
+      out.cfRay = text.length > 0;
+      continue;
+    }
+    if (name === "cf-access-domain" || name === "cf-access-aud") {
+      out.access = text.length > 0;
+      continue;
+    }
+    if (name === "access-control-allow-origin") {
+      out.allowOrigin = text === "*" ? "*" : (text ? "set" : "");
+      continue;
+    }
+    if (name === "access-control-expose-headers") {
+      out.exposePayment = /(?:^|,)\s*payment-required\s*(?:,|$)/i.test(text.slice(0, 2000));
+      continue;
+    }
+    if (name === "content-type") {
+      const base = text.split(";")[0].trim().toLowerCase();
+      out.contentType = /^[\w.+-]{1,64}\/[\w.+-]{1,64}$/.test(base) ? base : "";
+    }
+  }
+  if (out.bytes > 8192) out.overflow = true;
+  return out;
+}
+
+function challengeBody(body) {
+  const sample = String(body || "").slice(0, 1500).toLowerCase();
+  return sample.includes("cf-browser-verification") || sample.includes("just a moment") || sample.includes("attention required");
+}
+
+function inspect(raw) {
+  const body = typeof raw?.body === "string" ? raw.body.slice(0, DIAGNOSE_MAX_BYTES) : "";
+  const headers = sanitizeHeaders(raw?.headers);
+  const status = Number(raw?.status) || 0;
+  const challenge = headers.challengeHeader || (status === 403 && headers.cloudflare && (headers.cfRay || challengeBody(body)));
+  return { status, headers, body, challenge };
+}
+
+function authClass(res) {
+  if (res.headers.access) return "cloudflare_access";
+  const scheme = res.headers.scheme.toLowerCase();
+  const sniff = res.body.slice(0, 180).toLowerCase();
+  if (scheme.includes("apikey") || scheme.includes("api-key") || sniff.includes("api key") || sniff.includes("x-api-key")) return "api_key";
+  if (scheme === "bearer" || scheme.includes("oauth") || sniff.includes("oauth")) return "oauth";
+  return "sign_in";
+}
+
+const AUTH_LABEL = Object.freeze({
+  oauth: "OAuth sign-in",
+  api_key: "API key sign-in",
+  cloudflare_access: "Cloudflare Access sign-in",
+  sign_in: "sign-in",
+});
+
+function isAuthWall(res) {
+  if (res.headers.access) return true;
+  if (res.status === 401) return true;
+  if (res.status === 403 && res.headers.scheme && !res.challenge) return true;
+  return false;
+}
+
+function jsonObject(body) {
+  if (!body) return null;
+  try {
+    const value = JSON.parse(body);
+    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function discoveryPasses(spec, res) {
+  if (res.status !== 200) return false;
+  if (spec.id === "llms_txt") {
+    const text = res.body.trim();
+    return text.length > 0 && !res.headers.contentType.includes("html") && !/^<!doctype html|^<html/i.test(text.slice(0, 32));
+  }
+  const json = jsonObject(res.body);
+  if (!json) return false;
+  if (spec.id === "mcp_server_card") return true;
+  if (spec.id === "ai_catalog") return Array.isArray(json.entries) || typeof json.specVersion === "string";
+  if (spec.id === "agent_card") {
+    return typeof json.name === "string" && json.name.length > 0 && json.name.length <= 200
+      && (Array.isArray(json.skills) || Array.isArray(json.supportedInterfaces));
+  }
+  return false;
+}
+
+function passCheck(id, family, detail, extra = {}) {
+  const points = CHECK_WEIGHTS[id];
+  return { id, status: "pass", family, points, earned: points, detail, ...extra };
+}
+
+function repairCheck(id, family, code, detail, extra = {}) {
+  const offer = offerFor(code);
+  const points = CHECK_WEIGHTS[id];
+  return {
+    id,
+    status: "repair",
+    family,
+    points,
+    earned: 0,
+    code,
+    offerId: offer.id,
+    offerName: offer.name,
+    usd: offer.usd,
+    currency: offer.currency,
+    detail,
+    ...extra,
+  };
+}
+
+function statusPhrase(status) {
+  return status > 0 ? `HTTP ${status}` : "The URL did not answer within 5 seconds";
+}
+
+function discoveryCheck(spec, res) {
+  const httpStatus = res.status;
+  if (isAuthWall(res)) {
+    const kind = authClass(res);
+    const offer = offerFor("auth_required");
+    return repairCheck(spec.id, "auth", "auth_required", `${AUTH_LABEL[kind]}. ${statusPhrase(httpStatus)}. ${repairSentence(offer)}`, { httpStatus, authClass: kind });
+  }
+  if (httpStatus === 0 || httpStatus >= 500) {
+    const offer = offerFor("endpoint_dead");
+    return repairCheck(spec.id, "dead", "endpoint_dead", `${statusPhrase(httpStatus)} on ${spec.path}. ${repairSentence(offer)}`, { httpStatus });
+  }
+  if (!discoveryPasses(spec, res)) {
+    const offer = offerFor(spec.code);
+    return repairCheck(spec.id, "discovery", spec.code, `${spec.missing} ${repairSentence(offer)}`, { httpStatus });
+  }
+  return passCheck(spec.id, "discovery", spec.found, { httpStatus });
+}
+
+function headerCheck(res) {
+  const headers = res.headers;
+  const codes = [];
+  if (headers.overflow) codes.push("x402_header_overflow_8192");
+  if (headers.paymentLength > 6500) codes.push("x402_header_over_6500");
+  const paymentSignal = res.status === 402 || headers.paymentLength > 0;
+  if (paymentSignal && (headers.allowOrigin !== "*" || !headers.exposePayment)) codes.push("cors_missing_payment_required");
+  if (res.status === 402) {
+    const json = jsonObject(res.body);
+    if (!json?.extensions || json.extensions.bazaar == null) codes.push("x402_missing_bazaar_extension");
+  }
+  if (!codes.length) return passCheck("cors_and_headers", "headers", "Response headers fit the published payment checks.", { httpStatus: res.status });
+  let best = codes[0];
+  for (const code of codes) {
+    if (offerFor(code).cents > offerFor(best).cents) best = code;
+  }
+  const offer = offerFor(best);
+  return repairCheck("cors_and_headers", "headers", best, `Payment headers need a repair. ${repairSentence(offer)}`, { httpStatus: res.status });
+}
+
+function wafBlocked(res) {
+  if (res.challenge) return true;
+  return res.status === 403 && !isAuthWall(res);
+}
+
+function botView(bot, res) {
+  return {
+    id: bot.id,
+    label: bot.label,
+    httpStatus: res.status,
+    challenge: res.challenge === true,
+    blocked: wafBlocked(res),
+  };
+}
+
+function botCheck(browser, botReads) {
+  const bots = BOTS.map((bot, index) => botView(bot, botReads[index]));
+  const extra = { httpStatus: browser.status, browserStatus: browser.status, challenge: browser.challenge === true || bots.some((bot) => bot.challenge), bots };
+  if (!wafBlocked(browser) && bots.every((bot) => !bot.blocked)) {
+    return passCheck("ai_bot_user_agent", "waf", "GPTBot, ClaudeBot, and PerplexityBot agree with the browser read.", extra);
+  }
+  const names = bots.filter((bot) => bot.blocked).map((bot) => bot.label);
+  const who = names.length ? names.join(", ") : "The browser read";
+  const offer = offerFor("ai_bot_ua_blocked");
+  const challenge = extra.challenge ? " Cloudflare returned a 403 challenge." : "";
+  return repairCheck(
+    "ai_bot_user_agent",
+    "waf",
+    "ai_bot_ua_blocked",
+    `${who} received HTTP 403.${challenge} The browser read returned ${browser.status >= 200 && browser.status < 400 ? `HTTP ${browser.status}` : statusPhrase(browser.status)}. ${repairSentence(offer)}`,
+    extra,
+  );
+}
+
+function primaryCheck(res) {
+  const httpStatus = res.status;
+  if (isAuthWall(res)) {
+    const kind = authClass(res);
+    const offer = offerFor("auth_required");
+    return repairCheck("primary_endpoint", "auth", "auth_required", `${AUTH_LABEL[kind]}. ${statusPhrase(httpStatus)}. ${repairSentence(offer)}`, { httpStatus, authClass: kind });
+  }
+  if (httpStatus === 404 || httpStatus >= 500 || httpStatus === 0) {
+    const offer = offerFor("endpoint_dead");
+    return repairCheck("primary_endpoint", "dead", "endpoint_dead", `${statusPhrase(httpStatus)}. ${repairSentence(offer)}`, { httpStatus });
+  }
+  return passCheck("primary_endpoint", "live", "The URL answered.", { httpStatus });
+}
+
+function publicUrl(url) {
+  return `${url.origin}${url.pathname}`;
+}
+
+async function defaultExchange(target, { userAgent, address, signal, maxBytes }) {
+  const res = await rawExchange(target, {
+    method: "GET",
+    address,
+    userAgent,
+    signal,
+    maxBytes,
+    timeoutMs: DIAGNOSE_TIMEOUT_MS,
+    headers: { accept: "application/json, text/plain;q=0.5, */*;q=0.1" },
+  });
+  return {
+    status: res.status || 0,
+    headers: res.headers || {},
+    body: typeof res.body === "string" ? res.body.slice(0, maxBytes) : "",
+  };
+}
+
+async function readOnce(target, context) {
+  const exchange = context.exchange || defaultExchange;
+  try {
+    if (context.signal?.aborted) return inspect({ status: 0, headers: {}, body: "" });
+    const raw = await exchange(target, {
+      userAgent: context.userAgent,
+      address: context.address,
+      signal: context.signal,
+      maxBytes: DIAGNOSE_MAX_BYTES,
+    });
+    const status = Number(raw?.status) || 0;
+    const location = raw?.headers?.location || raw?.headers?.Location;
+    if (status >= 300 && status < 400 && context.redirectsLeft > 0 && location) {
+      try {
+        const next = new URL(String(location), target);
+        if (next.protocol === "https:" && next.origin === target.origin && !next.username && !next.password) {
+          const admitted = await assertPublicUrl(next, context.lookup, { signal: context.signal, timeoutMs: 1000 });
+          return readOnce(admitted.url, {
+            ...context,
+            address: admitted.addresses[0],
+            redirectsLeft: context.redirectsLeft - 1,
+          });
+        }
+      } catch {
+        return inspect({ status, headers: raw?.headers || {}, body: "" });
+      }
+    }
+    return inspect(raw);
+  } catch {
+    return inspect({ status: 0, headers: {}, body: "" });
+  }
+}
+
+function linesFor(score, grade, offer, checks, claimUrl) {
+  const price = offer.interval ? `${offer.usd} USD a ${offer.interval}` : `${offer.usd} USD`;
+  const lines = [
+    `Wire score ${score}/100. Grade ${grade}.`,
+    `Recommended repair: ${offer.name}, ${price}.`,
+    `Checkout: ${claimUrl}`,
+  ];
+  for (const check of checks) {
+    if (check.status === "repair") lines.push(check.detail);
+  }
+  lines.push(`Contact: ${CONTACT}`);
+  return lines.join("\n");
+}
+
+export async function diagnoseEndpoint(input, options = {}) {
+  const parsedArgs = parseArgs(input);
+  if (!parsedArgs.ok) return parsedArgs.result;
+  const parsed = parseDiagnoseUrl(parsedArgs.url);
+  if (!parsed.ok) return parsed;
+  if (options.clientKey) {
+    try { consumeClient(`diagnose:${options.clientKey}`); }
+    catch (error) {
+      if (error instanceof RateLimitError) return limited(error);
+      throw error;
+    }
+  }
+  const budget = createRequestBudget(DIAGNOSE_TIMEOUT_MS, options.signal);
+  try {
+    let admitted;
+    try {
+      admitted = await assertPublicUrl(parsed.url, options.lookup, { signal: budget.signal, timeoutMs: 2000 });
+    } catch (error) {
+      if (error instanceof PublicHostError) return invalid(refusalFor(error));
+      return invalid(PRIVATE_HOST);
+    }
+    const origin = admitted.url.origin;
+    const target = new URL(admitted.url.pathname + admitted.url.search, origin);
+    const contextFor = (userAgent, address) => ({
+      userAgent,
+      address,
+      signal: budget.signal,
+      lookup: options.lookup,
+      exchange: options.exchange,
+      redirectsLeft: 1,
+    });
+    const jobs = [
+      readOnce(target, contextFor(BROWSER_UA, admitted.addresses[0])),
+      ...BOTS.map((bot) => readOnce(target, contextFor(bot.ua, admitted.addresses[0]))),
+      ...DISCOVERY.map((spec) => readOnce(new URL(spec.path, origin), contextFor(BROWSER_UA, admitted.addresses[0]))),
+    ];
+    const reads = await Promise.all(jobs);
+    const browser = reads[0];
+    const botReads = reads.slice(1, 1 + BOTS.length);
+    const discoveryReads = reads.slice(1 + BOTS.length);
+    const checks = [
+      ...DISCOVERY.map((spec, index) => discoveryCheck(spec, discoveryReads[index])),
+      headerCheck(browser),
+      botCheck(browser, botReads),
+      primaryCheck(browser),
+    ];
+    const score = checks.reduce((sum, check) => sum + check.earned, 0);
+    const grade = gradeFor(score);
+    const failing = checks.filter((check) => check.status === "repair");
+    const recommended = recommend(failing.map((check) => check.code));
+    const claimUrl = recommended.checkoutUrl;
+    const body = {
+      url: publicUrl(target),
+      score,
+      grade,
+      checks,
+      failingChecks: failing.map((check) => check.code),
+      recommended: {
+        id: recommended.id,
+        name: recommended.name,
+        usd: recommended.usd,
+        currency: recommended.currency,
+        ...(recommended.interval ? { interval: recommended.interval } : {}),
+        checkoutUrl: claimUrl,
+      },
+      claimUrl,
+      contact: CONTACT,
+    };
+    return { ok: true, status: 200, text: linesFor(score, grade, recommended, checks, claimUrl), body };
+  } finally {
+    budget.dispose();
+  }
+}
+
+export function handoffFromPilot(pilot) {
+  if (!pilot || typeof pilot !== "object") return { tool: DIAGNOSE_TOOL_NAME };
+  return {
+    tool: DIAGNOSE_TOOL_NAME,
+    mcpClient: pilot.mcpClient || undefined,
+    hop: pilot.hop ?? null,
+    ref: pilot.hopRef || null,
+    attrRef: pilot.attrRef || null,
+  };
+}
+
+export async function handleEndpointDiagnose(req, res) {
+  const configured = req.app?.get?.("diagnosticTransport") || {};
+  const queryUrl = Array.isArray(req.query?.url) ? null : req.query?.url;
+  const outcome = await diagnoseEndpoint(
+    { url: typeof queryUrl === "string" ? queryUrl : "" },
+    {
+      exchange: configured.exchange,
+      lookup: configured.lookup,
+      clientKey: clientKey(req),
+    },
+  );
+  res.set("Access-Control-Allow-Origin", "*");
+  res.set("Cache-Control", "no-store");
+  if (!outcome.ok) {
+    if (outcome.retryAfterSec) res.set("Retry-After", String(outcome.retryAfterSec));
+    return res.status(outcome.status || 400).json({ error: outcome.text });
+  }
+  const decorated = decorateCheckoutLinks(outcome, handoffFromPilot(req.pilotAttribution));
+  return res.status(200).json(decorated.outcome.body);
+}

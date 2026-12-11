@@ -22,6 +22,7 @@ import {
 } from "./gpt-migration-catalog.js";
 import { WIRE_REPAIR_MEDIA, wireRepairCatalogDocument } from "./wire-repair-catalog.js";
 import {
+  DIAGNOSE_PATH,
   SERVICES_JSONLD_PATH,
   WIRE_REPAIR_ROUTE_PATH,
   serviceDiscoveryDocument,
@@ -170,6 +171,14 @@ const TOOL_AUTHORITY = Object.freeze({
     network: "none",
     http: "GET /discovery/gpt-migration.jsonld",
     note: "Returns the migration checklist, the command npx gpt-action-to-mcp, and the 349 USD server.",
+  },
+  diagnose_endpoint_for_repair: {
+    tier: "free",
+    executesPayment: false,
+    network: "public-url",
+    http: "GET /api/wire-repair/diagnose?url=",
+    rateLimit: `${AGENT_READINESS_RATE_LIMIT_DEFAULT} per ${AGENT_READINESS_RATE_WINDOW_MS_DEFAULT}ms per client key`,
+    note: "Reads one public https URL. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door.",
   },
 });
 
@@ -653,6 +662,39 @@ function apexPaths(catalog, skillMarkdown) {
           content: { "application/json": { schema: { type: "object" }, example: { name: "SameDayDesk", route: "https://samedaydesk.com/api/wire-repair/route" } } } } },
       }),
     },
+    [DIAGNOSE_PATH]: {
+      get: operation({
+        operationId: "diagnoseEndpointForRepair",
+        summary: "Score one public URL and name the repair",
+        description: "Read one public https URL. Returns the wire score, the letter, each check that needs a repair, and the checkout link. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door.",
+        parameters: [queryParam("url", { type: "string", format: "uri" }, "One public https URL.", true)],
+        responses: {
+          "200": {
+            description: "Wire score, failing checks, and the checkout link.",
+            content: {
+              "application/json": {
+                schema: { type: "object" },
+                example: {
+                  url: "https://example.com/",
+                  score: 66,
+                  grade: "D",
+                  failingChecks: ["ai_bot_ua_blocked"],
+                  recommended: {
+                    id: "agent_workflow",
+                    name: "Hand one job to AI",
+                    usd: 149,
+                    currency: "USD",
+                    checkoutUrl: "https://samedaydesk.com/checkout?offer=agent_workflow",
+                  },
+                  claimUrl: "https://samedaydesk.com/checkout?offer=agent_workflow",
+                  contact: "contact@samedaydesk.com",
+                },
+              },
+            },
+          },
+        },
+      }),
+    },
     ...Object.fromEntries(MCP_REGISTRY_PATHS.map((route, index) => [route, {
       get: operation({
         operationId: index === 0 ? "getMcpRegistryDescriptor" : "getMcpRegistryDescriptorAlias",
@@ -793,6 +835,7 @@ export function apexApiCatalog(env = process.env) {
     { rel: "describedby", href: `${APEX_ORIGIN}${GPT_MIGRATION_JSONLD_PATH}`, type: GPT_MIGRATION_MEDIA, title: "Custom GPT action replacement" },
     { rel: "describedby", href: `${APEX_ORIGIN}${SERVICES_JSONLD_PATH}`, type: "application/ld+json", title: "Published repairs" },
     { rel: "describedby", href: `${APEX_ORIGIN}${WIRE_REPAIR_ROUTE_PATH}`, type: "application/json", title: "Wire repair route" },
+    { rel: "describedby", href: `${APEX_ORIGIN}${DIAGNOSE_PATH}`, type: "application/json", title: "Endpoint diagnostic" },
     { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_REGISTRY_PATHS[0]}`, type: "application/json", title: "Apex MCP registry descriptor" },
     { rel: "status", href: `${APEX_ORIGIN}/mcp`, type: "text/plain", title: "Apex MCP" },
     { rel: "status", href: `${APEX_ORIGIN}/api/health`, type: "application/json", title: "Apex health" },
