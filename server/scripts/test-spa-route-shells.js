@@ -623,7 +623,11 @@ test("production entrypoint serves the apex A2A card and protects account checko
   assert.equal(card.status, 200);
   const body = JSON.parse(card.body);
   const { MCP_TOOL_NAMES } = await import("../lib/mcp-tool-inventory.js");
-  assert.deepEqual(body["x-mcp-skills"].map((skill) => skill.id), [...MCP_TOOL_NAMES]);
+  assert.deepEqual(body["x-mcp-skills"].map((skill) => skill.id), [
+    ...MCP_TOOL_NAMES,
+    "estimate_wire_repair",
+    "preview_gpt_migration_plan",
+  ]);
   assert.deepEqual(body.skills.map((skill) => skill.id), ["discover-x402-paid-actions"]);
   assert.deepEqual(body.supportedInterfaces, [{
     url: "https://agents.samedaydesk.com/a2a", protocolBinding: "HTTP+JSON", protocolVersion: "1.0",
