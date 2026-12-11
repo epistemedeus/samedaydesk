@@ -80,6 +80,7 @@ test("the wire repair catalog stays on the six published prices", () => {
     "mcp_missing_readonly_hint",
     "x402_header_over_6500",
     "x402_missing_bazaar_extension",
+    "bare_402",
   ]);
   assert.deepEqual(GPT_MIGRATION_WARNING_CODES, [
     "custom-header-auth",
@@ -105,6 +106,7 @@ test("the wire repair catalog stays on the six published prices", () => {
   assert.equal(prices.get("x402_header_overflow_8192"), 499);
   assert.equal(prices.get("x402_header_over_6500"), 499);
   assert.equal(prices.get("x402_missing_bazaar_extension"), 999);
+  assert.equal(prices.get("bare_402"), 499);
   for (const row of doc.repairs) {
     assert.ok(row.deliverables.length > 0, row.code);
     assert.ok(row.proof.length > 0, row.code);

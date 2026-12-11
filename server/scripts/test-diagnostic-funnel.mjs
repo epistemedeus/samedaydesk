@@ -7,6 +7,8 @@ import { createSdsApp } from "../app.js";
 import {
   CHECK_WEIGHTS,
   DISCOVERY_BODY_BYTES,
+  BARE_402_CODE,
+  BARE_402_SENTENCE,
   diagnoseEndpoint,
   gradeFor,
   resetWireBadgeCache,
@@ -385,6 +387,89 @@ describe("live endpoint diagnostic", { concurrency: false }, () => {
     assert.equal(svg.includes(mark), false);
     assert.equal(svg.includes(encoded.slice(0, 40)), false);
     assert.match(svg, /Fix \$499/);
+  });
+
+  test("HTTP 402 with no valid payment header flags bare_402 at 499 USD", async () => {
+    assert.deepEqual(
+      ["agent_workflow", "agent_front_door", "agent_mcp_server", "machine_payment_route", "agent_storefront", "keep_it_working"].map((id) => publishedOffer(id).usd),
+      [149, 249, 349, 499, 999, 100],
+    );
+    const challenge = Buffer.from(JSON.stringify({
+      x402Version: 2,
+      resource: { url: PUBLIC, description: "Read a public page", mimeType: "application/json" },
+      accepts: [{
+        scheme: "exact",
+        network: "eip155:8453",
+        amount: "50000",
+        asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        payTo: "0x8904dF3DE6DFEe6a7C8cc38619d2f17806213Cee",
+        maxTimeoutSeconds: 60,
+      }],
+      extensions: { bazaar: { schema: { properties: { output: { type: "object" } } } } },
+    })).toString("base64");
+    const paid = (headerName) => ({
+      status: 402,
+      headers: {
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "PAYMENT-REQUIRED, X-PAYMENT-REQUIRED",
+        [headerName]: challenge,
+      },
+      body: "",
+    });
+
+    const expectBare = async (response, label) => {
+      useScene(split(response, response));
+      const outcome = await diagnose(PUBLIC);
+      assert.equal(outcome.ok, true, label);
+      assert.deepEqual(outcome.body.failingChecks, [BARE_402_CODE], label);
+      assert.equal(outcome.body.recommended.id, "machine_payment_route", label);
+      assert.equal(outcome.body.recommended.usd, 499, label);
+      assert.equal(outcome.body.recommended.usd, publishedOffer("machine_payment_route").usd, label);
+      assert.equal(outcome.body.recommended.checkoutUrl, publishedOffer("machine_payment_route").checkoutUrl, label);
+      const check = outcome.body.checks.find((item) => item.id === "cors_and_headers");
+      assert.equal(check.code, BARE_402_CODE, label);
+      assert.equal(check.offerId, "machine_payment_route", label);
+      assert.equal(check.usd, 499, label);
+      assert.match(check.detail, /Do not sign this HTTP 402/);
+      assert.match(check.detail, /499 USD/);
+      assert.equal(check.detail.includes("\u2014"), false, label);
+      assert.equal(check.detail.includes("\u2013"), false, label);
+      assert.equal(JSON.stringify(outcome).includes(BARE_402_SENTENCE), false);
+    };
+
+    await expectBare(page(402, { "content-type": "application/json" }, "{\"error\":\"credits\"}"), "missing header");
+    await expectBare(page(402, { "payment-required": "" }), "empty header");
+    await expectBare(page(402, { "payment-required": "   " }), "blank header");
+    await expectBare(page(402, { "PAYMENT-REQUIRED": "not_valid!!" }), "invalid header");
+
+    for (const headerName of ["payment-required", "PAYMENT-REQUIRED", "x-payment-required"]) {
+      useScene(split(paid(headerName), paid(headerName)));
+      const outcome = await diagnose(PUBLIC);
+      assert.equal(outcome.body.failingChecks.includes(BARE_402_CODE), false, headerName);
+      const check = outcome.body.checks.find((item) => item.id === "cors_and_headers");
+      assert.equal(check.status, "pass", headerName);
+      assert.equal(outcome.body.score, 100, headerName);
+      assert.equal(outcome.body.recommended.id, "keep_it_working", headerName);
+      assert.equal(outcome.body.recommended.usd, 100, headerName);
+    }
+
+    for (const status of [200, 404]) {
+      useScene(split(page(status), page(status)));
+      const outcome = await diagnose(PUBLIC);
+      assert.equal(outcome.body.failingChecks.includes(BARE_402_CODE), false, String(status));
+      if (status === 200) assert.deepEqual(outcome.body.failingChecks, []);
+      if (status === 404) {
+        assert.deepEqual(outcome.body.failingChecks, ["endpoint_dead"]);
+        assert.equal(outcome.body.recommended.usd, 249);
+      }
+    }
+
+    const openapi = await (await fetch(`${base}/openapi.json`)).json();
+    assert.match(openapi.paths["/api/wire-repair/diagnose"].get.description, /HTTP 402 with no PAYMENT-REQUIRED header is the 499 USD repair/);
+    assert.match(openapi.paths["/api/wire-repair/batch-diagnose"].post.description, /499 USD/);
+    const card = await (await fetch(`${base}/.well-known/agent-card.json`)).json();
+    assert.match(JSON.stringify(card), /HTTP 402 with no PAYMENT-REQUIRED header is the 499 USD repair/);
   });
 
   test("a bot block plus a missing server card recommends the higher published repair", async () => {

@@ -96,6 +96,12 @@ const REPAIRS = Object.freeze([
   ], [
     "The payment-required JSON contains extensions.bazaar.",
   ]),
+  repair("bare_402", "wire", "machine_payment_route", [
+    "Return HTTP 402 with a PAYMENT-REQUIRED header an agent can read and pay.",
+  ], [
+    "HTTP 402 includes PAYMENT-REQUIRED or X-PAYMENT-REQUIRED.",
+    "The header decodes to a version 2 payment challenge.",
+  ]),
   repair("custom-header-auth", "migration", "agent_mcp_server", [
     "Take the custom-header owner secret on the proxy.",
     "Publish the MCP server your customers' AI calls.",
