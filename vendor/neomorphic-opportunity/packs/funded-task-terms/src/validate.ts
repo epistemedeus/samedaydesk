@@ -18,6 +18,15 @@ export class TermsValidationError extends Error {
   }
 }
 
+function termPath(path: readonly PropertyKey[] | undefined): Array<string | number> {
+  if (!path) return [];
+  const terms: Array<string | number> = [];
+  for (const part of path) {
+    if (typeof part === "string" || typeof part === "number") terms.push(part);
+  }
+  return terms;
+}
+
 function issueCode(issue: z.ZodIssue, input: unknown): string {
   const root = issue.path[0];
   const second = issue.path[1];
@@ -100,7 +109,7 @@ export function parseTerms(input: unknown): ParseResult {
       ok: false,
       code,
       message: issue?.message ?? "invalid funded-task terms",
-      path: issue?.path ?? [],
+      path: termPath(issue?.path),
     };
   }
 

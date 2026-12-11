@@ -140,6 +140,53 @@ test("timeout during verification cannot start a late settlement", async t => {
   assert.equal((await f.execute(body, "verification-timeout1", { payment })).body.id, result.body.id);
 });
 
+test("deadline abort ahead of the store clock stays uncertain and does not settle", async t => {
+  let clock = 1_700_000_000_000;
+  let reason;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const adapter = unsignedPaymentAdapter({
+    verify: async (_prepared, context) => {
+      context.signal.addEventListener("abort", () => { reason = context.signal.reason; }, { once: true });
+      await gate;
+    },
+  });
+  const f = await fixture(t, { storeOptions: { now: () => clock }, ...paidOptions(adapter, { timeoutMs: 20 }) });
+  const body = await f.quote({ value: "x" }, "fixture.paid");
+  const pending = f.execute(body, "lagging-clock-timeout1", { payment });
+  await until(() => reason);
+  assert.equal(reason instanceof GatewayError, true);
+  assert.equal(reason.code, "deadline_exceeded");
+  assert.equal(reason.message, "deadline_exceeded");
+  assert.equal(reason.status, 504);
+  release();
+  const result = await pending;
+  assert.equal(result.body.status, "uncertain");
+  assert.equal(result.body.error.code, "execution_interrupted");
+  assert.equal(result.body.payment.state, "not_attempted");
+  await delay(40);
+  assert.deepEqual(adapter.calls, { verify: 1, settle: 0 });
+  assert.equal(f.store.db.prepare("SELECT units FROM usage").get().units, 0);
+  const replay = await f.execute(body, "lagging-clock-timeout1", { payment });
+  assert.equal(replay.body.id, result.body.id);
+  assert.equal(replay.body.status, "uncertain");
+  assert.equal(adapter.calls.settle, 0);
+});
+
+test("verification decline stays failed while the store clock is held", async t => {
+  const clock = 1_700_000_000_000;
+  const adapter = unsignedPaymentAdapter({ verify: () => { throw new GatewayError("payment_declined", 402); } });
+  const f = await fixture(t, { storeOptions: { now: () => clock }, ...paidOptions(adapter, { timeoutMs: 20 }) });
+  const body = await f.quote({ value: "x" }, "fixture.paid");
+  const result = await f.execute(body, "frozen-decline-0001", { payment });
+  assert.equal(result.body.status, "failed");
+  assert.equal(result.body.payment.state, "declined");
+  assert.equal(result.body.error.code, "payment_declined");
+  assert.deepEqual(adapter.calls, { verify: 1, settle: 0 });
+  assert.equal(f.store.db.prepare("SELECT units FROM usage").get().units, 0);
+  assert.equal((await f.execute(body, "frozen-decline-0001", { payment })).body.id, result.body.id);
+});
+
 test("timeout during possible settlement retains full budget and does not invoke provider on late reply", async t => {
   let providerCalls = 0;
   const adapter = unsignedPaymentAdapter({ settle: () => delay(80) });
