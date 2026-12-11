@@ -31,6 +31,14 @@ import {
   serviceDiscoveryDocument,
   serviceDiscoveryMarkdown,
 } from "./service-discovery.js";
+import {
+  GLAMA_CONNECTOR_URL,
+  LIVE_SURFACES_PATH,
+  X402_PATH,
+  apexSurfaceLinks,
+  liveSurfacesMarkdown,
+  paidSurfaceLinks,
+} from "./live-surfaces.js";
 import { registerMcpServerCard } from "./mcp-server-card-route.js";
 import { DOCUMENTATION_READINESS_FORMAT, DOCUMENTATION_READINESS_SCHEMA } from "./agent-readiness/documentation.js";
 import {
@@ -55,7 +63,7 @@ export function apexMcpServerCard() {
     $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
     ...SERVER_INFO,
     title: registry.title,
-    description: registry.description,
+    description: `${registry.description} Glama connector: ${GLAMA_CONNECTOR_URL}.`,
     websiteUrl: registry.websiteUrl,
     remotes: registry.remotes.map(remote => ({ ...remote, supportedProtocolVersions: SUPPORTED_PROTOCOL_VERSIONS })),
   };
@@ -834,6 +842,32 @@ function apexPaths(catalog, skillMarkdown) {
         },
       }),
     },
+    [LIVE_SURFACES_PATH]: {
+      get: operation({
+        operationId: "getLiveSurfaces",
+        summary: "Live calls an agent can make today",
+        description: "Badge, five-URL diagnostic, sample reads, per-call prices, the credit pack, the GitHub Action, the host index, the Apify actor, and the Glama connector.",
+        responses: {
+          "200": {
+            description: "Live surface index.",
+            content: jsonContent({ type: "object" }, { name: "SameDayDesk live surfaces", connector: GLAMA_CONNECTOR_URL }),
+          },
+        },
+      }),
+    },
+    [X402_PATH]: {
+      get: operation({
+        operationId: "getApexX402",
+        summary: "Payment routes for paid page calls",
+        description: "JSON payment routes for the paid page calls, in USDC. Prices are 0.05 USD, 0.25 USD, and 5 USD for 100 calls.",
+        responses: {
+          "200": {
+            description: "Payment routes.",
+            content: jsonContent({ type: "object" }, { name: "SameDayDesk", connector: GLAMA_CONNECTOR_URL }),
+          },
+        },
+      }),
+    },
     ...Object.fromEntries(MCP_REGISTRY_PATHS.map((route, index) => [route, {
       get: operation({
         operationId: index === 0 ? "getMcpRegistryDescriptor" : "getMcpRegistryDescriptorAlias",
@@ -977,6 +1011,7 @@ export function apexApiCatalog(env = process.env) {
     { rel: "describedby", href: `${APEX_ORIGIN}${DIAGNOSE_PATH}`, type: "application/json", title: "Endpoint diagnostic" },
     { rel: "describedby", href: `${APEX_ORIGIN}${BADGE_PATH}`, type: "image/svg+xml", title: "Wire score badge" },
     { rel: "describedby", href: `${APEX_ORIGIN}${BATCH_PATH}`, type: "application/json", title: "Multi-URL diagnostic" },
+    ...apexSurfaceLinks(),
     { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_REGISTRY_PATHS[0]}`, type: "application/json", title: "Apex MCP registry descriptor" },
     { rel: "status", href: `${APEX_ORIGIN}/mcp`, type: "text/plain", title: "Apex MCP" },
     { rel: "status", href: `${APEX_ORIGIN}/api/health`, type: "application/json", title: "Apex health" },
@@ -984,7 +1019,7 @@ export function apexApiCatalog(env = process.env) {
   return {
     linkset: [
       linksetEntry(`${APEX_ORIGIN}/.well-known/api-catalog`, apexLinks),
-      linksetEntry(`${PAID_ORIGIN}/`, PAID_GATEWAY_LINKS.map((link) => ({ ...link, title: `${link.title} (${gatewayAvailability().state})` }))),
+      linksetEntry(`${PAID_ORIGIN}/`, [...PAID_GATEWAY_LINKS, ...paidSurfaceLinks()].map((link) => ({ ...link, title: `${link.title} (${gatewayAvailability().state})` }))),
     ],
   };
 }
@@ -1191,7 +1226,7 @@ export function apexSkillMarkdown(offers = []) {
     `Next action: ${gatewayAvailability().nextAction}`,
   );
   if (gatewayAvailability().callable) for (const link of PAID_GATEWAY_LINKS) lines.push(`- ${link.title}: ${link.href}`);
-  lines.push("");
+  lines.push("", liveSurfacesMarkdown().trimEnd(), "");
   return `${withDiscoveryOffers(lines.join("\n"), offers).trimEnd()}\n\n${gptMigrationMarkdown(offers)}`;
 }
 
@@ -1206,11 +1241,12 @@ export function apexOpenApiDocument(env = process.env) {
       description: [
         "Check whether your customers' AI can read your website. Free. Receive each check and the fixes.",
         `Start with GET ${APEX_ORIGIN}/api/tools/ai-readiness?url=https://example.com or call check_ai_readiness through MCP.`,
-        `Choose a fixed-price build at ${APEX_ORIGIN}/llms.txt. For web data priced per call in USDC, use ${PAID_ORIGIN}/llms.txt.`,
+        `Choose a fixed-price build at ${APEX_ORIGIN}/llms.txt. For web data priced per call in USDC, use ${PAID_ORIGIN}/llms.txt. The live call list is ${APEX_ORIGIN}${LIVE_SURFACES_PATH}. Glama connector: ${GLAMA_CONNECTOR_URL}.`,
         "GET routes also answer HEAD with the same headers and an empty body. Declaration routes answer OPTIONS with CORS.",
         gptMigrationSummary(),
       ].join(" "),
     },
+    externalDocs: { description: "Glama connector, badge A", url: GLAMA_CONNECTOR_URL },
     servers: [{ url: APEX_ORIGIN, description: "Apex free tools" }],
     paths: apexPaths(catalog, skillMarkdown),
     components: {
@@ -1511,6 +1547,8 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
   };
   app.head("/llms.txt", sendLlms);
   app.get("/llms.txt", sendLlms);
+  app.head("/llms-full.txt", sendLlms);
+  app.get("/llms-full.txt", sendLlms);
   // Production keeps the SPA shell for /for-agents. A host without that client
   // still returns the same crawler copy the shell places in the page.
   if (process.env.NODE_ENV !== "production") {

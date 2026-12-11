@@ -44,3 +44,20 @@ A browser read is compared with GPTBot, ClaudeBot, and PerplexityBot.
 | HTTP 404 or 5xx | One line for your customers' AI | 249 USD |
 
 When several checks need a repair, the checkout is the highest published price among them. A URL that passes every check uses Keep it working, 100 USD a month.
+
+## Calls you can make today
+
+The machine list is https://samedaydesk.com/discovery/live-surfaces.json. The same links are on https://samedaydesk.com/llms.txt and https://samedaydesk.com/llms-full.txt.
+
+- Read one public page before you pay: GET https://agents.samedaydesk.com/try/read?url=https://example.com
+- Extract one public page before you pay: GET https://agents.samedaydesk.com/try/extract?url=https://example.com
+- Paid read, 0.05 USD: GET https://agents.samedaydesk.com/read?url=https://example.com
+- Paid extract, 0.05 USD: GET https://agents.samedaydesk.com/extract?url=https://example.com
+- Paid enrich, 0.25 USD: GET https://agents.samedaydesk.com/enrich?domain=example.com
+- 100 calls for 5 USD: https://agents.samedaydesk.com/credits/pack-100
+- Payment routes: https://samedaydesk.com/.well-known/x402
+- GitHub Action epistemedeus/x402-data-gateway-skills/actions/wire-check: https://github.com/epistemedeus/x402-data-gateway-skills/tree/main/actions/wire-check
+- Host index: https://api.neomorphic.io/api/lab/v1/broken-hosts
+- Wire score page: https://neomorphic.io/lab/wire-check
+- Saved page on Apify, 0.0015 USD per saved page: https://apify.com/epistemedeus/ai-web-markdown-lead-extractor
+- Glama connector, badge A: https://glama.ai/mcp/connectors/io.github.epistemedeus/x402-data-gateway

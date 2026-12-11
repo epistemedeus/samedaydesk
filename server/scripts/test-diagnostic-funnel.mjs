@@ -169,6 +169,20 @@ describe("live endpoint diagnostic", { concurrency: false }, () => {
     assert.ok(calls.some((call) => call.ua.includes("PerplexityBot")));
     assert.equal(JSON.stringify(direct).includes(LEAK), false);
 
+    const skills = Array.from({ length: 40 }, (_, index) => ({
+      id: `skill-${index}`,
+      name: `Skill ${index}`,
+      description: "x".repeat(200),
+    }));
+    const card = JSON.stringify({ name: "Wide card", skills, supportedInterfaces: [] });
+    assert.ok(Buffer.byteLength(card) > 8192);
+    useScene(split(page(200), page(200)), {
+      "/.well-known/agent-card.json": { status: 200, headers: { "content-type": "application/json" }, body: card },
+    });
+    const wide = await diagnose(PUBLIC);
+    assert.equal(wide.body.checks.find((check) => check.id === "agent_card").status, "pass");
+    assert.equal(wide.body.score, 100);
+
     const response = await fetch(`${base}/api/wire-repair/diagnose?url=${encodeURIComponent(PUBLIC)}`);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "no-store");
