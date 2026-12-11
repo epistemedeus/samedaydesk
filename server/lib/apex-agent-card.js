@@ -4,6 +4,7 @@ import { GATEWAY_ORIGIN, gatewayAvailability } from "./paid-gateway-availability
 import { mcpTools } from "./first-use-usdc.js";
 import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery } from "./query-key-discovery.mjs";
+import { gptMigrationDocument } from "./gpt-migration-catalog.js";
 import { discoveryOffers } from "./start-guide.js";
 
 export const APEX_ORIGIN = "https://samedaydesk.com";
@@ -57,6 +58,7 @@ export function apexAgentCard(env = process.env) {
     "x-query-key-caller": queryKeyDiscovery(env),
     "x-paid-gateway": gateway,
     "x-offers": discoveryOffers(env),
+    "x-gpt-migration": gptMigrationDocument(),
     "x-mcp-skills": mcpTools(env).map(({ name, description }) => ({
       id: name,
       name,

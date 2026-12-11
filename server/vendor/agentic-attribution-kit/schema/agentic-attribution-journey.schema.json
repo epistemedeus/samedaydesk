@@ -1,0 +1,917 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:epistemedeus:x402-data-gateway-skills:agentic-attribution-journey:1",
+  "title": "Agentic attribution journey fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_class",
+    "demand_units",
+    "revenue_units",
+    "settlement_event_observed",
+    "journey_id",
+    "note",
+    "hops"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "record_class": {
+      "const": "fixture"
+    },
+    "demand_units": {
+      "const": 0
+    },
+    "revenue_units": {
+      "const": 0
+    },
+    "settlement_event_observed": {
+      "const": false
+    },
+    "journey_id": {
+      "type": "string",
+      "pattern": "^fixture-[a-z0-9-]{1,64}$"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "hops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/gsc_generative_ai"
+          },
+          {
+            "$ref": "#/$defs/play_install_referrer"
+          },
+          {
+            "$ref": "#/$defs/web_bot_auth"
+          },
+          {
+            "$ref": "#/$defs/mcp_correlation"
+          },
+          {
+            "$ref": "#/$defs/settlement_shape"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "gsc_generative_ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hop_id",
+        "kind",
+        "sequence",
+        "synthetic",
+        "scope",
+        "type",
+        "dimensions",
+        "dimension_list_source",
+        "metrics",
+        "position_included",
+        "query_dimension_included",
+        "split_control_found",
+        "counts",
+        "counts_are_measurements",
+        "page",
+        "surfaces_named"
+      ],
+      "properties": {
+        "hop_id": {
+          "type": "string",
+          "pattern": "^hop-[a-z0-9-]{1,40}$"
+        },
+        "kind": {
+          "const": "gsc_generative_ai"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "synthetic": {
+          "const": true
+        },
+        "scope": {
+          "const": "generativeAi"
+        },
+        "type": {
+          "enum": [
+            "web",
+            "webMultimodal",
+            "discover"
+          ]
+        },
+        "dimensions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "page",
+              "country",
+              "device",
+              "date"
+            ]
+          }
+        },
+        "dimension_list_source": {
+          "enum": [
+            "search_help_page",
+            "not_fetched"
+          ]
+        },
+        "metrics": {
+          "const": [
+            "clicks",
+            "impressions",
+            "ctr"
+          ]
+        },
+        "position_included": {
+          "const": false
+        },
+        "query_dimension_included": {
+          "const": false
+        },
+        "split_control_found": {
+          "const": false
+        },
+        "counts": {
+          "type": "null"
+        },
+        "counts_are_measurements": {
+          "const": false
+        },
+        "page": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https://fixture\\.example/[a-z0-9./-]{1,120}$"
+        },
+        "surfaces_named": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "discover"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "dimensions": {
+                "maxItems": 0
+              },
+              "page": {
+                "type": "null"
+              },
+              "surfaces_named": {
+                "maxItems": 0
+              },
+              "dimension_list_source": {
+                "const": "not_fetched"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "web",
+                  "webMultimodal"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "dimension_list_source": {
+                "const": "search_help_page"
+              },
+              "surfaces_named": {
+                "const": [
+                  "AI Overviews",
+                  "AI Mode"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "dimensions": {
+                "contains": {
+                  "const": "page"
+                }
+              }
+            },
+            "required": [
+              "dimensions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "page": {
+                "type": "string",
+                "pattern": "^https://fixture\\.example/[a-z0-9./-]{1,120}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "dimensions": {
+                  "contains": {
+                    "const": "page"
+                  }
+                }
+              },
+              "required": [
+                "dimensions"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "page": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "play_install_referrer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hop_id",
+        "kind",
+        "sequence",
+        "synthetic",
+        "library",
+        "retention_days_on_library_page",
+        "response_name",
+        "response_value",
+        "server_timestamp_method_on_referrer_details_page",
+        "install_version_method_on_referrer_details_page",
+        "install_referrer",
+        "referrer_click_timestamp_seconds",
+        "install_begin_timestamp_seconds",
+        "google_play_instant_param"
+      ],
+      "properties": {
+        "hop_id": {
+          "type": "string",
+          "pattern": "^hop-[a-z0-9-]{1,40}$"
+        },
+        "kind": {
+          "const": "play_install_referrer"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "synthetic": {
+          "const": true
+        },
+        "library": {
+          "const": "com.android.installreferrer:installreferrer:2.2"
+        },
+        "retention_days_on_library_page": {
+          "const": 90
+        },
+        "response_name": {
+          "enum": [
+            "OK",
+            "SERVICE_UNAVAILABLE",
+            "FEATURE_NOT_SUPPORTED",
+            "DEVELOPER_ERROR",
+            "SERVICE_DISCONNECTED"
+          ]
+        },
+        "response_value": {
+          "type": "integer"
+        },
+        "server_timestamp_method_on_referrer_details_page": {
+          "const": false
+        },
+        "install_version_method_on_referrer_details_page": {
+          "const": false
+        },
+        "install_referrer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "referrer_click_timestamp_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "install_begin_timestamp_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "google_play_instant_param": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "response_name": {
+                "const": "OK"
+              }
+            },
+            "required": [
+              "response_name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "response_value": {
+                "const": 0
+              },
+              "install_referrer": {
+                "type": "string",
+                "pattern": "^utm_source=fixture&utm_medium=fixture&fixture_click_id=(fixture-click-[a-z0-9-]{1,32})$"
+              },
+              "google_play_instant_param": {
+                "type": "boolean"
+              },
+              "referrer_click_timestamp_seconds": {
+                "type": "integer"
+              },
+              "install_begin_timestamp_seconds": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "install_referrer",
+              "referrer_click_timestamp_seconds",
+              "install_begin_timestamp_seconds",
+              "google_play_instant_param"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "response_name": {
+                "const": "SERVICE_UNAVAILABLE"
+              }
+            },
+            "required": [
+              "response_name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "response_value": {
+                "const": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "response_name": {
+                "const": "FEATURE_NOT_SUPPORTED"
+              }
+            },
+            "required": [
+              "response_name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "response_value": {
+                "const": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "response_name": {
+                "const": "DEVELOPER_ERROR"
+              }
+            },
+            "required": [
+              "response_name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "response_value": {
+                "const": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "response_name": {
+                "const": "SERVICE_DISCONNECTED"
+              }
+            },
+            "required": [
+              "response_name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "response_value": {
+                "const": -1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "response_name": {
+                  "const": "OK"
+                }
+              },
+              "required": [
+                "response_name"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "install_referrer": {
+                "type": "null"
+              },
+              "referrer_click_timestamp_seconds": {
+                "type": "null"
+              },
+              "install_begin_timestamp_seconds": {
+                "type": "null"
+              },
+              "google_play_instant_param": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "web_bot_auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hop_id",
+        "kind",
+        "sequence",
+        "synthetic",
+        "draft_name",
+        "header_name",
+        "form",
+        "member_url",
+        "tag",
+        "keyid_present",
+        "signature_bytes_included",
+        "verification_status",
+        "identity_attached",
+        "well_known_path_documented"
+      ],
+      "properties": {
+        "hop_id": {
+          "type": "string",
+          "pattern": "^hop-[a-z0-9-]{1,40}$"
+        },
+        "kind": {
+          "const": "web_bot_auth"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "synthetic": {
+          "const": true
+        },
+        "draft_name": {
+          "const": "draft-ietf-webbotauth-httpsig-protocol-01"
+        },
+        "header_name": {
+          "const": "Signature-Agent"
+        },
+        "form": {
+          "enum": [
+            "dictionary",
+            "bare_string"
+          ]
+        },
+        "member_url": {
+          "type": "string",
+          "pattern": "^https://fixture\\.example/[a-z0-9./-]{1,120}$"
+        },
+        "tag": {
+          "const": "web-bot-auth"
+        },
+        "keyid_present": {
+          "const": false
+        },
+        "signature_bytes_included": {
+          "const": false
+        },
+        "verification_status": {
+          "const": "not_performed"
+        },
+        "identity_attached": {
+          "const": false
+        },
+        "well_known_path_documented": {
+          "const": "/.well-known/http-message-signatures-directory"
+        }
+      }
+    },
+    "mcp_correlation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hop_id",
+        "kind",
+        "sequence",
+        "synthetic",
+        "protocol_revision",
+        "header_spelling",
+        "session_header",
+        "session_header_used_for_join",
+        "explicit_handle",
+        "landing_page",
+        "click_id"
+      ],
+      "properties": {
+        "hop_id": {
+          "type": "string",
+          "pattern": "^hop-[a-z0-9-]{1,40}$"
+        },
+        "kind": {
+          "const": "mcp_correlation"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "synthetic": {
+          "const": true
+        },
+        "protocol_revision": {
+          "enum": [
+            "2025-11-25",
+            "2026-07-28",
+            "draft"
+          ]
+        },
+        "header_spelling": {
+          "enum": [
+            "MCP-Session-Id",
+            "Mcp-Session-Id"
+          ]
+        },
+        "session_header": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session_header_used_for_join": {
+          "type": "boolean"
+        },
+        "explicit_handle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "landing_page": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https://fixture\\.example/[a-z0-9./-]{1,120}$"
+        },
+        "click_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "protocol_revision": {
+                "const": "2025-11-25"
+              }
+            },
+            "required": [
+              "protocol_revision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "header_spelling": {
+                "const": "MCP-Session-Id"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "protocol_revision": {
+                "enum": [
+                  "2026-07-28",
+                  "draft"
+                ]
+              }
+            },
+            "required": [
+              "protocol_revision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "header_spelling": {
+                "const": "Mcp-Session-Id"
+              },
+              "session_header_used_for_join": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "settlement_shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hop_id",
+        "kind",
+        "sequence",
+        "synthetic",
+        "rail",
+        "field_set",
+        "event_observed",
+        "values_included",
+        "http_header",
+        "public_fields"
+      ],
+      "properties": {
+        "hop_id": {
+          "type": "string",
+          "pattern": "^hop-[a-z0-9-]{1,40}$"
+        },
+        "kind": {
+          "const": "settlement_shape"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "synthetic": {
+          "const": true
+        },
+        "rail": {
+          "enum": [
+            "x402",
+            "stripe",
+            "none"
+          ]
+        },
+        "field_set": {
+          "enum": [
+            "settle_response",
+            "charge",
+            "payment_intent",
+            "empty"
+          ]
+        },
+        "event_observed": {
+          "const": false
+        },
+        "values_included": {
+          "const": false
+        },
+        "http_header": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "public_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "rail": {
+                "const": "x402"
+              }
+            },
+            "required": [
+              "rail"
+            ]
+          },
+          "then": {
+            "properties": {
+              "field_set": {
+                "const": "settle_response"
+              },
+              "http_header": {
+                "const": "PAYMENT-RESPONSE"
+              },
+              "public_fields": {
+                "const": [
+                  "success",
+                  "errorReason",
+                  "errorMessage",
+                  "payer",
+                  "transaction",
+                  "network",
+                  "amount",
+                  "extensions"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field_set": {
+                "const": "charge"
+              }
+            },
+            "required": [
+              "field_set"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rail": {
+                "const": "stripe"
+              },
+              "http_header": {
+                "type": "null"
+              },
+              "public_fields": {
+                "const": [
+                  "id",
+                  "object",
+                  "amount",
+                  "amount_captured",
+                  "amount_refunded",
+                  "currency",
+                  "captured",
+                  "paid",
+                  "status",
+                  "payment_intent",
+                  "receipt_email",
+                  "receipt_number",
+                  "receipt_url",
+                  "balance_transaction",
+                  "created"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field_set": {
+                "const": "payment_intent"
+              }
+            },
+            "required": [
+              "field_set"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rail": {
+                "const": "stripe"
+              },
+              "http_header": {
+                "type": "null"
+              },
+              "public_fields": {
+                "const": [
+                  "id",
+                  "object",
+                  "amount",
+                  "currency",
+                  "status",
+                  "latest_charge"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rail": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "rail"
+            ]
+          },
+          "then": {
+            "properties": {
+              "field_set": {
+                "const": "empty"
+              },
+              "http_header": {
+                "type": "null"
+              },
+              "public_fields": {
+                "const": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    "documented_enums": {
+      "play_response_values": {
+        "OK": 0,
+        "SERVICE_UNAVAILABLE": 1,
+        "FEATURE_NOT_SUPPORTED": 2,
+        "DEVELOPER_ERROR": 3,
+        "SERVICE_DISCONNECTED": -1
+      },
+      "stripe_charge_status": [
+        "succeeded",
+        "pending",
+        "failed"
+      ],
+      "stripe_payment_intent_status": [
+        "requires_payment_method",
+        "requires_confirmation",
+        "requires_action",
+        "processing",
+        "requires_capture",
+        "canceled",
+        "succeeded"
+      ]
+    }
+  }
+}

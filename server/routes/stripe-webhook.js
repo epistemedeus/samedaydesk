@@ -11,6 +11,7 @@ import {
   paidNeomorphicSellerRepairAttribution,
   sellerRepairCheckoutNotificationContext,
 } from "../lib/seller-repair-checkout.js";
+import { recordStripeSettlement } from "../lib/checkout-attribution.js";
 
 // Stripe-signed payment authority and bounded exact-link conversion attribution.
 // Mounted under /api/stripe → path /api/stripe/webhook.
@@ -32,6 +33,7 @@ export function createStripeWebhookRouter({
   neomorphicPaymentLinkId = configuredNeomorphicSellerConformancePaymentLinkId(),
   care,
   holdAccountOrder = holdAccountOrderFromCharge,
+  attributionLedger,
 } = {}) {
   const router = Router();
 
@@ -57,6 +59,10 @@ export function createStripeWebhookRouter({
     if (belongsToAnotherRun(event)) return res.json({ received: true, ignored: "another release run" });
 
     try {
+      recordStripeSettlement(event, req.headers, {
+        webhookVerified: true,
+        ...(attributionLedger ? { ledger: attributionLedger } : {}),
+      });
       if (care && await care.eventIsCare(event)) {
         return res.json({ received: true });
       }
@@ -81,14 +87,14 @@ export function createStripeWebhookRouter({
             publicTargetUrl,
             sessionId,
           } = sellerRepairCheckoutNotificationContext(session);
-          const customerEmailLine = customerEmail === "—"
+          const customerEmailLine = customerEmail === "-"
             ? ""
             : `<br>Customer email: ${escapeHtml(customerEmail)}`;
-          const publicTargetUrlLine = publicTargetUrl === "—"
+          const publicTargetUrlLine = publicTargetUrl === "-"
             ? ""
             : `<br>Public target URL: ${escapeHtml(publicTargetUrl)}`;
           await notify(
-            `Neomorphic seller repair checkout expired — ${amountDisplay}`,
+            `Neomorphic seller repair checkout expired - ${amountDisplay}`,
             `<p>An attributed Neomorphic seller-repair Checkout Session expired unpaid. This operator-only notice is conversion diagnosis, not proof of payment or fulfillment.</p>
              <p>Finding ID: ${escapeHtml(attribution.findingId)}<br>
              Checkout Session: ${escapeHtml(sessionId)}${customerEmailLine}${publicTargetUrlLine}<br>
@@ -97,7 +103,7 @@ export function createStripeWebhookRouter({
         }
       } else if (isPaidCheckoutSessionEvent(event)) {
         // Payment Link / hosted Checkout. If it carries a known uid we fulfill to that account;
-        // otherwise it's an operator instant-link sale — record + notify the admin.
+        // otherwise it's an operator instant-link sale. Record it and notify the admin.
         const session = event.data.object;
         const attribution = paidNeomorphicSellerRepairAttribution(
           event,
@@ -130,7 +136,7 @@ export function createStripeWebhookRouter({
               sessionId,
             } = sellerRepairCheckoutNotificationContext(session, intent);
             await notify(
-              `Neomorphic seller repair paid — ${amountDisplay}`,
+              `Neomorphic seller repair paid - ${amountDisplay}`,
               `<p>A paid Neomorphic fixed-scope seller-repair engagement completed without a linked account.</p>
                <p>Finding ID: ${escapeHtml(attribution.findingId)}<br>
                Checkout Session: ${escapeHtml(sessionId)}<br>
@@ -144,10 +150,10 @@ export function createStripeWebhookRouter({
             const { findingId, offerLabel, amountDisplay } =
               sellerRepairCheckoutNotificationContext(session, intent);
             await notify(
-              `Checkout completed — ${amountDisplay}`,
+              `Checkout completed - ${amountDisplay}`,
               `<p>A hosted Checkout completed without a linked account.</p>
                <p>Session: ${session.id}<br>
-               Email: ${session.customer_details?.email || "—"}<br>
+               Email: ${session.customer_details?.email || "-"}<br>
                Finding ID: ${findingId}<br>
                Offer label: ${offerLabel}<br>
                Amount: ${amountDisplay}</p>

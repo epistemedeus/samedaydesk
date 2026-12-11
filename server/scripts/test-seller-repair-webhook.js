@@ -121,7 +121,7 @@ async function createHarness(t, { neomorphicPaymentLinkId = CONFIGURED_LINK } = 
 
 function assertGenericNotificationOnly(calls) {
   assert.equal(calls.notify.length, 1);
-  assert.match(calls.notify[0].subject, /^Checkout completed — /);
+  assert.match(calls.notify[0].subject, /^Checkout completed - /);
   assert.match(calls.notify[0].html, /A hosted Checkout completed without a linked account/);
   assert.doesNotMatch(calls.notify[0].subject, /Neomorphic seller repair/);
   assert.doesNotMatch(calls.notify[0].html, /paid Neomorphic fixed-scope seller-repair engagement/);
@@ -150,7 +150,7 @@ test("Stripe webhook isolates exact Neomorphic abandonment from fulfillment", as
     assert.equal(calls.fulfill.length, 0);
     assert.equal(calls.notify.length, 1);
     const [{ subject, html }] = calls.notify;
-    assert.equal(subject, "Neomorphic seller repair checkout expired — $490.00");
+    assert.equal(subject, "Neomorphic seller repair checkout expired - $490.00");
     assert.match(html, /expired unpaid/);
     assert.match(html, new RegExp(`Finding ID: ${KNOWN_FINDING}`));
     assert.match(html, /Checkout Session: cs_fixture_expired/);
@@ -224,7 +224,7 @@ test("Stripe webhook admits only an exact paid Neomorphic seller-repair attribut
     assert.equal(calls.fulfill.length, 1);
     assert.equal(calls.notify.length, 1);
     const [{ subject, html }] = calls.notify;
-    assert.equal(subject, "Neomorphic seller repair paid — $490.00");
+    assert.equal(subject, "Neomorphic seller repair paid - $490.00");
     assert.match(html, new RegExp(`Finding ID: ${KNOWN_FINDING}`));
     assert.match(html, /Checkout Session: cs_fixture_paid/);
     assert.match(html, /PaymentIntent: pi_fixture_paid/);
@@ -259,7 +259,7 @@ test("Stripe webhook admits only an exact paid Neomorphic seller-repair attribut
     assert.equal(calls.notify.length, 1);
     assert.match(calls.notify[0].subject, /^Neomorphic seller repair paid/);
     assert.match(calls.notify[0].html, /Checkout Session: cs_paid_without_intent/);
-    assert.match(calls.notify[0].html, /PaymentIntent: —/);
+    assert.match(calls.notify[0].html, /PaymentIntent: -/);
   });
 
   const rejectedAttributions = [
@@ -347,7 +347,7 @@ test("Stripe webhook admits only an exact paid Neomorphic seller-repair attribut
     assert.equal(response.status, 200);
     assert.equal(calls.fulfill.length, 1);
     assert.equal(calls.notify.length, 1);
-    assert.equal(calls.notify[0].subject, "Checkout completed — $125.00");
+    assert.equal(calls.notify[0].subject, "Checkout completed - $125.00");
     assert.match(calls.notify[0].html, /Session: cs_generic/);
     assert.match(calls.notify[0].html, /Email: generic@example\.test/);
     assert.match(calls.notify[0].html, /Offer label: Operator-scoped work/);

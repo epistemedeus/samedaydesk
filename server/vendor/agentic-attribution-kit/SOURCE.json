@@ -1,0 +1,11 @@
+{
+  "package": "agentic-attribution-kit",
+  "repository": "epistemedeus/x402-data-gateway-skills",
+  "commit": "f5ec2928f6be6ec77ab8d50e3d1c3ae6cf33cbc7",
+  "license": "MIT",
+  "files": [
+    "agentic-attribution.mjs",
+    "schema/agentic-attribution-journey.schema.json",
+    "LICENSE"
+  ]
+}

@@ -1,4 +1,4 @@
-// SameDayDesk — single Express process.
+// SameDayDesk. Single Express process.
 // Serves /api/* and (in production) the built Vite SPA from client/dist.
 // Load-bearing order: RAW body for webhooks BEFORE express.json(); exact SPA route
 // shells before static; history fallback last.
@@ -23,6 +23,7 @@ import pulseRouter from "./routes/pulse.js";
 import mcpRouter from "./routes/mcp.js";
 import funnelEvidenceRouter, { funnelEvidenceParser, funnelEvidenceBodyError } from "./routes/funnel-evidence.js";
 import { mcpHeaders, mcpJsonParser, mcpBodyError } from "./lib/mcp-http.js";
+import { attributionMiddleware } from "./lib/checkout-attribution.js";
 import { observeCallerErrorResponse, recordMalformedHttpBody } from "./lib/caller-errors/samedaydesk.mjs";
 import agentReadinessRouter from "./routes/agent-readiness.js";
 import { apexAgentCard } from "./lib/apex-agent-card.js";
@@ -166,6 +167,7 @@ app.use("/mcp", mcpJsonParser, mcpBodyError);
 app.use("/api/funnel-evidence", funnelEvidenceParser, funnelEvidenceBodyError);
 // Everything else parses JSON normally. Already-read MCP/raw bodies are skipped.
 app.use(express.json({ limit: "1mb" }));
+app.use(attributionMiddleware);
 app.use(recordMalformedHttpBody);
 
 // 2b) In-memory, no-PII traffic analytics (records page/content GETs). Must run

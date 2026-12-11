@@ -5,6 +5,8 @@ import { pulseMiddleware } from "./pulse.js";
 import { recordCallerError } from "./caller-errors/samedaydesk.mjs";
 
 export function mcpHeaders(req, res, next) {
+  // The canonical server card is a declaration, not an MCP JSON-RPC call.
+  if (req.path === "/server-card") return next();
   res.set({
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",

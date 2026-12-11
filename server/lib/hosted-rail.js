@@ -6,6 +6,7 @@ import { getOffer } from "../pricing.js";
 import { buildSellerRepairCheckoutSessionParams, isValidSellerRepairFindingId, SELLER_CONTRACT_REPAIR_SLUG } from "./seller-repair-checkout.js";
 import { projectRailChange } from "./order-rail-state.js";
 import { recordRailEvent } from "./care-usdc.js";
+import { sealCheckoutSession } from "./checkout-attribution.js";
 
 const conflict = () => new CareError(409,"Check the payment already attached to this order.");
 const base = "https://agents.samedaydesk.com/order-payments/sds/";
@@ -44,8 +45,9 @@ export function hostedOrderRail(txn,table) {
     const params=buildSellerRepairCheckoutSessionParams(findingId,offer,origin);
     params.metadata.sds_hosted_order=order;
     params.payment_intent_data.metadata.sds_hosted_order=order;
+    const sealed=sealCheckoutSession(params,{channel:"hosted_order"});
     const session=row.session_id ? await stripe.checkout.sessions.retrieve(row.session_id) :
-      await stripe.checkout.sessions.create(params,{idempotencyKey:"sds-hosted/"+order});
+      await stripe.checkout.sessions.create(sealed,{idempotencyKey:"sds-hosted/"+order});
     if(!providerId(session,"cs") || session.livemode!==live || session.metadata?.sds_hosted_order!==order || session.amount_total!==offer.amount ||
         session.currency!=="usd" || session.status!=="open" || !session.url) throw conflict();
     const url=new URL(session.url);

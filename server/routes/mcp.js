@@ -1,6 +1,6 @@
-// Remote (Streamable HTTP) MCP server. Lets web/remote MCP clients — ChatGPT
+// Remote (Streamable HTTP) MCP server. Lets web/remote MCP clients (ChatGPT
 // connectors, Claude.ai custom connectors, and any client that supports a remote
-// MCP URL — use the AI-readiness checker over HTTPS at https://samedaydesk.com/mcp
+// MCP URL) use the AI-readiness checker over HTTPS at https://samedaydesk.com/mcp
 // (no install). Reuses runCheck() from tools.js. Stateless + CORS-enabled.
 //
 // Also exposes a PAID tool (generate_complete_fix_pack) redeemed inline with a
@@ -8,7 +8,7 @@
 // Pack from inside their AI client. The purchase happens at the Payment Link
 // (standard Stripe); this just validates + delivers, with a graceful fallback.
 // License authority is a bearer checkout-session id bound to the merchant Fix Pack
-// Payment Link / product — not an amount-only threshold and not a customer login.
+// Payment Link / product, not an amount-only threshold and not a customer login.
 import { parseLegacyLicense } from "../lib/legacy-order.js";
 import { Router } from "express";
 import { recordMcpProduced } from "../lib/pulse.js";
@@ -18,6 +18,7 @@ import {
   protocolHeaderValue, isInitializationRequest, unsupportedProtocolMessage,
 } from "../lib/mcp-admission.js";
 import { mcpHeaders } from "../lib/mcp-http.js";
+import { mcpServerCardRoute } from "../lib/mcp-server-card-route.js";
 import { runCheck } from "./tools.js";
 import {
   browseTaskMarketTasks,
@@ -213,7 +214,7 @@ async function handle(msg, ctx = {}) {
           const pack = await generateCompleteFixPack(url);
           return okMsg(id, { content: [{ type: "text", text: `✅ Verified. Your complete AI-Readiness Fix Pack:\n\n${pack}` }] });
         } catch (e) {
-          // Payment is valid but generation failed — never lose a paid order.
+          // Payment is valid but generation failed. Never lose a paid order.
           return refused("tool_error", okMsg(id, { content: [{ type: "text", text: `Your payment is verified, but auto-generation hit an error (${e.message}). Email contact@samedaydesk.com with your url (${url}) and license and we'll deliver your Fix Pack right away.` }], isError: true }));
         }
       }
@@ -231,9 +232,12 @@ async function handle(msg, ctx = {}) {
 }
 
 router.use(mcpHeaders);
+router.options("/server-card", mcpServerCardRoute);
+router.head("/server-card", mcpServerCardRoute);
+router.get("/server-card", mcpServerCardRoute);
 
-// GET /mcp?cs=<session> is where Stripe redirects after a Fix Pack purchase —
-// show the buyer their license code + how to redeem it.
+// GET /mcp?cs=<session> is where Stripe redirects after a Fix Pack purchase.
+// Show the buyer their license code and how to redeem it.
 router.get("/", (req, res) => {
   const cs = String(req.query.cs || "").trim();
   if (cs) {
