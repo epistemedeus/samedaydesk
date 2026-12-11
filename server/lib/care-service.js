@@ -10,6 +10,7 @@ import { releaseRunOf } from "./release-run.js";
 import { recordJourney } from "./journey-events.js";
 import { recordCommerceJourney } from "./commerce-journey.js";
 import { getOffer } from "../pricing.js";
+import { sealCheckoutSession } from "./checkout-attribution.js";
 
 const HOUR = 3600_000;
 const email = (value) => typeof value === "string" && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value : null;
@@ -68,7 +69,7 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
       paymentId: payment, subscriptionId: subscription, email: buyer, at: now() });
   }
 
-  async function start(offerKey, id, journeySession = null) {
+  async function start(offerKey, id, journeySession = null, source = null) {
     if (typeof offerKey !== "string" || !Object.hasOwn(CARE_OFFERS, offerKey) || !isOrderId(id)) {
       throw new CareError(400, "Choose a service and start a new checkout.");
     }
@@ -84,7 +85,9 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
     }
     const session = checkedSession(order, order.session_id
       ? await stripe.checkout.sessions.retrieve(order.session_id)
-      : await stripe.checkout.sessions.create(checkoutArgs(order, secret, releaseRun), { idempotencyKey: `sameday-care/${id}` }));
+      : await stripe.checkout.sessions.create(sealCheckoutSession(checkoutArgs(order, secret, releaseRun), {
+        channel: "care", headers: source?.headers, body: source?.body,
+      }), { idempotencyKey: `sameday-care/${id}` }));
     await store.bindSession({ id, sessionId: session.id });
     await recordCommerceJourney("checkout_started", { key: session.id, orderId: id,
       sessionId: order.journey_session || id, live });

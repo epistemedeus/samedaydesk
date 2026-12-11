@@ -17,6 +17,7 @@ const { createSdsApp } = await import("../app.js");
 const { pulseSnapshot, flushPulseSnapshot } = await import("../lib/pulse.js");
 const { fixPackLicenseDeps, FIXPACK_MCP_BUY_URL, clearPaymentLinkUrlCache } = await import("../lib/fixpack-license.js");
 const { MCP_TOOL_NAMES } = await import("../lib/mcp-tool-inventory.js");
+const { mcpTools } = await import("../lib/first-use-usdc.js");
 const { SUPPORTED_PROTOCOL_VERSIONS, admitMcpBody, mcpAdmissionForRequest } = await import("../lib/mcp-admission.js");
 const { planToolArguments } = await import("../lib/apex-declarations.js");
 const { stripe } = await import("../lib/stripe.js");
@@ -214,7 +215,8 @@ test("initialize cannot exempt unrelated or invalid messages from version valida
     assert.equal(initialized.status, 200);
     assert.equal(initialized.json.result.protocolVersion, version);
     const listed = await request({ body: { jsonrpc: "2.0", id: "list", method: "tools/list" }, headers: { "mcp-protocol-version": version } });
-    assert.deepEqual(listed.json.result.tools.map(tool => tool.name), [...MCP_TOOL_NAMES]);
+    assert.deepEqual(listed.json.result.tools.map(tool => tool.name), mcpTools().map((tool) => tool.name));
+    assert.deepEqual(mcpTools().map((tool) => tool.name).slice(0, MCP_TOOL_NAMES.length), [...MCP_TOOL_NAMES]);
   }
   assert.equal(counts().licenseReads, before.licenseReads);
 });

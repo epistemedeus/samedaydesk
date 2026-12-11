@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSdsApp } from "../../../server/app.js";
-import { MCP_TOOL_NAMES } from "../../../server/lib/mcp-tool-inventory.js";
+import { mcpTools } from "../../../server/lib/first-use-usdc.js";
 import { PublicHostError, fetchBounded } from "./bounded-fetch.mjs";
 import { checkerRoot, runPublicAdapter } from "./public-adapter.mjs";
 import { catalogDocument, catalogText } from "./task-catalog.mjs";
@@ -334,7 +334,7 @@ export async function retestEra(origin) {
     initialize: observed.initialize.httpStatus === 200 && observed.initialize.protocolVersion === "2025-11-25",
     batch: batch.status === 400 && batch.json?.error?.code === -32000 && batch.json?.result === undefined,
     methodNotFound: method.status === 200 && method.json?.error?.code === -32601,
-    toolsPresent: listed.status === 200 && names.length === MCP_TOOL_NAMES.length && MCP_TOOL_NAMES.every((name) => names.includes(name)),
+    toolsPresent: listed.status === 200 && names.length === mcpTools().length && mcpTools().every((tool) => names.includes(tool.name)),
     toolsCallSupported: callOk(callSupported) && callOk(callOlder) && callOk(callMissing),
     toolsCallUnsupported: callBad.status === 400 && callBad.json?.error?.code === -32000 && callBad.json?.result === undefined,
   };

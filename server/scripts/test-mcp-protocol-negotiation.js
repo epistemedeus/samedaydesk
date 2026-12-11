@@ -13,6 +13,7 @@ import mcpRouter, {
   unsupportedProtocolMessage,
 } from "../routes/mcp.js";
 import { MCP_TOOL_NAMES } from "../lib/mcp-tool-inventory.js";
+import { wave4McpTools } from "../lib/wave4-mcp-tools.js";
 
 const LATEST_PROTOCOL = "2025-11-25";
 const APEX_SERVER_INFO = { name: "samedaydesk-agent-tools", version: "1.2.0" };
@@ -24,8 +25,11 @@ const EXPECTED_ANNOTATIONS = {
   browse_taskmarket_tasks: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
   track_taskmarket_task: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
   project_funnel_evidence: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  estimate_wire_repair: { readOnlyHint: true, destructiveHint: false },
+  preview_gpt_migration_plan: { readOnlyHint: true, destructiveHint: false },
 };
 const EXPECTED_TOOL_NAMES = [...MCP_TOOL_NAMES];
+const LIVE_TOOL_NAMES = [...EXPECTED_TOOL_NAMES, "estimate_wire_repair", "preview_gpt_migration_plan"];
 // The existing apex contract stays bound around the two approved opt-in Commons fields.
 const FROZEN_TOOL_CONTRACT_SHA256 = "885e92eefc353527258390dcac5d0ebc4d9d75777e14cf6ce12c28d35ceb8b0a";
 const FROZEN_TOOLS_BLOCK_SHA256 = "9739a9bee986ea24342820b2de97e296a423fd07c11d65502605bdaf8c220719";
@@ -44,6 +48,10 @@ function extractBlock(src, startMarker, endMarker) {
   assert.ok(start >= 0, `missing start marker ${startMarker}`);
   assert.ok(end > start, `missing end marker ${endMarker}`);
   return src.slice(start, end);
+}
+
+function liveTools() {
+  return [...toolsFromSource(), ...wave4McpTools()];
 }
 
 function toolsFromSource() {
@@ -235,7 +243,7 @@ test("a 2024-11-05-only client still lists the apex inventory after initialize",
   const { response, json } = await postMcp(rpcPayload("tools/list", {}, 12));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
-  assert.deepEqual(json.result.tools.map((tool) => tool.name), EXPECTED_TOOL_NAMES);
+  assert.deepEqual(json.result.tools.map((tool) => tool.name), LIVE_TOOL_NAMES);
 });
 
 test("tools/list exposes annotations on every apex tool", async () => {
@@ -244,8 +252,8 @@ test("tools/list exposes annotations on every apex tool", async () => {
   assert.equal(json.id, 7);
   assert.equal(json.error, undefined);
   const listed = json.result.tools;
-  assert.deepEqual(listed.map((tool) => tool.name), EXPECTED_TOOL_NAMES);
-  assert.deepEqual(listed, toolsFromSource(MCP_SOURCE));
+  assert.deepEqual(listed.map((tool) => tool.name), LIVE_TOOL_NAMES);
+  assert.deepEqual(listed, liveTools());
   assert.equal(JSON.stringify(json).includes("tools/call"), false);
   for (const tool of listed) {
     assert.match(tool.title, /^[A-Z][A-Za-z ]+$/);
@@ -338,7 +346,7 @@ test("canonical MCP-Protocol-Version lists tools", async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
   assert.equal(json.error, undefined);
-  assert.deepEqual(json.result.tools.map((tool) => tool.name), EXPECTED_TOOL_NAMES);
+  assert.deepEqual(json.result.tools.map((tool) => tool.name), LIVE_TOOL_NAMES);
 });
 
 test("a missing MCP-Protocol-Version stays compatible with the readiness probe", async () => {
@@ -350,7 +358,7 @@ test("a missing MCP-Protocol-Version stays compatible with the readiness probe",
   const json = await response.json();
   assert.equal(response.status, 200);
   assert.equal(json.error, undefined);
-  assert.deepEqual(json.result.tools.map((tool) => tool.name), EXPECTED_TOOL_NAMES);
+  assert.deepEqual(json.result.tools.map((tool) => tool.name), LIVE_TOOL_NAMES);
 });
 
 test("seeded unsupported MCP-Protocol-Version is HTTP 400 and not a tool result", async () => {
@@ -474,7 +482,7 @@ test("GET /mcp stays a public read when the protocol header is unsupported", asy
   const text = await response.text();
   assert.equal(response.status, 200);
   assert.match(text, /samedaydesk agent tools MCP server/);
-  assert.match(text, new RegExp(`Tools \\(${EXPECTED_TOOL_NAMES.length}\\): ${EXPECTED_TOOL_NAMES.join(", ")}`));
+  assert.match(text, new RegExp(`Tools \\(${LIVE_TOOL_NAMES.length}\\): ${LIVE_TOOL_NAMES.join(", ")}`));
   assert.match(text, /project_funnel_evidence/);
   assert.match(text, /Next: POST JSON-RPC initialize, then tools\/list/);
 });

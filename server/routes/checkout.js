@@ -7,6 +7,7 @@ import { requireAuth, requireVerifiedEmail } from "../middleware/auth.js";
 import { stripe, isStripeConfigured } from "../lib/stripe.js";
 import { fulfillFromIntent } from "../lib/fulfill.js";
 import { createSellerRepairCheckoutSession, isValidSellerRepairFindingId } from "../lib/seller-repair-checkout.js";
+import { assertCheckoutRequest } from "../lib/checkout-attribution.js";
 import { createOfferPaymentIntent, preparePaymentIntake } from "../lib/payment-attempt.js";
 import { recordCommerceJourney } from "../lib/commerce-journey.js";
 import { AGENT_FIRST_USE_REPORT, CURRENCY, firstUseCheckoutEnabled, getOffer } from "../pricing.js";
@@ -80,7 +81,7 @@ router.post("/seller-conformance/order", async (req,res) => {
   } catch { return res.status(503).json({error:"Check this report order before continuing payment."}); }
 });
 
-// Server-authoritative PaymentIntent. The client sends an offer SLUG only — the amount is
+// Server-authoritative PaymentIntent. The client sends an offer SLUG only. The amount is
 // computed here and stamped into metadata, which fulfillment reads back (never the client).
 // Duplicate creates for the same server-owned payment_attempt_id reuse one Stripe idempotency key.
 router.post("/create-payment-intent", requireAuth, requireVerifiedEmail, async (req, res) => {
@@ -176,6 +177,7 @@ router.post("/verify", requireAuth, requireVerifiedEmail, async (req, res) => {
 router.post("/seller-repair-session", async (req, res) => {
   const findingId = req.body?.finding_id;
   try {
+    assertCheckoutRequest({ channel: "seller_repair", headers: req.headers, body: req.body });
     if (req.body?.order || req.body?.method === "base_usdc") {
       const care = req.app.get("sdsCare");
       if (!care) return res.sendStatus(503);
@@ -183,7 +185,7 @@ router.post("/seller-repair-session", async (req, res) => {
         method:req.body.method === "base_usdc" ? "usdc" : (!req.body.method || req.body.method === "card") ? "stripe" : null }));
     }
     if (!isStripeConfigured()) return res.status(503).json({ error: "Payments not configured" });
-    const result = await createSellerRepairCheckoutSession(findingId);
+    const result = await createSellerRepairCheckoutSession(findingId, { headers: req.headers, body: req.body });
     if (!result.ok) return res.status(result.status).json({ error: result.error });
     return res.json({ url: result.url });
   } catch (e) {

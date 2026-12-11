@@ -26,7 +26,7 @@ import {
   planToolArguments,
   planToolResult,
 } from "../lib/apex-declarations.js";
-import { TOOLS } from "../routes/mcp.js";
+import { mcpTools } from "../lib/first-use-usdc.js";
 
 const COMMONS_DISCOVERY_LINK = /\[Neomorphic Commons\]\(https:\/\/neomorphic\.io\/commons\/index\.md\)/g;
 
@@ -211,7 +211,7 @@ test("discovery documents are acquired over HTTP and a free tool returns a usefu
   const reuseLlms = (await request(port, { path: "/llms.txt" })).body;
   assert.ok(reuseLlms.includes(reuse.runner.alternateArchive));
   assert.ok(reuseLlms.includes(reuse.apply));
-  assertMachineDeclarationContract(openapi, skillResponse.body, catalog, TOOLS);
+  assertMachineDeclarationContract(openapi, skillResponse.body, catalog, mcpTools());
   const acquisition = {
     source: "server/lib/apex-declarations.js",
     responses: {
@@ -265,9 +265,9 @@ test("discovery documents are acquired over HTTP and a free tool returns a usefu
 
   const mutated = structuredClone(openapi);
   mutated["x-mcp-tools"][0].inputSchema = { type: "object", properties: { url: { type: "number" } }, required: ["url"] };
-  const drift = machineDeclarationProblems(mutated, skillResponse.body, catalog, TOOLS);
+  const drift = machineDeclarationProblems(mutated, skillResponse.body, catalog, mcpTools());
   assert.ok(drift.some((problem) => problem.includes("drifted")));
-  assert.throws(() => assertMachineDeclarationContract(mutated, skillResponse.body, catalog, TOOLS));
+  assert.throws(() => assertMachineDeclarationContract(mutated, skillResponse.body, catalog, mcpTools()));
 
   const correspondence = await request(port, { path: "/api/correspondence/healthz" });
   assert.deepEqual(correspondence.json, { ok: false, enabled: false, reason: "unconfigured" });

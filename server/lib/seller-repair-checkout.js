@@ -1,6 +1,7 @@
 // Unauthenticated hosted Checkout for the fixed seller-contract-repair offer.
 // Finding IDs are bounded to the public brief catalog; amount and label are server-owned.
 import { CHECKOUT_BRANDING } from "./care-contract.js";
+import { sealCheckoutSession } from "./checkout-attribution.js";
 import { stripe } from "./stripe.js";
 import { getOffer, CURRENCY } from "../pricing.js";
 import { sellerRepairFindingIds } from "./pulse.js";
@@ -19,6 +20,7 @@ const PAID_CHECKOUT_SESSION_EVENTS = new Set([
 ]);
 
 const ALLOWED_FINDING_IDS = new Set(sellerRepairFindingIds);
+const MISSING = "-";
 
 export function isValidSellerRepairFindingId(findingId) {
   return typeof findingId === "string"
@@ -73,16 +75,16 @@ export function sellerRepairCheckoutNotificationContext(session, intent = {}) {
   const sessionMeta = session.metadata || {};
   const intentMeta = intent.metadata || {};
   return {
-    findingId: sessionMeta.finding_id || intentMeta.finding_id || "—",
-    offerLabel: sessionMeta.label || intentMeta.label || "—",
+    findingId: sessionMeta.finding_id || intentMeta.finding_id || MISSING,
+    offerLabel: sessionMeta.label || intentMeta.label || MISSING,
     amountDisplay: session.amount_total
       ? `$${(session.amount_total / 100).toFixed(2)}`
-      : "—",
-    sessionId: session.id || "—",
-    paymentIntentId: intent.id || session.payment_intent || "—",
+      : MISSING,
+    sessionId: session.id || MISSING,
+    paymentIntentId: intent.id || session.payment_intent || MISSING,
     customerEmail:
-      session.customer_details?.email || session.customer_email || intent.receipt_email || "—",
-    publicTargetUrl: sellerRepairPublicTargetUrl(session, intent) || "—",
+      session.customer_details?.email || session.customer_email || intent.receipt_email || MISSING,
+    publicTargetUrl: sellerRepairPublicTargetUrl(session, intent) || MISSING,
   };
 }
 
@@ -148,7 +150,7 @@ export function expiredNeomorphicSellerRepairAttribution(
   return isValidSellerRepairFindingId(findingId) ? { findingId } : null;
 }
 
-export async function createSellerRepairCheckoutSession(findingId) {
+export async function createSellerRepairCheckoutSession(findingId, source = {}) {
   if (!isValidSellerRepairFindingId(findingId)) {
     return { ok: false, status: 400, error: "Invalid finding ID" };
   }
@@ -158,7 +160,9 @@ export async function createSellerRepairCheckoutSession(findingId) {
     return { ok: false, status: 500, error: "Offer not configured" };
   }
 
-  const params = buildSellerRepairCheckoutSessionParams(findingId, offer, publicBaseUrl());
+  const params = sealCheckoutSession(buildSellerRepairCheckoutSessionParams(findingId, offer, publicBaseUrl()), {
+    channel: "seller_repair", headers: source.headers, body: source.body,
+  });
   const session = await stripe.checkout.sessions.create(params);
   if (!session?.url) {
     return { ok: false, status: 502, error: "Could not start checkout" };

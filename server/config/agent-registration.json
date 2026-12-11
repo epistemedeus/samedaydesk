@@ -1,6 +1,7 @@
 {
   "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
   "name": "SameDayDesk",
+  "contact": "contact@samedaydesk.com",
   "description": "Check whether agents can use your site with SameDayDesk MCP. Find machine-paid actions and their prices in the Gateway OpenAPI and x402 manifest.",
   "services": [
     {
@@ -12,12 +13,24 @@
       "endpoint": "https://samedaydesk.com/mcp"
     },
     {
-      "name": "A2A",
-      "endpoint": "https://agents.samedaydesk.com/.well-known/agent-card.json"
+      "name": "MCP server card",
+      "endpoint": "https://samedaydesk.com/mcp/server-card"
+    },
+    {
+      "name": "AI catalog",
+      "endpoint": "https://samedaydesk.com/.well-known/ai-catalog.json"
     },
     {
       "name": "OpenAPI",
-      "endpoint": "https://agents.samedaydesk.com/openapi.json"
+      "endpoint": "https://samedaydesk.com/openapi.json"
+    },
+    {
+      "name": "Wire repair",
+      "endpoint": "https://samedaydesk.com/discovery/wire-repair-catalog.json"
+    },
+    {
+      "name": "A2A",
+      "endpoint": "https://agents.samedaydesk.com/.well-known/agent-card.json"
     },
     {
       "name": "x402",
@@ -26,6 +39,10 @@
     {
       "name": "MPP",
       "endpoint": "https://agents.samedaydesk.com/mpp-openapi.json"
+    },
+    {
+      "name": "Gateway OpenAPI",
+      "endpoint": "https://agents.samedaydesk.com/openapi.json"
     }
   ],
   "registrations": [

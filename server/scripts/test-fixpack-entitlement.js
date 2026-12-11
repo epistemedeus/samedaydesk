@@ -304,8 +304,8 @@ test("MCP route still lists free readiness and TaskMarket tools", async () => {
   });
   const json = await response.json();
   const names = json.result.tools.map((tool) => tool.name);
-  const { MCP_TOOL_NAMES } = await import("../lib/mcp-tool-inventory.js");
-  assert.deepEqual(names, [...MCP_TOOL_NAMES]);
+  const { mcpTools } = await import("../lib/first-use-usdc.js");
+  assert.deepEqual(names, mcpTools().map((tool) => tool.name));
   assert.equal(names.includes("check_agent_readiness"), true);
   assert.equal(names.includes("check_ai_readiness"), true);
 });

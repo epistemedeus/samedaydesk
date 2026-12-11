@@ -1,6 +1,8 @@
 // Apex machine declarations. Generated from the mounted MCP inventory and the
 // HTTP routes this process actually serves. Paid gateway documents stay on
 // agents.samedaydesk.com; canonical links do not establish availability.
+import { createHash } from "node:crypto";
+import { keccak256 } from "./keccak256.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gatewayAvailability, gatewayGuideBlock } from "./paid-gateway-availability.js";
@@ -9,10 +11,17 @@ import { FOR_AGENTS_CRAWLER_HTML } from "../../client/src/data/machineEntry.mjs"
 import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery, queryKeyDiscoveryMarkdown } from "./query-key-discovery.mjs";
 import { indexWithStartGuide, offersForApp, START_GUIDE_LINK, START_GUIDE_PATH, startGuideMarkdown, withDiscoveryOffers } from "./start-guide.js";
+import { AI_CATALOG_MEDIA, apexAiCatalog } from "./ai-catalog.js";
 import {
-  AGENT_REGISTRATION_PATH, AUTH_GUIDE_PATHS, BILLING_GUIDE_PATHS, DECLARATION_FETCH_PATHS,
-  MCP_REGISTRY_ALIAS_PATH, MCP_REGISTRY_PATHS, MCP_SERVER_CARD_PATH,
+  AGENT_REGISTRATION_PATH, AI_CATALOG_PATH, AUTH_GUIDE_PATHS, BILLING_GUIDE_PATHS, DECLARATION_FETCH_PATHS,
+  GPT_MIGRATION_JSONLD_PATH, MCP_CANONICAL_SERVER_CARD_PATH, MCP_REGISTRY_ALIAS_PATH, MCP_REGISTRY_PATHS, MCP_SERVER_CARD_PATH,
+  WIRE_REPAIR_CATALOG_PATH,
 } from "./declaration-paths.js";
+import {
+  GPT_MIGRATION_MEDIA, gptMigrationDocument, gptMigrationJsonLd, gptMigrationMarkdown, gptMigrationSummary,
+} from "./gpt-migration-catalog.js";
+import { WIRE_REPAIR_MEDIA, wireRepairCatalogDocument } from "./wire-repair-catalog.js";
+import { registerMcpServerCard } from "./mcp-server-card-route.js";
 import { DOCUMENTATION_READINESS_FORMAT, DOCUMENTATION_READINESS_SCHEMA } from "./agent-readiness/documentation.js";
 import {
   AGENT_READINESS_RATE_LIMIT_DEFAULT,
@@ -141,6 +150,20 @@ const TOOL_AUTHORITY = Object.freeze({
     network: "none",
     http: "POST /api/funnel-evidence",
     note: "Projects a caller-supplied packet. This call does not fetch, store, or spend.",
+  },
+  estimate_wire_repair: {
+    tier: "free",
+    executesPayment: false,
+    network: "none",
+    http: "GET /discovery/wire-repair-catalog.json",
+    note: "Returns a published repair, a checklist, and the checkout link.",
+  },
+  preview_gpt_migration_plan: {
+    tier: "free",
+    executesPayment: false,
+    network: "none",
+    http: "GET /discovery/gpt-migration.jsonld",
+    note: "Returns the migration checklist, the command npx gpt-action-to-mcp, and the 349 USD server.",
   },
 });
 
@@ -570,6 +593,42 @@ function apexPaths(catalog, skillMarkdown) {
           content: { [SERVER_CARD_MEDIA]: { schema: { type: "object" }, example: apexMcpServerCard() } } } },
       }),
     },
+    [MCP_CANONICAL_SERVER_CARD_PATH]: {
+      get: operation({
+        operationId: "getCanonicalMcpServerCard",
+        summary: "Canonical MCP server card",
+        description: "SEP-2127 server card for the apex MCP endpoint. The JSON body matches the legacy server card.",
+        responses: { "200": { description: "MCP server card.",
+          content: { [SERVER_CARD_MEDIA]: { schema: { type: "object" }, example: apexMcpServerCard() } } } },
+      }),
+    },
+    [AI_CATALOG_PATH]: {
+      get: operation({
+        operationId: "getAiCatalog",
+        summary: "SEP-2127 AI catalog",
+        description: "Lists the apex MCP server card and the machine files on this host.",
+        responses: { "200": { description: "AI catalog.",
+          content: { [AI_CATALOG_MEDIA]: { schema: { type: "object", required: ["specVersion", "entries"] }, example: apexAiCatalog() } } } },
+      }),
+    },
+    [GPT_MIGRATION_JSONLD_PATH]: {
+      get: operation({
+        operationId: "getGptMigrationJsonLd",
+        summary: "Custom GPT action replacement offers",
+        description: gptMigrationSummary(),
+        responses: { "200": { description: "Schema.org Service and Offer data.",
+          content: { [GPT_MIGRATION_MEDIA]: { schema: { type: "object" }, example: gptMigrationJsonLd() } } } },
+      }),
+    },
+    [WIRE_REPAIR_CATALOG_PATH]: {
+      get: operation({
+        operationId: "getWireRepairCatalog",
+        summary: "Wire repair prices and proof checks",
+        description: "Maps wire failures and Custom GPT migration warnings to the published SameDayDesk repairs.",
+        responses: { "200": { description: "Wire repair catalog.",
+          content: { [WIRE_REPAIR_MEDIA]: { schema: { type: "object" }, example: wireRepairCatalogDocument() } } } },
+      }),
+    },
     ...Object.fromEntries(MCP_REGISTRY_PATHS.map((route, index) => [route, {
       get: operation({
         operationId: index === 0 ? "getMcpRegistryDescriptor" : "getMcpRegistryDescriptorAlias",
@@ -705,6 +764,9 @@ export function apexApiCatalog(env = process.env) {
     ...(publicAcceptedWork(env) ? [{ rel: "describedby", href: QUERY_KEY_CONSUMER.acceptedWork, type: "application/json", title: "Accepted work" }] : []),
     { rel: "service-meta", href: `${APEX_ORIGIN}/.well-known/agent-card.json`, type: "application/json", title: "Apex agent card" },
     { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_SERVER_CARD_PATH}`, type: SERVER_CARD_MEDIA, title: "Apex MCP server card" },
+    { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_CANONICAL_SERVER_CARD_PATH}`, type: SERVER_CARD_MEDIA, title: "Canonical MCP server card" },
+    { rel: "service-desc", href: `${APEX_ORIGIN}${AI_CATALOG_PATH}`, type: AI_CATALOG_MEDIA, title: "AI catalog" },
+    { rel: "describedby", href: `${APEX_ORIGIN}${GPT_MIGRATION_JSONLD_PATH}`, type: GPT_MIGRATION_MEDIA, title: "Custom GPT action replacement" },
     { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_REGISTRY_PATHS[0]}`, type: "application/json", title: "Apex MCP registry descriptor" },
     { rel: "status", href: `${APEX_ORIGIN}/mcp`, type: "text/plain", title: "Apex MCP" },
     { rel: "status", href: `${APEX_ORIGIN}/api/health`, type: "application/json", title: "Apex health" },
@@ -920,7 +982,7 @@ export function apexSkillMarkdown(offers = []) {
   );
   if (gatewayAvailability().callable) for (const link of PAID_GATEWAY_LINKS) lines.push(`- ${link.title}: ${link.href}`);
   lines.push("");
-  return withDiscoveryOffers(lines.join("\n"), offers);
+  return `${withDiscoveryOffers(lines.join("\n"), offers).trimEnd()}\n\n${gptMigrationMarkdown(offers)}`;
 }
 
 export function apexOpenApiDocument(env = process.env) {
@@ -936,6 +998,7 @@ export function apexOpenApiDocument(env = process.env) {
         `Start with GET ${APEX_ORIGIN}/api/tools/ai-readiness?url=https://example.com or call check_ai_readiness through MCP.`,
         `Choose a fixed-price build at ${APEX_ORIGIN}/llms.txt. For web data priced per call in USDC, use ${PAID_ORIGIN}/llms.txt.`,
         "GET routes also answer HEAD with the same headers and an empty body. Declaration routes answer OPTIONS with CORS.",
+        gptMigrationSummary(),
       ].join(" "),
     },
     servers: [{ url: APEX_ORIGIN, description: "Apex free tools" }],
@@ -988,6 +1051,7 @@ export function apexOpenApiDocument(env = process.env) {
       note: "When available, gateway documents own current terms. Canonical links and historical launches do not establish availability.",
     },
     "x-query-key-caller": queryKeyDiscovery(env),
+    "x-gpt-migration": gptMigrationDocument(),
   };
 }
 
@@ -1118,31 +1182,74 @@ const DECLARATION_TYPES = Object.freeze({
   "/.well-known/api-catalog": 'application/linkset+json; charset=utf-8; profile="https://www.rfc-editor.org/info/rfc9727"',
   [AGENT_REGISTRATION_PATH]: "application/json; charset=utf-8",
   [MCP_SERVER_CARD_PATH]: SERVER_CARD_MEDIA + "; charset=utf-8",
+  [MCP_CANONICAL_SERVER_CARD_PATH]: SERVER_CARD_MEDIA + "; charset=utf-8",
+  [AI_CATALOG_PATH]: AI_CATALOG_MEDIA + "; charset=utf-8",
+  [GPT_MIGRATION_JSONLD_PATH]: GPT_MIGRATION_MEDIA + "; charset=utf-8",
+  [WIRE_REPAIR_CATALOG_PATH]: WIRE_REPAIR_MEDIA + "; charset=utf-8",
   ...Object.fromEntries(registryReadPaths.map(route => [route, "application/json; charset=utf-8"])),
 });
+
+const DECLARATION_ALLOW_HEADERS = "Accept, Content-Type, If-None-Match";
 
 function sendPreflight(res) {
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-  res.set("Access-Control-Allow-Headers", "Accept, Content-Type");
+  res.set("Access-Control-Allow-Headers", DECLARATION_ALLOW_HEADERS);
   res.set("Access-Control-Max-Age", "600");
   res.set("Link", '</.well-known/api-catalog>; rel="api-catalog"');
   res.sendStatus(204);
 }
 
-function sendDeclaration(req, res, body, contentType) {
+const ETAG_MEDIA = new Set(["application/mcp-server-card+json", "application/ai-catalog+json"]);
+const ETAG_PATHS = new Set([AGENT_REGISTRATION_PATH, GPT_MIGRATION_JSONLD_PATH, WIRE_REPAIR_CATALOG_PATH]);
+const RESPONSE_HASH_PATHS = new Set([GPT_MIGRATION_JSONLD_PATH, WIRE_REPAIR_CATALOG_PATH]);
+
+function quotedSha256(payload) {
+  return `"${createHash("sha256").update(payload).digest("hex")}"`;
+}
+
+function ifNoneMatchHits(header, etag) {
+  if (typeof header !== "string" || header.length === 0) return false;
+  for (const part of header.split(",")) {
+    const token = part.trim();
+    if (token === "*") return true;
+    const bare = token.startsWith("W/") ? token.slice(2).trim() : token;
+    if (bare === etag) return true;
+  }
+  return false;
+}
+
+function sendDeclaration(req, res, body, contentType, routePath) {
   const payload = Buffer.from(body, "utf8");
-  res.status(200);
+  const media = contentType.split(";")[0].trim();
+  const etag = ETAG_MEDIA.has(media) || ETAG_PATHS.has(routePath) ? quotedSha256(payload) : null;
+  const responseHash = RESPONSE_HASH_PATHS.has(routePath) ? keccak256(payload) : null;
+  const matched = etag && ifNoneMatchHits(req.headers["if-none-match"], etag);
+  res.status(matched ? 304 : 200);
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-  res.set("Access-Control-Allow-Headers", "Accept, Content-Type");
+  res.set("Access-Control-Allow-Headers", DECLARATION_ALLOW_HEADERS);
+  const expose = [];
+  if (etag) expose.push("ETag");
+  if (responseHash) expose.push("X-ERC8004-Response-Hash");
+  if (expose.length) res.set("Access-Control-Expose-Headers", expose.join(", "));
   res.set("Cache-Control", "no-cache");
   res.set("Link", '</.well-known/api-catalog>; rel="api-catalog"');
   res.set("Content-Type", contentType);
+  if (etag) res.set("ETag", etag);
+  if (responseHash) res.set("X-ERC8004-Response-Hash", responseHash);
+  if (matched) return res.end();
   res.set("Content-Length", String(payload.length));
   if (req.method === "HEAD") return res.end();
   return res.end(payload);
 }
+
+function sendMcpServerCard(req, res) {
+  if (req.method === "OPTIONS") return sendPreflight(res);
+  return sendDeclaration(req, res, JSON.stringify(apexMcpServerCard()), DECLARATION_TYPES[MCP_CANONICAL_SERVER_CARD_PATH], MCP_CANONICAL_SERVER_CARD_PATH);
+}
+
+registerMcpServerCard(sendMcpServerCard);
 
 export function mountApexDeclarations(app, { env = process.env } = {}) {
   app.get("/discovery/paid-gateway.json", (_req, res) => {
@@ -1159,13 +1266,17 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
     "/.well-known/api-catalog": () => JSON.stringify(apexApiCatalog(env)),
     [AGENT_REGISTRATION_PATH]: () => AGENT_REGISTRATION_JSON,
     [MCP_SERVER_CARD_PATH]: () => JSON.stringify(apexMcpServerCard()),
+    [MCP_CANONICAL_SERVER_CARD_PATH]: () => JSON.stringify(apexMcpServerCard()),
+    [AI_CATALOG_PATH]: () => JSON.stringify(apexAiCatalog()),
+    [GPT_MIGRATION_JSONLD_PATH]: () => JSON.stringify(gptMigrationJsonLd()),
+    [WIRE_REPAIR_CATALOG_PATH]: () => JSON.stringify(wireRepairCatalogDocument()),
     ...Object.fromEntries(registryReadPaths.map(route => [route, () => REGISTRY_JSON])),
   };
   for (const path of Object.keys(builders)) {
     if (!DECLARATION_FETCH_PATHS.includes(path)) throw new Error(`declaration path ${path} is not classified`);
     const handler = (req, res) => {
       if (req.method === "OPTIONS") return sendPreflight(res);
-      return sendDeclaration(req, res, builders[path](), DECLARATION_TYPES[path]);
+      return sendDeclaration(req, res, builders[path](), DECLARATION_TYPES[path], path);
     };
     app.options(path, handler);
     app.head(path, handler);
@@ -1178,7 +1289,8 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
   const sendLlms = (req, res) => {
     const index = indexWithStartGuide(readFileSync(llmsPath, "utf8"))
       .replace(/<!-- paid-gateway:start -->[\s\S]*?<!-- paid-gateway:end -->/, () => gatewayGuideBlock());
-    const body = Buffer.from(withDiscoveryOffers(index, offersForApp(app)) + queryKeyDiscoveryMarkdown(env));
+    const offers = offersForApp(app);
+    const body = Buffer.from(`${withDiscoveryOffers(index, offers).trimEnd()}\n\n${gptMigrationMarkdown(offers)}${queryKeyDiscoveryMarkdown(env)}`);
     res.status(200);
     res.set("Cache-Control", "no-cache");
     res.set("Link", START_GUIDE_LINK);

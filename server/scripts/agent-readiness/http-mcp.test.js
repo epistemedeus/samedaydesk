@@ -8,6 +8,7 @@ import express from "express";
 import { createSdsApp } from "../../app.js";
 import { apexAgentCard } from "../../lib/apex-agent-card.js";
 import { MCP_TOOL_NAMES } from "../../lib/mcp-tool-inventory.js";
+import { mcpTools } from "../../lib/first-use-usdc.js";
 import { resetRateLimits } from "../../lib/agent-readiness/rate-limit.js";
 import { createAgentReadinessRouter } from "../../routes/agent-readiness.js";
 import { APEX_TOOLS } from "../../../tools/verify/lib/catalog.mjs";
@@ -34,8 +35,11 @@ async function get(port, path, headers) {
 
 test("MCP, the agent card and verifier share the current inventory; discovery documents link to their interfaces", async () => {
   assert.deepEqual([...APEX_TOOLS], [...MCP_TOOL_NAMES]);
+  const liveNames = mcpTools().map((tool) => tool.name);
+  assert.deepEqual(liveNames.slice(0, MCP_TOOL_NAMES.length), [...MCP_TOOL_NAMES]);
+  assert.deepEqual(liveNames.slice(MCP_TOOL_NAMES.length), ["estimate_wire_repair", "preview_gpt_migration_plan"]);
   const card = apexAgentCard();
-  assert.deepEqual(card["x-mcp-skills"].map((skill) => skill.id), [...MCP_TOOL_NAMES]);
+  assert.deepEqual(card["x-mcp-skills"].map((skill) => skill.id), liveNames);
   assert.equal(card["x-mcp-skills"].some((skill) => skill.id === "check_agent_readiness"), true);
   const llms = readFileSync(join(repo, "client/public/llms.txt"), "utf8");
   const sitemap = readFileSync(join(repo, "client/public/sitemap.xml"), "utf8");
@@ -52,7 +56,7 @@ test("MCP, the agent card and verifier share the current inventory; discovery do
       body: JSON.stringify({ jsonrpc: "2.0", id: 379, method: "tools/list", params: {} }),
     });
     assert.equal(response.status, 200);
-    assert.deepEqual((await response.json()).result.tools.map(tool => tool.name), [...MCP_TOOL_NAMES]);
+    assert.deepEqual((await response.json()).result.tools.map(tool => tool.name), mcpTools().map((tool) => tool.name));
   } finally { await close(server); }
 });
 
@@ -152,7 +156,7 @@ test("seeded private host is rejected by the page and the MCP tool", async () =>
       body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
     });
     const tools = (await listed.json()).result.tools;
-    assert.deepEqual(tools.map((tool) => tool.name), [...MCP_TOOL_NAMES]);
+    assert.deepEqual(tools.map((tool) => tool.name), mcpTools().map((tool) => tool.name));
     const agent = tools.find((tool) => tool.name === "check_agent_readiness");
     assert.equal(agent.annotations.readOnlyHint, true);
     assert.equal(agent.annotations.destructiveHint, false);

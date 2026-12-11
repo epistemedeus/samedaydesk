@@ -9,6 +9,7 @@ import { Router } from "express";
 import { appendCommonsHelp, commonsUnits } from "../lib/commons-help.mjs";
 import { recordCallerError } from "../lib/caller-errors/samedaydesk.mjs";
 import { problemWithHelp } from "../../vendor/commons-contract/problem.mjs";
+import { recordUnpaidQuote } from "../lib/checkout-attribution.js";
 
 export const QUOTE_URL = "https://agents.samedaydesk.com/extract?url=https%3A%2F%2Fexample.com";
 const REUSE_MS = 30_000;
@@ -54,6 +55,7 @@ export function createX402QuoteRouter({ fetchImpl = globalThis.fetch, now = () =
         paymentRequired: decode(paymentRequired),
         body,
       };
+      if (result.status === 402) recordUnpaidQuote({ isReceipt: false });
       last = { at: now(), body: result };
       return sendQuote(req, res, result);
     } catch (error) {

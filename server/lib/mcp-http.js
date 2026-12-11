@@ -3,8 +3,11 @@ import { MCP_BODY_LIMIT, mcpAdmissionForRequest, rejectedMcpAdmission } from "./
 import { appendMcpProtocolHelp } from "./commons-help.mjs";
 import { pulseMiddleware } from "./pulse.js";
 import { recordCallerError } from "./caller-errors/samedaydesk.mjs";
+export { dispatchWave4Tool, wave4McpTools } from "./wave4-mcp-tools.js";
 
 export function mcpHeaders(req, res, next) {
+  // The canonical server card is a declaration, not an MCP JSON-RPC call.
+  if (req.path === "/server-card") return next();
   res.set({
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",

@@ -4,6 +4,7 @@ import { GATEWAY_ORIGIN, gatewayAvailability } from "./paid-gateway-availability
 import { mcpTools } from "./first-use-usdc.js";
 import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery } from "./query-key-discovery.mjs";
+import { gptMigrationDocument } from "./gpt-migration-catalog.js";
 import { discoveryOffers } from "./start-guide.js";
 
 export const APEX_ORIGIN = "https://samedaydesk.com";
@@ -16,6 +17,8 @@ const SKILL_TEXT = {
   browse_taskmarket_tasks: "Free. Read public TaskMarket tasks.",
   track_taskmarket_task: "Free. Read one public TaskMarket task.",
   project_funnel_evidence: "Free. Project one declared observation packet. No fetch, no customer query, no store, no spend.",
+  estimate_wire_repair: "Free. Map wire failures to a published SameDayDesk repair and checkout link.",
+  preview_gpt_migration_plan: "Free. Preview a Custom GPT migration plan, the command, and the 349 USD server.",
 };
 
 export function apexAgentCard(env = process.env) {
@@ -57,6 +60,7 @@ export function apexAgentCard(env = process.env) {
     "x-query-key-caller": queryKeyDiscovery(env),
     "x-paid-gateway": gateway,
     "x-offers": discoveryOffers(env),
+    "x-gpt-migration": gptMigrationDocument(),
     "x-mcp-skills": mcpTools(env).map(({ name, description }) => ({
       id: name,
       name,
