@@ -158,6 +158,10 @@
   "devDependencies": {
     "concurrently": "^10.0.3"
   },
+  "overrides": {
+    "fast-uri": "3.1.9",
+    "ws": "8.23.2"
+  },
   "workspaces": [
     "vendor/agent-payment-integrity"
   ]
