@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import test from "node:test";
 import { UNKNOWN_TOOL_NAME, guardedExchange, mcpRpcBody, probeHost, rawExchange } from "../../lib/agent-readiness/probe.js";
+import { DISCOVERY_BODY_BYTES, LLMS_TXT_MEASURE_BYTES, resolveLlmsTxtBytes } from "../../lib/endpoint-diagnostic.js";
 import { PublicHostError, isPrivateIp } from "../../lib/agent-readiness/ssrf.js";
 import { resetRateLimits } from "../../lib/agent-readiness/rate-limit.js";
 import { PUBLIC_IP, wireSockets } from "./fixtures/socket-controls.mjs";
@@ -178,6 +179,9 @@ test("response bodies are capped", async () => {
       timeoutMs: 2000,
     });
     assert.equal(got.status, 200);
+    assert.equal(got.truncated, true);
+    assert.equal(got.bytes, 1000);
+    assert.equal(got.headers["content-length"], "250000");
     assert.ok(got.body.length <= 1000, String(got.body.length));
   } finally {
     wiring.restore();
@@ -201,6 +205,45 @@ test("pinned lookup connects to the resolved address, not a second name", async 
     assert.equal(got.body, "pinned");
     assert.match(hostHeader, /example\.com/);
     assert.deepEqual(wiring.attempts.map((x) => x.address), [PUBLIC_IP]);
+  } finally {
+    wiring.restore();
+    await close(server);
+  }
+});
+
+test("a 135734 byte body is counted past the 64 KB discovery cap", async () => {
+  const bytes = 135_734;
+  const body = Buffer.alloc(bytes, 0x61);
+  const server = http.createServer((_req, res) => {
+    res.writeHead(200, { "content-type": "text/plain", "content-length": String(bytes) });
+    res.end(body);
+  });
+  const port = await listen(server);
+  const wiring = wireSockets([{ address: PUBLIC_IP, server }]);
+  const read = (maxBytes) => rawExchange(new URL(`http://llms.example:${port}/llms.txt`), {
+    address: { address: PUBLIC_IP, family: 4 },
+    maxBytes,
+    timeoutMs: 2000,
+  });
+  try {
+    const capped = await read(DISCOVERY_BODY_BYTES);
+    assert.equal(capped.status, 200);
+    assert.equal(capped.truncated, true);
+    assert.equal(capped.bytes, DISCOVERY_BODY_BYTES);
+    assert.equal(Buffer.byteLength(capped.body), DISCOVERY_BODY_BYTES);
+    const fromHeader = resolveLlmsTxtBytes(capped);
+    assert.equal(fromHeader.bytes, bytes);
+    assert.equal(fromHeader.exact, true);
+    assert.equal(fromHeader.source, "content-length");
+
+    const measured = await read(LLMS_TXT_MEASURE_BYTES);
+    assert.equal(measured.truncated, undefined);
+    assert.equal(measured.bytes, bytes);
+    assert.equal(Buffer.byteLength(measured.body), bytes);
+    const fromBody = resolveLlmsTxtBytes(measured);
+    assert.equal(fromBody.bytes, bytes);
+    assert.equal(fromBody.exact, true);
+    assert.equal(fromBody.source, "body");
   } finally {
     wiring.restore();
     await close(server);
