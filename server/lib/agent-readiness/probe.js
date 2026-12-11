@@ -12,6 +12,7 @@ import { createRequestBudget } from "./request-budget.js";
 
 export const FETCH_TIMEOUT_MS = 8000;
 export const MAX_BODY_BYTES = 200_000;
+export const PAYMENT_BODY_BYTES = 65_536;
 export const MAX_REDIRECTS = 3;
 export const MAX_LINKED_CATALOGS = 4;
 export const MAX_LINKED_ENDPOINTS = 8;
@@ -162,12 +163,17 @@ export async function rawExchange(url, options = {}) {
         });
         // Metadata only: do not wait on, retain or relay redirect/error bodies,
         // including a final redirect at the hop limit or a never-ending 404.
-        if (res.statusCode >= 300) {
+        // HTTP 402 is the payment challenge. Keep a bounded body so a diagnostic
+        // can see extensions.bazaar. Callers must not publish that body.
+        if (res.statusCode >= 300 && res.statusCode !== 402) {
           finish({ status: res.statusCode, headers: headerMap(res.headers), body: "", disposed: true });
           return;
         }
+        const readCap = res.statusCode === 402
+          ? Math.min(MAX_BODY_BYTES, Math.max(maxBytes, PAYMENT_BODY_BYTES))
+          : maxBytes;
         res.on("data", (chunk) => {
-          const room = Math.max(0, maxBytes - size);
+          const room = Math.max(0, readCap - size);
           const kept = chunk.subarray(0, room);
           chunks.push(kept); size += kept.length;
           if (chunk.length > room) finish(snapshot({ truncated: true }));

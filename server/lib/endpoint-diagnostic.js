@@ -6,7 +6,7 @@ import { decorateCheckoutLinks } from "./pilot-attribution.js";
 import { CONTACT, publishedOffer } from "./wire-repair-catalog.js";
 import { PublicHostError, assertPublicUrl } from "./agent-readiness/ssrf.js";
 import { createRequestBudget } from "./agent-readiness/request-budget.js";
-import { rawExchange } from "./agent-readiness/probe.js";
+import { PAYMENT_BODY_BYTES, rawExchange } from "./agent-readiness/probe.js";
 import { RateLimitError, clientKey, consumeClient } from "./agent-readiness/rate-limit.js";
 
 export const DIAGNOSE_PATH = "/api/wire-repair/diagnose";
@@ -278,12 +278,20 @@ function challengeBody(body) {
   return sample.includes("cf-browser-verification") || sample.includes("just a moment") || sample.includes("attention required");
 }
 
+function bodyText(value) {
+  if (typeof value === "string") return value;
+  if (Buffer.isBuffer(value)) return value.toString("utf8");
+  return "";
+}
+
 function inspect(raw) {
-  const body = typeof raw?.body === "string" ? raw.body.slice(0, DIAGNOSE_MAX_BYTES) : "";
+  const full = bodyText(raw?.body);
+  const body = full.slice(0, DIAGNOSE_MAX_BYTES);
   const headers = sanitizeHeaders(raw?.headers);
   const status = Number(raw?.status) || 0;
   const challenge = headers.challengeHeader || (status === 403 && headers.cloudflare && (headers.cfRay || challengeBody(body)));
-  return { status, headers, body, challenge };
+  const paymentBazaar = status === 402 && (headerHasBazaar(raw?.headers) || hasBazaarExtension(full));
+  return { status, headers, body, challenge, paymentBazaar };
 }
 
 function authClass(res) {
@@ -317,6 +325,42 @@ function jsonObject(body) {
   } catch {
     return null;
   }
+}
+
+function decodePaymentText(text) {
+  const compact = String(text || "").replace(/\s+/g, "");
+  if (compact.length < 8 || compact.length > 96_000) return "";
+  if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(compact)) return "";
+  try {
+    const encoding = compact.includes("-") || compact.includes("_") ? "base64url" : "base64";
+    return Buffer.from(compact, encoding).toString("utf8");
+  } catch {
+    return "";
+  }
+}
+
+function paymentObject(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return null;
+  const direct = jsonObject(raw.length > PAYMENT_BODY_BYTES ? raw.slice(0, PAYMENT_BODY_BYTES) : raw);
+  if (direct) return direct;
+  const decoded = decodePaymentText(raw);
+  return decoded ? jsonObject(decoded) : null;
+}
+
+function hasBazaarExtension(text) {
+  const extensions = paymentObject(text)?.extensions;
+  return Boolean(extensions && typeof extensions === "object" && !Array.isArray(extensions) && extensions.bazaar != null);
+}
+
+function headerHasBazaar(headers) {
+  if (!headers || typeof headers !== "object") return false;
+  for (const [key, raw] of Object.entries(headers)) {
+    if (String(key).toLowerCase() !== "payment-required") continue;
+    const text = Array.isArray(raw) ? raw.map((item) => String(item)).join(", ") : String(raw ?? "");
+    if (hasBazaarExtension(text)) return true;
+  }
+  return false;
 }
 
 function discoveryPasses(spec, res) {
@@ -389,10 +433,7 @@ function headerCheck(res) {
   if (headers.paymentLength > 6500) codes.push("x402_header_over_6500");
   const paymentSignal = res.status === 402 || headers.paymentLength > 0;
   if (paymentSignal && (headers.allowOrigin !== "*" || !headers.exposePayment)) codes.push("cors_missing_payment_required");
-  if (res.status === 402) {
-    const json = jsonObject(res.body);
-    if (!json?.extensions || json.extensions.bazaar == null) codes.push("x402_missing_bazaar_extension");
-  }
+  if (res.status === 402 && !res.paymentBazaar) codes.push("x402_missing_bazaar_extension");
   if (!codes.length) return passCheck("cors_and_headers", "headers", "Response headers fit the published payment checks.", { httpStatus: res.status });
   let best = codes[0];
   for (const code of codes) {
@@ -464,10 +505,11 @@ async function defaultExchange(target, { userAgent, address, signal, maxBytes })
     timeoutMs: DIAGNOSE_TIMEOUT_MS,
     headers: { accept: "application/json, text/plain;q=0.5, */*;q=0.1" },
   });
+  const limit = res.status === 402 ? Math.max(maxBytes, PAYMENT_BODY_BYTES) : maxBytes;
   return {
     status: res.status || 0,
     headers: res.headers || {},
-    body: typeof res.body === "string" ? res.body.slice(0, maxBytes) : "",
+    body: typeof res.body === "string" ? res.body.slice(0, limit) : "",
   };
 }
 

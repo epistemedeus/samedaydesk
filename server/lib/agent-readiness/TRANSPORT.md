@@ -19,7 +19,7 @@ are conservatively restricted to ordinary global unicast.
 `createRequestBudget` owns a deadline and parent abort listener. DNS, connection,
 TLS, redirects and body reads consume the same lifetime. A raw result settles
 only after its request and socket close and its agent and timer are disposed.
-Redirect/error responses return metadata with an empty body. A size limit is
+Redirect and non-402 error responses return metadata with an empty body. An HTTP 402 response keeps at most 65536 bytes of body for internal payment inspection. A size limit is
 reported as truncation; an aborted or broken body is a retrieval failure, even
 if its HTTP status or prefix looks successful. The bounded consumer rejects
 these failures, rather than producing a successful partial document.
