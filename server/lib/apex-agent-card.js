@@ -17,6 +17,8 @@ const SKILL_TEXT = {
   browse_taskmarket_tasks: "Free. Read public TaskMarket tasks.",
   track_taskmarket_task: "Free. Read one public TaskMarket task.",
   project_funnel_evidence: "Free. Project one declared observation packet. No fetch, no customer query, no store, no spend.",
+  estimate_wire_repair: "Free. Map wire failures to a published SameDayDesk repair and checkout link.",
+  preview_gpt_migration_plan: "Free. Preview a Custom GPT migration plan, the command, and the 349 USD server.",
 };
 
 export function apexAgentCard(env = process.env) {

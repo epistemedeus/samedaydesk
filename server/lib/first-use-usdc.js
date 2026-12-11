@@ -1,6 +1,7 @@
 import { AGENT_FIRST_USE_REPORT, CURRENCY, firstUseCheckoutEnabled, getOffer } from "../pricing.js";
 import { CareError } from "./care-contract.js";
 import { TOOLS } from "./mcp-tool-inventory.js";
+import { wave4McpTools } from "./wave4-mcp-tools.js";
 import { firstUseIntake, firstUseIntentMatches, intakeDigest, storedFirstUseIntake } from "./first-use-intake.js";
 import { orderIdForPaymentIntent } from "./fulfill.js";
 import { createOfferPaymentIntent } from "./payment-attempt.js";
@@ -130,5 +131,6 @@ export function firstUsePaymentInstructions() {
 }
 
 export function mcpTools(env = process.env) {
-  return firstUseUsdcEnabled(env) ? [...TOOLS, firstUsePaymentTool] : TOOLS;
+  const tools = firstUseUsdcEnabled(env) ? [...TOOLS, firstUsePaymentTool] : [...TOOLS];
+  return [...tools, ...wave4McpTools()];
 }

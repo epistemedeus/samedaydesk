@@ -280,7 +280,7 @@ test("private JWKs, disguised keys, identity-bearing values, and child metadata 
     hop: "1",
     ref: REF,
   };
-  const identities = ["buyer@example.test", "203.0.113.10", `0x${"ab".repeat(20)}`, "edge 8.8.4.4 now"];
+  const identities = ["buyer@example.test", "203.0.113.10", `0x${"ab".repeat(20)}`, "edge 8.8.4.4 now", "buyer\uFF20example.test"];
   for (const value of identities) {
     assert.throws(
       () => applyStripeCheckoutAttribution({ metadata: { attr_first: value } }, fields),

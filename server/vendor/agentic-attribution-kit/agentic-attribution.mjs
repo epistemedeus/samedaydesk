@@ -433,7 +433,8 @@ function metadataValue(value) {
 }
 
 function metadataCarriesIdentity(value) {
-  return value.includes("@") || IPV4_QUAD_RE.test(value) || WALLET_RE.test(value);
+  const folded = value.normalize("NFKC");
+  return folded.includes("@") || IPV4_QUAD_RE.test(folded) || WALLET_RE.test(folded);
 }
 
 function objectRecord(value) {

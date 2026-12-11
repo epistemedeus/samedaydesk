@@ -2,6 +2,7 @@
 // HTTP routes this process actually serves. Paid gateway documents stay on
 // agents.samedaydesk.com; canonical links do not establish availability.
 import { createHash } from "node:crypto";
+import { keccak256 } from "./keccak256.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gatewayAvailability, gatewayGuideBlock } from "./paid-gateway-availability.js";
@@ -14,10 +15,12 @@ import { AI_CATALOG_MEDIA, apexAiCatalog } from "./ai-catalog.js";
 import {
   AGENT_REGISTRATION_PATH, AI_CATALOG_PATH, AUTH_GUIDE_PATHS, BILLING_GUIDE_PATHS, DECLARATION_FETCH_PATHS,
   GPT_MIGRATION_JSONLD_PATH, MCP_CANONICAL_SERVER_CARD_PATH, MCP_REGISTRY_ALIAS_PATH, MCP_REGISTRY_PATHS, MCP_SERVER_CARD_PATH,
+  WIRE_REPAIR_CATALOG_PATH,
 } from "./declaration-paths.js";
 import {
   GPT_MIGRATION_MEDIA, gptMigrationDocument, gptMigrationJsonLd, gptMigrationMarkdown, gptMigrationSummary,
 } from "./gpt-migration-catalog.js";
+import { WIRE_REPAIR_MEDIA, wireRepairCatalogDocument } from "./wire-repair-catalog.js";
 import { registerMcpServerCard } from "./mcp-server-card-route.js";
 import { DOCUMENTATION_READINESS_FORMAT, DOCUMENTATION_READINESS_SCHEMA } from "./agent-readiness/documentation.js";
 import {
@@ -147,6 +150,20 @@ const TOOL_AUTHORITY = Object.freeze({
     network: "none",
     http: "POST /api/funnel-evidence",
     note: "Projects a caller-supplied packet. This call does not fetch, store, or spend.",
+  },
+  estimate_wire_repair: {
+    tier: "free",
+    executesPayment: false,
+    network: "none",
+    http: "GET /discovery/wire-repair-catalog.json",
+    note: "Returns a published repair, a checklist, and the checkout link.",
+  },
+  preview_gpt_migration_plan: {
+    tier: "free",
+    executesPayment: false,
+    network: "none",
+    http: "GET /discovery/gpt-migration.jsonld",
+    note: "Returns the migration checklist, the command npx gpt-action-to-mcp, and the 349 USD server.",
   },
 });
 
@@ -601,6 +618,15 @@ function apexPaths(catalog, skillMarkdown) {
         description: gptMigrationSummary(),
         responses: { "200": { description: "Schema.org Service and Offer data.",
           content: { [GPT_MIGRATION_MEDIA]: { schema: { type: "object" }, example: gptMigrationJsonLd() } } } },
+      }),
+    },
+    [WIRE_REPAIR_CATALOG_PATH]: {
+      get: operation({
+        operationId: "getWireRepairCatalog",
+        summary: "Wire repair prices and proof checks",
+        description: "Maps wire failures and Custom GPT migration warnings to the published SameDayDesk repairs.",
+        responses: { "200": { description: "Wire repair catalog.",
+          content: { [WIRE_REPAIR_MEDIA]: { schema: { type: "object" }, example: wireRepairCatalogDocument() } } } },
       }),
     },
     ...Object.fromEntries(MCP_REGISTRY_PATHS.map((route, index) => [route, {
@@ -1159,19 +1185,24 @@ const DECLARATION_TYPES = Object.freeze({
   [MCP_CANONICAL_SERVER_CARD_PATH]: SERVER_CARD_MEDIA + "; charset=utf-8",
   [AI_CATALOG_PATH]: AI_CATALOG_MEDIA + "; charset=utf-8",
   [GPT_MIGRATION_JSONLD_PATH]: GPT_MIGRATION_MEDIA + "; charset=utf-8",
+  [WIRE_REPAIR_CATALOG_PATH]: WIRE_REPAIR_MEDIA + "; charset=utf-8",
   ...Object.fromEntries(registryReadPaths.map(route => [route, "application/json; charset=utf-8"])),
 });
+
+const DECLARATION_ALLOW_HEADERS = "Accept, Content-Type, If-None-Match";
 
 function sendPreflight(res) {
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-  res.set("Access-Control-Allow-Headers", "Accept, Content-Type");
+  res.set("Access-Control-Allow-Headers", DECLARATION_ALLOW_HEADERS);
   res.set("Access-Control-Max-Age", "600");
   res.set("Link", '</.well-known/api-catalog>; rel="api-catalog"');
   res.sendStatus(204);
 }
 
 const ETAG_MEDIA = new Set(["application/mcp-server-card+json", "application/ai-catalog+json"]);
+const ETAG_PATHS = new Set([AGENT_REGISTRATION_PATH, GPT_MIGRATION_JSONLD_PATH, WIRE_REPAIR_CATALOG_PATH]);
+const RESPONSE_HASH_PATHS = new Set([GPT_MIGRATION_JSONLD_PATH, WIRE_REPAIR_CATALOG_PATH]);
 
 function quotedSha256(payload) {
   return `"${createHash("sha256").update(payload).digest("hex")}"`;
@@ -1188,20 +1219,25 @@ function ifNoneMatchHits(header, etag) {
   return false;
 }
 
-function sendDeclaration(req, res, body, contentType) {
+function sendDeclaration(req, res, body, contentType, routePath) {
   const payload = Buffer.from(body, "utf8");
   const media = contentType.split(";")[0].trim();
-  const etag = ETAG_MEDIA.has(media) ? quotedSha256(payload) : null;
+  const etag = ETAG_MEDIA.has(media) || ETAG_PATHS.has(routePath) ? quotedSha256(payload) : null;
+  const responseHash = RESPONSE_HASH_PATHS.has(routePath) ? keccak256(payload) : null;
   const matched = etag && ifNoneMatchHits(req.headers["if-none-match"], etag);
   res.status(matched ? 304 : 200);
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-  res.set("Access-Control-Allow-Headers", "Accept, Content-Type");
-  if (etag) res.set("Access-Control-Expose-Headers", "ETag");
+  res.set("Access-Control-Allow-Headers", DECLARATION_ALLOW_HEADERS);
+  const expose = [];
+  if (etag) expose.push("ETag");
+  if (responseHash) expose.push("X-ERC8004-Response-Hash");
+  if (expose.length) res.set("Access-Control-Expose-Headers", expose.join(", "));
   res.set("Cache-Control", "no-cache");
   res.set("Link", '</.well-known/api-catalog>; rel="api-catalog"');
   res.set("Content-Type", contentType);
   if (etag) res.set("ETag", etag);
+  if (responseHash) res.set("X-ERC8004-Response-Hash", responseHash);
   if (matched) return res.end();
   res.set("Content-Length", String(payload.length));
   if (req.method === "HEAD") return res.end();
@@ -1210,7 +1246,7 @@ function sendDeclaration(req, res, body, contentType) {
 
 function sendMcpServerCard(req, res) {
   if (req.method === "OPTIONS") return sendPreflight(res);
-  return sendDeclaration(req, res, JSON.stringify(apexMcpServerCard()), DECLARATION_TYPES[MCP_CANONICAL_SERVER_CARD_PATH]);
+  return sendDeclaration(req, res, JSON.stringify(apexMcpServerCard()), DECLARATION_TYPES[MCP_CANONICAL_SERVER_CARD_PATH], MCP_CANONICAL_SERVER_CARD_PATH);
 }
 
 registerMcpServerCard(sendMcpServerCard);
@@ -1233,13 +1269,14 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
     [MCP_CANONICAL_SERVER_CARD_PATH]: () => JSON.stringify(apexMcpServerCard()),
     [AI_CATALOG_PATH]: () => JSON.stringify(apexAiCatalog()),
     [GPT_MIGRATION_JSONLD_PATH]: () => JSON.stringify(gptMigrationJsonLd()),
+    [WIRE_REPAIR_CATALOG_PATH]: () => JSON.stringify(wireRepairCatalogDocument()),
     ...Object.fromEntries(registryReadPaths.map(route => [route, () => REGISTRY_JSON])),
   };
   for (const path of Object.keys(builders)) {
     if (!DECLARATION_FETCH_PATHS.includes(path)) throw new Error(`declaration path ${path} is not classified`);
     const handler = (req, res) => {
       if (req.method === "OPTIONS") return sendPreflight(res);
-      return sendDeclaration(req, res, builders[path](), DECLARATION_TYPES[path]);
+      return sendDeclaration(req, res, builders[path](), DECLARATION_TYPES[path], path);
     };
     app.options(path, handler);
     app.head(path, handler);

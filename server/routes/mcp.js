@@ -17,7 +17,7 @@ import {
   SUPPORTED_PROTOCOL_VERSIONS, mcpAdmissionForRequest,
   protocolHeaderValue, isInitializationRequest, unsupportedProtocolMessage,
 } from "../lib/mcp-admission.js";
-import { mcpHeaders } from "../lib/mcp-http.js";
+import { dispatchWave4Tool, mcpHeaders } from "../lib/mcp-http.js";
 import { mcpServerCardRoute } from "../lib/mcp-server-card-route.js";
 import { runCheck } from "./tools.js";
 import {
@@ -113,6 +113,16 @@ async function handle(msg, ctx = {}) {
     case "tools/call": {
       const name = params?.name;
       const args = params?.arguments || {};
+
+      if (name === "estimate_wire_repair" || name === "preview_gpt_migration_plan") {
+        const outcome = dispatchWave4Tool(name, params?.arguments);
+        const message = okMsg(id, {
+          content: [{ type: "text", text: outcome.text }],
+          structuredContent: outcome.body,
+          ...(outcome.ok ? {} : { isError: true }),
+        });
+        return outcome.ok ? message : refused("tool_input", message);
+      }
 
       if (name === firstUsePaymentTool.name && firstUseUsdcEnabled()) {
         if (Object.keys(args).length) return refused("tool_input", okMsg(id, {

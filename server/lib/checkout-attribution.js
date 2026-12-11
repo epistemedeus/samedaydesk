@@ -7,6 +7,7 @@ import {
   applyStripeCheckoutAttribution,
   assertAllowlistedMetadata,
   assertNoForbiddenPii,
+  STRIPE_METADATA_KEYS,
   classifyQuote,
   createAttributionMiddleware,
   createLedger,
@@ -52,6 +53,30 @@ export function checkoutAttributionFields(source = {}) {
   return fields;
 }
 
+function foldedCarriesCommercialAt(value) {
+  if (typeof value !== "string" && typeof value !== "boolean" && !Number.isFinite(value)) {
+    throw new AttributionError("stripe_metadata");
+  }
+  return String(value).normalize("NFKC").includes("@");
+}
+
+function assertFoldedAllowlistedValues(metadata) {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return;
+  for (const key of STRIPE_METADATA_KEYS) {
+    if (!Object.hasOwn(metadata, key) || metadata[key] == null) continue;
+    if (foldedCarriesCommercialAt(metadata[key])) throw new AttributionError("stripe_metadata");
+  }
+}
+
+function assertFoldedSession(session) {
+  if (!session || typeof session !== "object") return;
+  const invoice = session.invoice_creation && session.invoice_creation.invoice_data;
+  assertFoldedAllowlistedValues(session.metadata);
+  assertFoldedAllowlistedValues(session.payment_intent_data && session.payment_intent_data.metadata);
+  assertFoldedAllowlistedValues(session.subscription_data && session.subscription_data.metadata);
+  assertFoldedAllowlistedValues(invoice && invoice.metadata);
+}
+
 function mergeChild(sealed, original, key) {
   if (!Object.prototype.hasOwnProperty.call(sealed, key) || sealed[key] == null) return;
   const base = original[key] && typeof original[key] === "object" ? original[key] : {};
@@ -77,6 +102,7 @@ export function sealCheckoutSession(params, source = {}) {
   try {
     const fields = checkoutAttributionFields(source);
     const original = params && typeof params === "object" ? params : {};
+    assertFoldedSession(original);
     const sealed = applyStripeCheckoutAttribution(original, fields);
     mergeChild(sealed, original, "payment_intent_data");
     mergeChild(sealed, original, "subscription_data");
@@ -99,6 +125,7 @@ export function sealCheckoutSession(params, source = {}) {
     assertNoForbiddenPii(sealed.metadata);
     if (sealed.payment_intent_data) assertNoForbiddenPii(sealed.payment_intent_data.metadata);
     if (sealed.subscription_data) assertNoForbiddenPii(sealed.subscription_data.metadata);
+    assertFoldedSession(sealed);
     assertAllowlistedMetadata(sealed);
     return sealed;
   } catch (error) {

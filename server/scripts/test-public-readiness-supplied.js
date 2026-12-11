@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { MCP_TOOL_NAMES } from "../lib/mcp-tool-inventory.js";
+import { mcpTools } from "../lib/first-use-usdc.js";
 import { SUPPORTED_PROTOCOL_VERSIONS } from "../routes/mcp.js";
 import { resetRateLimits } from "../lib/agent-readiness/rate-limit.js";
 import { createSdsApp } from "../app.js";
@@ -126,7 +126,7 @@ test("createSdsApp serves a visitor supplied row and keeps unrelated routes", { 
       assert.equal(initialize.json.result.protocolVersion, version);
       const tools = await post(origin, "/mcp", { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, { "mcp-protocol-version": version });
       assert.equal(tools.status, 200, version);
-      assert.deepEqual(tools.json.result.tools.map((tool) => tool.name), [...MCP_TOOL_NAMES]);
+      assert.deepEqual(tools.json.result.tools.map((tool) => tool.name), mcpTools().map((tool) => tool.name));
     }
     const unsupported = await post(origin, "/mcp", { jsonrpc: "2.0", id: 4, method: "tools/list", params: {} }, { "mcp-protocol-version": "1999-01-01" });
     assert.equal(unsupported.status, 400);

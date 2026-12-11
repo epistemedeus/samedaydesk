@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import test from "node:test";
 import { MCP_TOOL_NAMES } from "../lib/mcp-tool-inventory.js";
+import { mcpTools } from "../lib/first-use-usdc.js";
 import { createSdsApp } from "../app.js";
 
 function listen(server) {
@@ -72,11 +73,12 @@ test("existing host keeps its routes and distinguishes compiled repair from depl
 
     const tools = await post(origin, "/mcp", { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, { "mcp-protocol-version": "2025-11-25" });
     assert.equal(tools.status, 200);
-    assert.deepEqual(tools.json.result.tools.map((tool) => tool.name), [...MCP_TOOL_NAMES]);
+    assert.deepEqual(tools.json.result.tools.map((tool) => tool.name), mcpTools().map((tool) => tool.name));
+    assert.deepEqual(mcpTools().map((tool) => tool.name).slice(0, MCP_TOOL_NAMES.length), [...MCP_TOOL_NAMES]);
 
     const missingHeader = await post(origin, "/mcp", { jsonrpc: "2.0", id: 3, method: "tools/list", params: {} });
     assert.equal(missingHeader.status, 200);
-    assert.equal(missingHeader.json.result.tools.length, MCP_TOOL_NAMES.length);
+    assert.equal(missingHeader.json.result.tools.length, mcpTools().length);
 
     const unsupported = await post(origin, "/mcp", { jsonrpc: "2.0", id: 4, method: "tools/list", params: {} }, { "mcp-protocol-version": "1999-01-01" });
     assert.equal(unsupported.status, 400);
