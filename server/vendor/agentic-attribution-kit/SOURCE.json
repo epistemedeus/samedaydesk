@@ -7,6 +7,7 @@
     "JWK private parameters d, p, q, dp, dq, qi, oth, and k are refused",
     "Forbidden keys ignore underscores and hyphens",
     "Allowlisted Stripe values refuse an at-sign, an IPv4 dotted quad, and a 0x wallet",
+    "agent_ref is an allowlisted Stripe key for a validated slug or 0x address. The key name wallet stays forbidden, and a 0x address on any other key stays refused",
     "Allowlisted Stripe values fold NFKC before the at-sign check",
     "Checkout child metadata keeps existing operational keys"
   ],

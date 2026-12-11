@@ -2,7 +2,7 @@
 // Scores discovery, bot access, and whether the URL is a sign-in or a dead page.
 // Maps each failing check to a published SameDayDesk repair. No checkout, no mail, no stored state.
 import { ORIGIN } from "./gpt-migration-catalog.js";
-import { decorateCheckoutLinks } from "./pilot-attribution.js";
+import { decorateCheckoutLinks, resolveAgentRef } from "./pilot-attribution.js";
 import { CONTACT, publishedOffer } from "./wire-repair-catalog.js";
 import { PublicHostError, assertPublicUrl } from "./agent-readiness/ssrf.js";
 import { createRequestBudget } from "./agent-readiness/request-budget.js";
@@ -1096,7 +1096,23 @@ export function handoffFromPilot(pilot) {
   };
 }
 
+function agentRefDecision(req) {
+  return resolveAgentRef(req?.headers?.["x-agent-ref"], req?.query?.agent_ref);
+}
+
+function stampAgentRef(res, resolved) {
+  if (resolved?.value) res.set("X-Agent-Ref", resolved.value);
+  else if (resolved?.ignored) res.set("X-Agent-Ref-Ignored", resolved.ignored);
+}
+
+function handoffWithAgentRef(pilot, resolved) {
+  const handoff = handoffFromPilot(pilot);
+  if (resolved?.value) handoff.agentRef = resolved.value;
+  return handoff;
+}
+
 export async function handleEndpointDiagnose(req, res) {
+  const resolved = agentRefDecision(req);
   const configured = req.app?.get?.("diagnosticTransport") || {};
   const queryUrl = Array.isArray(req.query?.url) ? null : req.query?.url;
   const outcome = await diagnoseEndpoint(
@@ -1109,11 +1125,12 @@ export async function handleEndpointDiagnose(req, res) {
   );
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Cache-Control", "no-store");
+  stampAgentRef(res, resolved);
   if (!outcome.ok) {
     if (outcome.retryAfterSec) res.set("Retry-After", String(outcome.retryAfterSec));
     return res.status(outcome.status || 400).json({ error: outcome.text });
   }
-  const decorated = decorateCheckoutLinks(outcome, handoffFromPilot(req.pilotAttribution));
+  const decorated = decorateCheckoutLinks(outcome, handoffWithAgentRef(req.pilotAttribution, resolved));
   return res.status(200).json(decorated.outcome.body);
 }
 
@@ -1140,6 +1157,7 @@ export async function handleWireBadge(req, res) {
 }
 
 export async function handleBatchDiagnose(req, res) {
+  const resolved = agentRefDecision(req);
   const configured = req.app?.get?.("diagnosticTransport") || {};
   const outcome = await diagnoseEndpointsBatch(req.body, {
     exchange: configured.exchange,
@@ -1148,11 +1166,12 @@ export async function handleBatchDiagnose(req, res) {
   });
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Cache-Control", "no-store");
+  stampAgentRef(res, resolved);
   if (!outcome.ok) {
     if (outcome.retryAfterSec) res.set("Retry-After", String(outcome.retryAfterSec));
     return res.status(outcome.status || 400).json({ error: outcome.text });
   }
-  const pilot = handoffFromPilot(req.pilotAttribution);
+  const pilot = handoffWithAgentRef(req.pilotAttribution, resolved);
   const decorated = decorateCheckoutLinks(outcome, { ...pilot, tool: BATCH_TOOL_NAME });
   return res.status(200).json(decorated.outcome.body);
 }
