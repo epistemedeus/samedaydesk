@@ -20,3 +20,17 @@ SameDayDesk publishes six repairs. Each row is the job, the price, and the check
 - Wire repair route: https://samedaydesk.com/api/wire-repair/route
 
 Send a known wire failure code to the wire repair route. The answer includes the repair, the price, and the checkout link.
+
+## Endpoint diagnostic
+
+Paste one public https URL into https://samedaydesk.com/api/wire-repair/diagnose or call the MCP tool diagnose_endpoint_for_repair on https://samedaydesk.com/mcp.
+
+The answer is a wire score, a letter, and a checkout link. A browser read is compared with GPTBot, ClaudeBot, and PerplexityBot.
+
+| Check | Repair | Price |
+| --- | --- | --- |
+| HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot, including a Cloudflare 403 challenge | Hand one job to AI | 149 USD |
+| HTTP 401, including OAuth, an API key, or Cloudflare Access | Put your app inside ChatGPT and Claude | 349 USD |
+| HTTP 404 or 5xx | One line for your customers' AI | 249 USD |
+
+When several checks need a repair, the checkout is the highest published price among them. A URL that passes every check uses Keep it working, 100 USD a month.

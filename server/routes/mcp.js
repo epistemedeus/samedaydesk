@@ -26,6 +26,7 @@ import {
   isAttributionRefusal,
   readCallBaggage,
 } from "../lib/pilot-attribution.js";
+import { DIAGNOSE_TOOL_NAME, diagnoseEndpoint } from "../lib/endpoint-diagnostic.js";
 import { mcpServerCardRoute } from "../lib/mcp-server-card-route.js";
 import { runCheck } from "./tools.js";
 import {
@@ -122,7 +123,7 @@ async function handle(msg, ctx = {}) {
       const name = params?.name;
       const args = params?.arguments || {};
 
-      if (name === "estimate_wire_repair" || name === "preview_gpt_migration_plan") {
+      if (name === "estimate_wire_repair" || name === "preview_gpt_migration_plan" || name === DIAGNOSE_TOOL_NAME) {
         let baggage = { hop: null, ref: null };
         try {
           baggage = readCallBaggage(params);
@@ -132,9 +133,15 @@ async function handle(msg, ctx = {}) {
           }
           throw error;
         }
-        const outcome = dispatchWave4Tool(name, params?.arguments);
         const fromCall = params?.clientInfo ? clientToken(params.clientInfo) : "";
         const mcpClient = fromCall && fromCall !== "unknown" ? fromCall : ctx.mcpClient;
+        const outcome = name === DIAGNOSE_TOOL_NAME
+          ? await diagnoseEndpoint(params?.arguments, {
+            clientKey: ctx.clientKey,
+            exchange: ctx.diagnosticTransport?.exchange,
+            lookup: ctx.diagnosticTransport?.lookup,
+          })
+          : dispatchWave4Tool(name, params?.arguments);
         const decorated = decorateCheckoutLinks(outcome, {
           tool: name,
           mcpClient,
@@ -151,7 +158,7 @@ async function handle(msg, ctx = {}) {
           structuredContent: decorated.outcome.body,
           ...(decorated.outcome.ok ? {} : { isError: true }),
         });
-        return decorated.outcome.ok ? message : refused("tool_input", message);
+        return decorated.outcome.ok ? message : refused(outcome.status === 429 ? "tool_error" : "tool_input", message);
       }
 
       if (name === firstUsePaymentTool.name && firstUseUsdcEnabled()) {
@@ -307,7 +314,7 @@ router.post("/", async (req, res) => {
     void recordCallerError(req, "mcp");
     return res.status(admission.status).json(admission.error);
   }
-  const ctx = { clientKey: clientKey(req), care: req.app.get("sdsCare"), headers: req.headers, ...clientFromBatch(admission.entries) };
+  const ctx = { clientKey: clientKey(req), care: req.app.get("sdsCare"), headers: req.headers, diagnosticTransport: req.app.get("diagnosticTransport") || null, ...clientFromBatch(admission.entries) };
   const refused = new WeakMap();
   // Validate and bound the entire producer body before choosing any async tool.
   // Per-entry failures must not discard valid work from a legacy mixed batch.

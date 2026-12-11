@@ -4,9 +4,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ORIGIN } from "./gpt-migration-catalog.js";
 import { publishedOffer, wireRepairCatalogDocument } from "./wire-repair-catalog.js";
+import { DIAGNOSE_PATH, DIAGNOSE_TOOL_NAME, handleEndpointDiagnose } from "./endpoint-diagnostic.js";
 
 export const SERVICES_JSONLD_PATH = "/discovery/services.jsonld";
 export const WIRE_REPAIR_ROUTE_PATH = "/api/wire-repair/route";
+export { DIAGNOSE_PATH };
 
 const SITEMAP_PATH = fileURLToPath(new URL("../../client/public/sitemap.xml", import.meta.url));
 
@@ -43,12 +45,14 @@ export const DISCOVERY_LINKS = Object.freeze({
   serverCard: `${ORIGIN}/mcp/server-card`,
   aiCatalog: `${ORIGIN}/.well-known/ai-catalog.json`,
   wireRepairRoute: `${ORIGIN}${WIRE_REPAIR_ROUTE_PATH}`,
+  diagnose: `${ORIGIN}${DIAGNOSE_PATH}`,
   services: `${ORIGIN}${SERVICES_JSONLD_PATH}`,
 });
 
 export const SITEMAP_DISCOVERY_LOCS = Object.freeze([
   DISCOVERY_LINKS.services,
   DISCOVERY_LINKS.wireRepairRoute,
+  DISCOVERY_LINKS.diagnose,
   DISCOVERY_LINKS.serverCard,
   DISCOVERY_LINKS.aiCatalog,
 ]);
@@ -102,6 +106,7 @@ export function serviceDiscoveryDocument() {
       DISCOVERY_LINKS.serverCard,
       DISCOVERY_LINKS.aiCatalog,
       DISCOVERY_LINKS.wireRepairRoute,
+      DISCOVERY_LINKS.diagnose,
     ],
   };
 }
@@ -118,6 +123,16 @@ export function serviceDiscoveryMarkdown({ includeCare = true } = {}) {
     `- [AI catalog](${DISCOVERY_LINKS.aiCatalog})`,
     `- [Wire repair route](${DISCOVERY_LINKS.wireRepairRoute})`,
     `- [Service and price list](${DISCOVERY_LINKS.services})`,
+    "",
+    "## Endpoint diagnostic",
+    "",
+    "Paste one public https URL. The grade is a wire score and a letter. Each check that needs a repair names the published price and the checkout.",
+    "A browser read is compared with GPTBot, ClaudeBot, and PerplexityBot. HTTP 403 to those bots is the 149 USD repair.",
+    "HTTP 401, including an OAuth sign-in, an API key, or Cloudflare Access, is the 349 USD server.",
+    "HTTP 404 or 5xx is the 249 USD front door.",
+    "",
+    `- Endpoint diagnostic: ${DISCOVERY_LINKS.diagnose}?url=https://example.com/`,
+    `- MCP tool ${DIAGNOSE_TOOL_NAME}: ${ORIGIN}/mcp`,
     "",
   );
   return lines.join("\n");
@@ -169,6 +184,7 @@ export function mountServiceDiscovery(app) {
   };
   app.get(WIRE_REPAIR_ROUTE_PATH, route);
   app.head(WIRE_REPAIR_ROUTE_PATH, route);
+  app.get(DIAGNOSE_PATH, handleEndpointDiagnose);
 
   const sitemap = (req, res, next) => {
     let xml;

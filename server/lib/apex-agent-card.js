@@ -19,6 +19,7 @@ const SKILL_TEXT = {
   project_funnel_evidence: "Free. Project one declared observation packet. No fetch, no customer query, no store, no spend.",
   estimate_wire_repair: "Free. Map wire failures to a published SameDayDesk repair and checkout link.",
   preview_gpt_migration_plan: "Free. Preview a Custom GPT migration plan, the command, and the 349 USD server.",
+  diagnose_endpoint_for_repair: "Free. Read one public https URL and get the wire score, the repair, and the checkout link.",
 };
 
 export function apexAgentCard(env = process.env) {
