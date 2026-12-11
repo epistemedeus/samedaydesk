@@ -26,7 +26,7 @@ import {
   isAttributionRefusal,
   readCallBaggage,
 } from "../lib/pilot-attribution.js";
-import { DIAGNOSE_TOOL_NAME, diagnoseEndpoint } from "../lib/endpoint-diagnostic.js";
+import { BATCH_TOOL_NAME, DIAGNOSE_TOOL_NAME, diagnoseEndpoint, diagnoseEndpointsBatch } from "../lib/endpoint-diagnostic.js";
 import { mcpServerCardRoute } from "../lib/mcp-server-card-route.js";
 import { runCheck } from "./tools.js";
 import {
@@ -123,7 +123,7 @@ async function handle(msg, ctx = {}) {
       const name = params?.name;
       const args = params?.arguments || {};
 
-      if (name === "estimate_wire_repair" || name === "preview_gpt_migration_plan" || name === DIAGNOSE_TOOL_NAME) {
+      if (name === "estimate_wire_repair" || name === "preview_gpt_migration_plan" || name === DIAGNOSE_TOOL_NAME || name === BATCH_TOOL_NAME) {
         let baggage = { hop: null, ref: null };
         try {
           baggage = readCallBaggage(params);
@@ -141,7 +141,13 @@ async function handle(msg, ctx = {}) {
             exchange: ctx.diagnosticTransport?.exchange,
             lookup: ctx.diagnosticTransport?.lookup,
           })
-          : dispatchWave4Tool(name, params?.arguments);
+          : name === BATCH_TOOL_NAME
+            ? await diagnoseEndpointsBatch(params?.arguments, {
+              clientKey: ctx.clientKey,
+              exchange: ctx.diagnosticTransport?.exchange,
+              lookup: ctx.diagnosticTransport?.lookup,
+            })
+            : dispatchWave4Tool(name, params?.arguments);
         const decorated = decorateCheckoutLinks(outcome, {
           tool: name,
           mcpClient,

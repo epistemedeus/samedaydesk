@@ -28,9 +28,10 @@ const EXPECTED_ANNOTATIONS = {
   estimate_wire_repair: { readOnlyHint: true, destructiveHint: false },
   preview_gpt_migration_plan: { readOnlyHint: true, destructiveHint: false },
   diagnose_endpoint_for_repair: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  diagnose_endpoints_batch: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
 };
 const EXPECTED_TOOL_NAMES = [...MCP_TOOL_NAMES];
-const LIVE_TOOL_NAMES = [...EXPECTED_TOOL_NAMES, "estimate_wire_repair", "preview_gpt_migration_plan", "diagnose_endpoint_for_repair"];
+const LIVE_TOOL_NAMES = [...EXPECTED_TOOL_NAMES, "estimate_wire_repair", "preview_gpt_migration_plan", "diagnose_endpoint_for_repair", "diagnose_endpoints_batch"];
 // The existing apex contract stays bound around the two approved opt-in Commons fields.
 const FROZEN_TOOL_CONTRACT_SHA256 = "885e92eefc353527258390dcac5d0ebc4d9d75777e14cf6ce12c28d35ceb8b0a";
 const FROZEN_TOOLS_BLOCK_SHA256 = "9739a9bee986ea24342820b2de97e296a423fd07c11d65502605bdaf8c220719";

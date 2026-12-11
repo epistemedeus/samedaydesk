@@ -37,7 +37,7 @@ test("MCP, the agent card and verifier share the current inventory; discovery do
   assert.deepEqual([...APEX_TOOLS], [...MCP_TOOL_NAMES]);
   const liveNames = mcpTools().map((tool) => tool.name);
   assert.deepEqual(liveNames.slice(0, MCP_TOOL_NAMES.length), [...MCP_TOOL_NAMES]);
-  assert.deepEqual(liveNames.slice(MCP_TOOL_NAMES.length), ["estimate_wire_repair", "preview_gpt_migration_plan", "diagnose_endpoint_for_repair"]);
+  assert.deepEqual(liveNames.slice(MCP_TOOL_NAMES.length), ["estimate_wire_repair", "preview_gpt_migration_plan", "diagnose_endpoint_for_repair", "diagnose_endpoints_batch"]);
   const card = apexAgentCard();
   assert.deepEqual(card["x-mcp-skills"].map((skill) => skill.id), liveNames);
   assert.equal(card["x-mcp-skills"].some((skill) => skill.id === "check_agent_readiness"), true);

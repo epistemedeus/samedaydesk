@@ -22,6 +22,9 @@ import {
 } from "./gpt-migration-catalog.js";
 import { WIRE_REPAIR_MEDIA, wireRepairCatalogDocument } from "./wire-repair-catalog.js";
 import {
+  BADGE_PATH,
+  BATCH_PATH,
+  BATCH_TOOL_NAME,
   DIAGNOSE_PATH,
   SERVICES_JSONLD_PATH,
   WIRE_REPAIR_ROUTE_PATH,
@@ -178,7 +181,15 @@ const TOOL_AUTHORITY = Object.freeze({
     network: "public-url",
     http: "GET /api/wire-repair/diagnose?url=",
     rateLimit: `${AGENT_READINESS_RATE_LIMIT_DEFAULT} per ${AGENT_READINESS_RATE_WINDOW_MS_DEFAULT}ms per client key`,
-    note: "Reads one public https URL. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door.",
+    note: "Reads one public https URL. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door. The response includes a badge URL and README markdown.",
+  },
+  [BATCH_TOOL_NAME]: {
+    tier: "free",
+    executesPayment: false,
+    network: "public-url",
+    http: "POST /api/wire-repair/batch-diagnose",
+    rateLimit: `${AGENT_READINESS_RATE_LIMIT_DEFAULT} per ${AGENT_READINESS_RATE_WINDOW_MS_DEFAULT}ms per client key`,
+    note: "Reads one to five public https URLs. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door. The checkout is the highest published price.",
   },
 });
 
@@ -666,7 +677,7 @@ function apexPaths(catalog, skillMarkdown) {
       get: operation({
         operationId: "diagnoseEndpointForRepair",
         summary: "Score one public URL and name the repair",
-        description: "Read one public https URL. Returns the wire score, the letter, each check that needs a repair, and the checkout link. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door.",
+        description: "Read one public https URL. Returns the wire score, the letter, each check that needs a repair, the checkout link, and a badge for a README. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door.",
         parameters: [queryParam("url", { type: "string", format: "uri" }, "One public https URL.", true)],
         responses: {
           "200": {
@@ -687,10 +698,138 @@ function apexPaths(catalog, skillMarkdown) {
                     checkoutUrl: "https://samedaydesk.com/checkout?offer=agent_workflow",
                   },
                   claimUrl: "https://samedaydesk.com/checkout?offer=agent_workflow",
+                  badgeUrl: "https://samedaydesk.com/api/wire-repair/badge.svg?url=https%3A%2F%2Fexample.com%2F",
+                  badgeMarkdown: "[![SameDayDesk Wire](https://samedaydesk.com/api/wire-repair/badge.svg?url=https%3A%2F%2Fexample.com%2F)](https://samedaydesk.com/checkout?offer=agent_workflow)",
                   contact: "contact@samedaydesk.com",
                 },
               },
             },
+          },
+        },
+      }),
+    },
+    [BADGE_PATH]: {
+      get: operation({
+        operationId: "getWireRepairBadge",
+        summary: "SVG badge for one public URL",
+        description: "Returns an SVG badge with the wire letter and score. A repair shows the published price on the badge and the image links to that checkout. Add score and grade together to draw the badge from those figures. Cached for 5 minutes.",
+        parameters: [
+          queryParam("url", { type: "string", format: "uri" }, "One public https URL.", true),
+          queryParam("score", { type: "integer", minimum: 0, maximum: 100 }, "Wire score from 0 to 100. Send it with grade."),
+          queryParam("grade", { type: "string", enum: ["A", "B", "C", "D", "F"] }, "Letter for that score. Send it with score."),
+        ],
+        responses: {
+          "200": {
+            description: "SVG badge. SameDayDesk Wire, then the letter and score.",
+            content: {
+              "image/svg+xml": {
+                schema: { type: "string" },
+                example: "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"SameDayDesk Wire | A 94\"><title>SameDayDesk Wire | A 94</title></svg>",
+              },
+            },
+          },
+          "400": {
+            description: "The URL needs to be a public https URL.",
+            content: {
+              "image/svg+xml": {
+                schema: { type: "string" },
+                example: "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"SameDayDesk Wire | invalid url\"><title>SameDayDesk Wire | invalid url</title></svg>",
+              },
+            },
+          },
+        },
+      }),
+    },
+    [BATCH_PATH]: {
+      post: operation({
+        operationId: "diagnoseEndpointsBatch",
+        summary: "Score up to five public URLs and name one repair",
+        description: "Read one to five unique public https URLs. Returns each wire score, the failing checks, the total of the distinct published prices, and one checkout link for the highest price.",
+        idempotent: true,
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["urls"],
+                additionalProperties: false,
+                properties: {
+                  urls: {
+                    type: "array",
+                    minItems: 1,
+                    maxItems: 5,
+                    uniqueItems: true,
+                    items: { type: "string", format: "uri" },
+                  },
+                },
+              },
+              example: { urls: ["https://example.com/", "https://example.org/"] },
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "Per-URL scores, the distinct price total, and one checkout link.",
+            content: jsonContent(
+              { type: "object" },
+              {
+                count: 2,
+                averageScore: 83,
+                worstGrade: "D",
+                failingChecks: ["ai_bot_ua_blocked"],
+                results: [
+                  {
+                    url: "https://example.com/",
+                    score: 66,
+                    grade: "D",
+                    failingChecks: ["ai_bot_ua_blocked"],
+                    recommended: {
+                      id: "agent_workflow",
+                      name: "Hand one job to AI",
+                      usd: 149,
+                      currency: "USD",
+                      checkoutUrl: "https://samedaydesk.com/checkout?offer=agent_workflow",
+                    },
+                    badgeUrl: "https://samedaydesk.com/api/wire-repair/badge.svg?url=https%3A%2F%2Fexample.com%2F",
+                    badgeMarkdown: "[![SameDayDesk Wire](https://samedaydesk.com/api/wire-repair/badge.svg?url=https%3A%2F%2Fexample.com%2F)](https://samedaydesk.com/checkout?offer=agent_workflow)",
+                  },
+                  {
+                    url: "https://example.org/",
+                    score: 100,
+                    grade: "A",
+                    failingChecks: [],
+                    recommended: {
+                      id: "keep_it_working",
+                      name: "Keep it working",
+                      usd: 100,
+                      currency: "USD",
+                      interval: "month",
+                      checkoutUrl: "https://samedaydesk.com/care/buy?offer=keep_it_working",
+                    },
+                    badgeUrl: "https://samedaydesk.com/api/wire-repair/badge.svg?url=https%3A%2F%2Fexample.org%2F",
+                    badgeMarkdown: "[![SameDayDesk Wire](https://samedaydesk.com/api/wire-repair/badge.svg?url=https%3A%2F%2Fexample.org%2F)](https://samedaydesk.com/care/buy?offer=keep_it_working)",
+                  },
+                ],
+                topRecommendedOffer: {
+                  id: "agent_workflow",
+                  name: "Hand one job to AI",
+                  usd: 149,
+                  currency: "USD",
+                  checkoutUrl: "https://samedaydesk.com/checkout?offer=agent_workflow",
+                },
+                totalDistinctRepairUsd: 249,
+                checkoutUrl: "https://samedaydesk.com/checkout?offer=agent_workflow",
+                contact: "contact@samedaydesk.com",
+              },
+            ),
+          },
+          "400": {
+            description: "Send 1 to 5 unique public https URLs.",
+            content: jsonContent(
+              { type: "object", required: ["error"], properties: { error: { type: "string" } } },
+              { error: "Send 1 to 5 unique public https URLs." },
+            ),
           },
         },
       }),
@@ -836,6 +975,8 @@ export function apexApiCatalog(env = process.env) {
     { rel: "describedby", href: `${APEX_ORIGIN}${SERVICES_JSONLD_PATH}`, type: "application/ld+json", title: "Published repairs" },
     { rel: "describedby", href: `${APEX_ORIGIN}${WIRE_REPAIR_ROUTE_PATH}`, type: "application/json", title: "Wire repair route" },
     { rel: "describedby", href: `${APEX_ORIGIN}${DIAGNOSE_PATH}`, type: "application/json", title: "Endpoint diagnostic" },
+    { rel: "describedby", href: `${APEX_ORIGIN}${BADGE_PATH}`, type: "image/svg+xml", title: "Wire score badge" },
+    { rel: "describedby", href: `${APEX_ORIGIN}${BATCH_PATH}`, type: "application/json", title: "Multi-URL diagnostic" },
     { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_REGISTRY_PATHS[0]}`, type: "application/json", title: "Apex MCP registry descriptor" },
     { rel: "status", href: `${APEX_ORIGIN}/mcp`, type: "text/plain", title: "Apex MCP" },
     { rel: "status", href: `${APEX_ORIGIN}/api/health`, type: "application/json", title: "Apex health" },
