@@ -433,7 +433,8 @@ function metadataValue(value) {
 }
 
 function metadataCarriesIdentity(value) {
-  return value.includes("@") || IPV4_QUAD_RE.test(value) || WALLET_RE.test(value);
+  const visible = String(value).normalize("NFKC");
+  return visible.includes("@") || IPV4_QUAD_RE.test(visible) || WALLET_RE.test(visible);
 }
 
 function objectRecord(value) {
@@ -444,7 +445,7 @@ function assertAllowlistedMap(metadata) {
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return;
   for (const key of STRIPE_METADATA_KEYS) {
     if (!Object.hasOwn(metadata, key) || metadata[key] == null) continue;
-    if (metadataCarriesIdentity(metadataValue(metadata[key]))) {
+    if (metadataCarriesIdentity(String(metadataValue(metadata[key])).normalize("NFKC"))) {
       throw new AttributionError("stripe_metadata");
     }
   }
@@ -480,7 +481,7 @@ export function stripeDualMetadata(fields) {
     if (!STRIPE_METADATA_KEY_SET.has(key)) throw new AttributionError("stripe_metadata");
     if (forbiddenKey(key)) throw new AttributionError("forbidden_pii");
     const value = metadataValue(raw);
-    if (value.length === 0 || value.length > 500 || metadataCarriesIdentity(value)) {
+    if (value.length === 0 || value.length > 500 || metadataCarriesIdentity(String(value).normalize("NFKC"))) {
       throw new AttributionError("stripe_metadata");
     }
     if (key === "hop" && !["0", "1", "2"].includes(value)) {
@@ -544,6 +545,20 @@ export function applyStripeCheckoutAttribution(params, fields) {
       payment_intent_data: mergedChild(source, "payment_intent_data", dual.payment_intent_data.metadata),
       subscription_data: mergedChild(source, "subscription_data", dual.subscription_data.metadata),
     };
+  }
+  for (const metadata of [
+    result.metadata,
+    result.payment_intent_data && result.payment_intent_data.metadata,
+    result.subscription_data && result.subscription_data.metadata,
+    result.invoice_creation && result.invoice_creation.invoice_data && result.invoice_creation.invoice_data.metadata,
+  ]) {
+    if (!metadata || typeof metadata !== "object") continue;
+    for (const key of STRIPE_METADATA_KEYS) {
+      if (metadata[key] == null) continue;
+      if (metadataCarriesIdentity(String(metadata[key]).normalize("NFKC"))) {
+        throw new AttributionError("stripe_metadata");
+      }
+    }
   }
   assertAllowlistedMetadata(result);
   return result;

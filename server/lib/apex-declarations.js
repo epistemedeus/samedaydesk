@@ -1162,16 +1162,18 @@ const DECLARATION_TYPES = Object.freeze({
   ...Object.fromEntries(registryReadPaths.map(route => [route, "application/json; charset=utf-8"])),
 });
 
-function sendPreflight(res) {
+const ETAG_MEDIA = new Set(["application/mcp-server-card+json", "application/ai-catalog+json"]);
+const DECLARATION_ALLOW_HEADERS = "Accept, Content-Type";
+const DISCOVERY_ALLOW_HEADERS = "Accept, Content-Type, If-None-Match";
+
+function sendPreflight(res, allowHeaders = DECLARATION_ALLOW_HEADERS) {
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-  res.set("Access-Control-Allow-Headers", "Accept, Content-Type");
+  res.set("Access-Control-Allow-Headers", allowHeaders);
   res.set("Access-Control-Max-Age", "600");
   res.set("Link", '</.well-known/api-catalog>; rel="api-catalog"');
   res.sendStatus(204);
 }
-
-const ETAG_MEDIA = new Set(["application/mcp-server-card+json", "application/ai-catalog+json"]);
 
 function quotedSha256(payload) {
   return `"${createHash("sha256").update(payload).digest("hex")}"`;
@@ -1196,7 +1198,7 @@ function sendDeclaration(req, res, body, contentType) {
   res.status(matched ? 304 : 200);
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-  res.set("Access-Control-Allow-Headers", "Accept, Content-Type");
+  res.set("Access-Control-Allow-Headers", etag ? DISCOVERY_ALLOW_HEADERS : DECLARATION_ALLOW_HEADERS);
   if (etag) res.set("Access-Control-Expose-Headers", "ETag");
   res.set("Cache-Control", "no-cache");
   res.set("Link", '</.well-known/api-catalog>; rel="api-catalog"');
@@ -1209,7 +1211,7 @@ function sendDeclaration(req, res, body, contentType) {
 }
 
 function sendMcpServerCard(req, res) {
-  if (req.method === "OPTIONS") return sendPreflight(res);
+  if (req.method === "OPTIONS") return sendPreflight(res, DISCOVERY_ALLOW_HEADERS);
   return sendDeclaration(req, res, JSON.stringify(apexMcpServerCard()), DECLARATION_TYPES[MCP_CANONICAL_SERVER_CARD_PATH]);
 }
 
@@ -1238,7 +1240,8 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
   for (const path of Object.keys(builders)) {
     if (!DECLARATION_FETCH_PATHS.includes(path)) throw new Error(`declaration path ${path} is not classified`);
     const handler = (req, res) => {
-      if (req.method === "OPTIONS") return sendPreflight(res);
+      const discovery = path === MCP_SERVER_CARD_PATH || path === MCP_CANONICAL_SERVER_CARD_PATH || path === AI_CATALOG_PATH;
+      if (req.method === "OPTIONS") return sendPreflight(res, discovery ? DISCOVERY_ALLOW_HEADERS : DECLARATION_ALLOW_HEADERS);
       return sendDeclaration(req, res, builders[path](), DECLARATION_TYPES[path]);
     };
     app.options(path, handler);

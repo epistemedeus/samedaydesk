@@ -4,6 +4,7 @@ import { CareError } from "./care-contract.js";
 import {
   AttributionError,
   acceptStripeSettlement,
+  STRIPE_METADATA_KEYS,
   applyStripeCheckoutAttribution,
   assertAllowlistedMetadata,
   assertNoForbiddenPii,
@@ -99,6 +100,21 @@ export function sealCheckoutSession(params, source = {}) {
     assertNoForbiddenPii(sealed.metadata);
     if (sealed.payment_intent_data) assertNoForbiddenPii(sealed.payment_intent_data.metadata);
     if (sealed.subscription_data) assertNoForbiddenPii(sealed.subscription_data.metadata);
+    for (const metadata of [
+      sealed.metadata,
+      sealed.payment_intent_data && sealed.payment_intent_data.metadata,
+      sealed.subscription_data && sealed.subscription_data.metadata,
+      sealed.invoice_creation && sealed.invoice_creation.invoice_data && sealed.invoice_creation.invoice_data.metadata,
+    ]) {
+      if (!metadata || typeof metadata !== "object") continue;
+      for (const key of STRIPE_METADATA_KEYS) {
+        if (metadata[key] == null) continue;
+        const visible = String(metadata[key]).normalize("NFKC");
+        if (visible.includes("@") || /(?:\d{1,3}\.){3}\d{1,3}/.test(visible) || /0x[0-9a-fA-F]{40}/.test(visible)) {
+          throw new AttributionError("stripe_metadata");
+        }
+      }
+    }
     assertAllowlistedMetadata(sealed);
     return sealed;
   } catch (error) {

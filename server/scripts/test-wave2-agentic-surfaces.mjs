@@ -51,6 +51,7 @@ async function assertConditionalGet(get, path, body, response) {
   const etag = quotedSha256(body);
   assert.equal(response.headers.get("etag"), etag, path);
   assert.equal(response.headers.get("access-control-expose-headers"), "ETag", path);
+  assert.equal(response.headers.get("access-control-allow-headers"), "Accept, Content-Type, If-None-Match", path);
   const fresh = await get(path, { headers: { "if-none-match": etag } });
   assert.equal(fresh.status, 304, path);
   assert.equal(await fresh.text(), "");
@@ -164,6 +165,14 @@ test("canonical discovery routes match the legacy server card and AI catalog", a
   assert.match(mcp.headers.get("content-type"), /^text\/plain/);
   const preflight = await get("/mcp/server-card", { method: "OPTIONS" });
   assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("access-control-allow-headers"), "Accept, Content-Type, If-None-Match");
+  const legacyPreflight = await get("/.well-known/mcp/server-card.json", { method: "OPTIONS" });
+  assert.equal(legacyPreflight.status, 204);
+  assert.equal(legacyPreflight.headers.get("access-control-allow-headers"), "Accept, Content-Type, If-None-Match");
+  const catalogPreflight = await get("/.well-known/ai-catalog.json", { method: "OPTIONS" });
+  assert.equal(catalogPreflight.status, 204);
+  assert.equal(catalogPreflight.headers.get("access-control-allow-headers"), "Accept, Content-Type, If-None-Match");
+  assert.equal(openapi.headers.get("access-control-allow-headers"), "Accept, Content-Type");
   const surfaces = [canonicalBody, legacyBody, JSON.stringify(catalogBody), JSON.stringify(service), llmsBody, JSON.stringify(spec), JSON.stringify(agent), await skill.text()];
   for (const surface of surfaces) assertClean(surface, "machine surface");
   const refused = await get("/api/care/checkout", {
@@ -280,7 +289,7 @@ test("private JWKs, disguised keys, identity-bearing values, and child metadata 
     hop: "1",
     ref: REF,
   };
-  const identities = ["buyer@example.test", "203.0.113.10", `0x${"ab".repeat(20)}`, "edge 8.8.4.4 now"];
+  const identities = ["buyer@example.test", "203.0.113.10", `0x${"ab".repeat(20)}`, "edge 8.8.4.4 now", "buyer\uFF20example.test"];
   for (const value of identities) {
     assert.throws(
       () => applyStripeCheckoutAttribution({ metadata: { attr_first: value } }, fields),
