@@ -189,7 +189,7 @@ const TOOL_AUTHORITY = Object.freeze({
     network: "public-url",
     http: "GET /api/wire-repair/diagnose?url=",
     rateLimit: `${AGENT_READINESS_RATE_LIMIT_DEFAULT} per ${AGENT_READINESS_RATE_WINDOW_MS_DEFAULT}ms per client key`,
-    note: "Reads one public https URL. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door. An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt. The response includes a badge URL and README markdown.",
+    note: "Reads one public https URL. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door. An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt. HTTP 402 with no PAYMENT-REQUIRED header is the 499 USD repair. The response includes a badge URL and README markdown.",
   },
   [BATCH_TOOL_NAME]: {
     tier: "free",
@@ -197,7 +197,7 @@ const TOOL_AUTHORITY = Object.freeze({
     network: "public-url",
     http: "POST /api/wire-repair/batch-diagnose",
     rateLimit: `${AGENT_READINESS_RATE_LIMIT_DEFAULT} per ${AGENT_READINESS_RATE_WINDOW_MS_DEFAULT}ms per client key`,
-    note: "Reads one to five public https URLs. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door. An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt. The checkout is the highest published price.",
+    note: "Reads one to five public https URLs. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door. An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt. HTTP 402 with no PAYMENT-REQUIRED header is the 499 USD repair. The checkout is the highest published price.",
   },
 });
 
@@ -685,7 +685,7 @@ function apexPaths(catalog, skillMarkdown) {
       get: operation({
         operationId: "diagnoseEndpointForRepair",
         summary: "Score one public URL and name the repair",
-        description: "Read one public https URL. Returns the wire score, the letter, each check that needs a repair, the checkout link, and a badge for a README. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door. An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt.",
+        description: "Read one public https URL. Returns the wire score, the letter, each check that needs a repair, the checkout link, and a badge for a README. HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot is the 149 USD repair. HTTP 401 is the 349 USD server. HTTP 404 or 5xx is the 249 USD front door. An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt. HTTP 402 with no PAYMENT-REQUIRED header is the 499 USD repair.",
         parameters: [queryParam("url", { type: "string", format: "uri" }, "One public https URL.", true)],
         responses: {
           "200": {
@@ -752,7 +752,7 @@ function apexPaths(catalog, skillMarkdown) {
       post: operation({
         operationId: "diagnoseEndpointsBatch",
         summary: "Score up to five public URLs and name one repair",
-        description: "Read one to five unique public https URLs. Returns each wire score, the failing checks, the total of the distinct published prices, and one checkout link for the highest price. An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt.",
+        description: "Read one to five unique public https URLs. Returns each wire score, the failing checks, the total of the distinct published prices, and one checkout link for the highest price. An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt. HTTP 402 with no PAYMENT-REQUIRED header is the 499 USD repair.",
         idempotent: true,
         requestBody: {
           required: true,

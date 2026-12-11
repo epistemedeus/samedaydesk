@@ -28,6 +28,10 @@ export const LLMS_TXT_OVERSIZE_WARNING = "context-bloat";
 export const LLMS_TXT_OVERSIZE_DEDUCTION = 15;
 export const LLMS_TXT_OVERSIZE_SENTENCE =
   "An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt.";
+export const BARE_402_CODE = "bare_402";
+export const BARE_402_SENTENCE = "HTTP 402 with no PAYMENT-REQUIRED header is the 499 USD repair.";
+const BARE_402_DETAIL = "Do not sign this HTTP 402. It is a credit or empty response with no PAYMENT-REQUIRED header.";
+const PAYMENT_CHALLENGE_HEADERS = Object.freeze(["payment-required", "x-payment-required"]);
 
 function pathOf(target) {
   return target instanceof URL ? target.pathname : "";
@@ -72,6 +76,7 @@ export const DIAGNOSTIC_REPAIR = Object.freeze({
   x402_header_overflow_8192: "machine_payment_route",
   x402_header_over_6500: "machine_payment_route",
   x402_missing_bazaar_extension: "agent_storefront",
+  [BARE_402_CODE]: "machine_payment_route",
 });
 
 const PUBLIC_URL = "Use a public https URL such as https://example.com/.";
@@ -109,6 +114,7 @@ export const diagnoseMcpTool = Object.freeze({
     "Compares a browser read with GPTBot, ClaudeBot, and PerplexityBot. " +
     "HTTP 403 to those bots maps to the 149 USD repair. HTTP 401 maps to the 349 USD server. HTTP 404 or 5xx maps to the 249 USD front door. " +
     `${LLMS_TXT_OVERSIZE_SENTENCE} ` +
+    `${BARE_402_SENTENCE} ` +
     "The response includes a badge URL and markdown for a README.",
   inputSchema: Object.freeze({
     type: "object",
@@ -137,7 +143,7 @@ export const batchMcpTool = Object.freeze({
   description:
     "Free. Read one to five public https URLs and return each wire score, the letter, the published repair, the total of the distinct prices, and one checkout link. " +
     "HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot maps to the 149 USD repair. HTTP 401 maps to the 349 USD server. HTTP 404 or 5xx maps to the 249 USD front door. " +
-    LLMS_TXT_OVERSIZE_SENTENCE,
+    `${LLMS_TXT_OVERSIZE_SENTENCE} ${BARE_402_SENTENCE}`,
   inputSchema: Object.freeze({
     type: "object",
     additionalProperties: false,
@@ -264,8 +270,9 @@ function sanitizeHeaders(headers) {
     if (["set-cookie", "cookie", "authorization", "proxy-authorization"].includes(name)) continue;
     const text = Array.isArray(raw) ? raw.map((item) => String(item)).join(", ") : String(raw ?? "");
     out.bytes += Buffer.byteLength(name) + Buffer.byteLength(text) + 4;
-    if (name === "payment-required") {
-      out.paymentLength = Buffer.byteLength(text);
+    if (name === "payment-required" || name === "x-payment-required") {
+      const length = Buffer.byteLength(text);
+      if (length > out.paymentLength) out.paymentLength = length;
       continue;
     }
     if (name === "www-authenticate") {
@@ -294,7 +301,7 @@ function sanitizeHeaders(headers) {
       continue;
     }
     if (name === "access-control-expose-headers") {
-      out.exposePayment = /(?:^|,)\s*payment-required\s*(?:,|$)/i.test(text.slice(0, 2000));
+      out.exposePayment = /(?:^|,)\s*(?:x-)?payment-required\s*(?:,|$)/i.test(text.slice(0, 2000));
       continue;
     }
     if (name === "content-type") {
@@ -349,12 +356,14 @@ function inspect(raw, cap = DIAGNOSE_MAX_BYTES) {
   const status = Number(raw?.status) || 0;
   const challenge = headers.challengeHeader || (status === 403 && headers.cloudflare && (headers.cfRay || challengeBody(body)));
   const paymentBazaar = status === 402 && (headerHasBazaar(raw?.headers) || hasBazaarExtension(full));
+  const paymentChallenge = hasPaymentChallenge(raw?.headers);
   return {
     status,
     headers,
     body,
     challenge,
     paymentBazaar,
+    paymentChallenge,
     bodyBytes: measured.bytes,
     bodyBytesExact: measured.exact,
   };
@@ -419,11 +428,32 @@ function hasBazaarExtension(text) {
   return Boolean(extensions && typeof extensions === "object" && !Array.isArray(extensions) && extensions.bazaar != null);
 }
 
+function headerValues(headers, names) {
+  const wanted = new Set(names);
+  const values = [];
+  if (!headers || typeof headers !== "object") return values;
+  for (const [key, raw] of Object.entries(headers)) {
+    if (!wanted.has(String(key).toLowerCase())) continue;
+    const text = Array.isArray(raw) ? raw.map((item) => String(item)).join(", ") : String(raw ?? "");
+    const trimmed = text.trim();
+    if (trimmed) values.push(trimmed);
+  }
+  return values;
+}
+
+function recognizesPaymentChallenge(text) {
+  const parsed = paymentObject(text);
+  if (!parsed) return false;
+  return parsed.x402Version === 2 || parsed.x402Version === "2";
+}
+
+function hasPaymentChallenge(headers) {
+  return headerValues(headers, PAYMENT_CHALLENGE_HEADERS).some((text) => recognizesPaymentChallenge(text));
+}
+
 function headerHasBazaar(headers) {
   if (!headers || typeof headers !== "object") return false;
-  for (const [key, raw] of Object.entries(headers)) {
-    if (String(key).toLowerCase() !== "payment-required") continue;
-    const text = Array.isArray(raw) ? raw.map((item) => String(item)).join(", ") : String(raw ?? "");
+  for (const text of headerValues(headers, PAYMENT_CHALLENGE_HEADERS)) {
     if (hasBazaarExtension(text)) return true;
   }
   return false;
@@ -535,12 +565,23 @@ function discoveryCheck(spec, res) {
 
 function headerCheck(res) {
   const headers = res.headers;
+  // A present payment header stays on the size and Bazaar checks. bare_402 is the empty case.
+  if (res.status === 402 && !res.paymentChallenge && headers.paymentLength <= 6500) {
+    const offer = offerFor(BARE_402_CODE);
+    return repairCheck(
+      "cors_and_headers",
+      "headers",
+      BARE_402_CODE,
+      `${BARE_402_DETAIL} ${repairSentence(offer)}`,
+      { httpStatus: res.status },
+    );
+  }
   const codes = [];
   if (headers.overflow) codes.push("x402_header_overflow_8192");
   if (headers.paymentLength > 6500) codes.push("x402_header_over_6500");
   const paymentSignal = res.status === 402 || headers.paymentLength > 0;
   if (paymentSignal && (headers.allowOrigin !== "*" || !headers.exposePayment)) codes.push("cors_missing_payment_required");
-  if (res.status === 402 && !res.paymentBazaar) codes.push("x402_missing_bazaar_extension");
+  if (res.status === 402 && res.paymentChallenge && !res.paymentBazaar) codes.push("x402_missing_bazaar_extension");
   if (!codes.length) return passCheck("cors_and_headers", "headers", "Response headers fit the published payment checks.", { httpStatus: res.status });
   let best = codes[0];
   for (const code of codes) {
