@@ -83,15 +83,19 @@ export class SqliteStore {
   #release(row) {
     if (row.reservation) this.db.prepare("UPDATE usage SET units=units-? WHERE tenant=?").run(row.reservation, row.tenant);
   }
+  #interrupt(row) {
+    const body = this.#body(row);
+    body.status = "uncertain";
+    body.completedAt = Math.max(this.now(), row.deadline);
+    body.error = { code: "execution_interrupted" };
+    // No payment can start past deadline. Possible spend is never refunded.
+    if (!row.possible) this.#release(row);
+    this.#save(row, body, { active: 0, reservation: row.possible ? row.reservation : 0 });
+    return body;
+  }
   #expire() {
     for (const row of this.db.prepare("SELECT * FROM attempts WHERE active=1 AND deadline<=?").all(this.now())) {
-      const body = this.#body(row);
-      body.status = "uncertain";
-      body.completedAt = this.now();
-      body.error = { code: "execution_interrupted" };
-      // No payment can start past deadline. Possible spend is never refunded.
-      if (!row.possible) this.#release(row);
-      this.#save(row, body, { active: 0, reservation: row.possible ? row.reservation : 0 });
+      this.#interrupt(row);
     }
   }
   replay(tenant, idem, requestDigest) {
@@ -168,6 +172,8 @@ export class SqliteStore {
       const row = this.db.prepare("SELECT * FROM attempts WHERE id=?").get(id);
       if (!row) fail("receipt_not_found", 404);
       if (!row.active) return this.#body(row);
+      // The abort timer can fire before Date.now reaches the stored deadline.
+      if (row.deadline <= this.now() || error?.code === "deadline_exceeded") return this.#interrupt(row);
       const body = this.#body(row);
       body.output = output;
       body.error = error;

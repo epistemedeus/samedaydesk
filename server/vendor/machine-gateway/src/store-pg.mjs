@@ -127,7 +127,7 @@ export class PostgresGatewayStore {
       const row = (await this.one("SELECT * FROM attempts WHERE id=?", id));
       if (!row) fail("receipt_not_found", 404);
       if (!row.active) return this.#body(row);
-      if (row.deadline <= this.now()) return this.#interrupt(row);
+      if (row.deadline <= this.now() || error?.code === "deadline_exceeded") return this.#interrupt(row);
       const body = this.#body(row);
       body.output = output;
       body.error = error;
