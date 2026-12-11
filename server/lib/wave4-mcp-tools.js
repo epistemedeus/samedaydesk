@@ -1,4 +1,4 @@
-import { diagnoseMcpTool } from "./endpoint-diagnostic.js";
+import { batchMcpTool, diagnoseMcpTool } from "./endpoint-diagnostic.js";
 import {
   GPT_AUTH_TYPES,
   GPT_TARGET_RUNTIMES,
@@ -56,6 +56,7 @@ const WAVE4_TOOLS = [
     },
   },
   diagnoseMcpTool,
+  batchMcpTool,
 ].map((tool) => ({
   ...tool,
   annotations: { ...tool.annotations, title: tool.title },

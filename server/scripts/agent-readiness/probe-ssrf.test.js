@@ -129,6 +129,42 @@ test("the probe calls only initialize, tools/list, and the unknown tool", async 
   assert.throws(() => mcpRpcBody("tools/call"));
 });
 
+test("HTTP 402 keeps a bounded body and other error bodies stay empty", async () => {
+  const secret = "payment-body-secret";
+  const server = http.createServer((req, res) => {
+    if (req.url === "/pay") {
+      res.writeHead(402, { "content-type": "application/json", "set-cookie": `session=${secret}` });
+      res.end(JSON.stringify({ extensions: { bazaar: { ok: true } }, secret }));
+      return;
+    }
+    res.writeHead(req.url === "/missing" ? 404 : 503);
+    res.end(secret);
+  });
+  const port = await listen(server);
+  const wiring = wireSockets([{ address: PUBLIC_IP, server }]);
+  try {
+    const pay = await rawExchange(new URL(`http://pay.example:${port}/pay`), {
+      address: { address: PUBLIC_IP, family: 4 },
+      maxBytes: 1000,
+      timeoutMs: 2000,
+    });
+    assert.equal(pay.status, 402);
+    assert.match(pay.body, /"bazaar"/);
+    assert.equal(pay.disposed, undefined);
+    const missing = await rawExchange(new URL(`http://pay.example:${port}/missing`), {
+      address: { address: PUBLIC_IP, family: 4 },
+      timeoutMs: 2000,
+    });
+    assert.equal(missing.status, 404);
+    assert.equal(missing.body, "");
+    assert.equal(missing.disposed, true);
+    assert.equal(String(missing.body).includes(secret), false);
+  } finally {
+    wiring.restore();
+    await close(server);
+  }
+});
+
 test("response bodies are capped", async () => {
   const server = http.createServer((_req, res) => {
     res.end("x".repeat(250_000));

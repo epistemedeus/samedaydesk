@@ -25,7 +25,17 @@ Send a known wire failure code to the wire repair route. The answer includes the
 
 Paste one public https URL into https://samedaydesk.com/api/wire-repair/diagnose or call the MCP tool diagnose_endpoint_for_repair on https://samedaydesk.com/mcp.
 
-The answer is a wire score, a letter, and a checkout link. A browser read is compared with GPTBot, ClaudeBot, and PerplexityBot.
+The answer is a wire score, a letter, a checkout link, and a badge you can paste into a README. The markdown link is the checkout for that repair.
+
+```
+[![SameDayDesk Wire](https://samedaydesk.com/api/wire-repair/badge.svg?url=https%3A%2F%2Fexample.com%2F)](https://samedaydesk.com/checkout?offer=agent_workflow)
+```
+
+The badge image is GET https://samedaydesk.com/api/wire-repair/badge.svg?url=https://example.com/. Add score and grade together when you already have them, for example score=88 and grade=B.
+
+Send one to five unique public https URLs to POST https://samedaydesk.com/api/wire-repair/batch-diagnose with a JSON body of urls, or call the MCP tool diagnose_endpoints_batch. The answer includes each score, the total of the distinct prices, and one checkout link.
+
+A browser read is compared with GPTBot, ClaudeBot, and PerplexityBot.
 
 | Check | Repair | Price |
 | --- | --- | --- |

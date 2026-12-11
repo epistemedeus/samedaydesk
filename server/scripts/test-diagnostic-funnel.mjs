@@ -254,6 +254,109 @@ describe("live endpoint diagnostic", { concurrency: false }, () => {
     }
   });
 
+  test("an HTTP 402 with Bazaar metadata and an oversized payment header recommends 499 USD", async () => {
+    const mark = "PAY_SECRET_9f3a";
+    const bazaar = {
+      x402Version: 2,
+      accepts: [{ scheme: "exact", network: "eip155:8453", amount: "1", extra: mark }],
+      resource: { description: "d".repeat(12_000) },
+      extensions: { bazaar: { schema: { properties: { output: { type: "object" } } } } },
+    };
+    const encoded = Buffer.from(JSON.stringify(bazaar)).toString("base64");
+    assert.ok(Buffer.byteLength(encoded) > 8192);
+    const pay = (body) => ({
+      status: 402,
+      headers: {
+        "content-type": "application/json",
+        "payment-required": encoded,
+        "set-cookie": `session=${mark}`,
+        authorization: `Bearer ${mark}`,
+      },
+      body,
+    });
+    useScene(split(pay(JSON.stringify(bazaar)), pay("")));
+    const sized = await diagnose(PUBLIC);
+    assert.equal(sized.body.recommended.id, "machine_payment_route");
+    assert.equal(sized.body.recommended.usd, 499);
+    assert.equal(sized.body.recommended.usd, publishedOffer("machine_payment_route").usd);
+    assert.equal(sized.body.failingChecks.includes("x402_missing_bazaar_extension"), false);
+    assert.equal(sized.body.failingChecks.includes("x402_header_overflow_8192"), true);
+    assert.notEqual(sized.body.recommended.id, "agent_storefront");
+    const dumped = JSON.stringify(sized);
+    assert.equal(dumped.includes(mark), false);
+    assert.equal(dumped.includes(encoded.slice(0, 80)), false);
+    assert.equal(dumped.includes("payment-required"), false);
+
+    useScene(split(pay(""), pay("")));
+    const headerOnly = await diagnose(PUBLIC);
+    assert.equal(headerOnly.body.recommended.id, "machine_payment_route");
+    assert.equal(headerOnly.body.recommended.usd, 499);
+    assert.equal(headerOnly.body.failingChecks.includes("x402_missing_bazaar_extension"), false);
+
+    const bodyOnly = {
+      status: 402,
+      headers: {
+        "content-type": "application/json",
+        "payment-required": "x".repeat(7000),
+      },
+      body: JSON.stringify({ extensions: { bazaar: { info: { input: { method: "GET" } } }, note: mark } }),
+    };
+    useScene(split(bodyOnly, bodyOnly));
+    const fromBody = await diagnose(PUBLIC);
+    assert.equal(fromBody.body.recommended.id, "machine_payment_route");
+    assert.equal(fromBody.body.recommended.usd, 499);
+    assert.equal(fromBody.body.failingChecks.includes("x402_header_over_6500"), true);
+    assert.equal(fromBody.body.failingChecks.includes("cors_missing_payment_required"), false);
+    assert.equal(fromBody.body.failingChecks.includes("x402_missing_bazaar_extension"), false);
+    assert.equal(JSON.stringify(fromBody).includes(mark), false);
+
+    const corsOnly = {
+      status: 402,
+      headers: {
+        "content-type": "application/json",
+        "payment-required": Buffer.from(JSON.stringify({
+          x402Version: 2,
+          extensions: { bazaar: { schema: {} } },
+        })).toString("base64"),
+      },
+      body: "",
+    };
+    useScene(split(corsOnly, corsOnly));
+    const cors = await diagnose(PUBLIC);
+    assert.deepEqual(cors.body.failingChecks, ["cors_missing_payment_required"]);
+    assert.equal(cors.body.recommended.id, "machine_payment_route");
+    assert.equal(cors.body.recommended.usd, 499);
+
+    const bare = {
+      status: 402,
+      headers: {
+        "content-type": "application/json",
+        "payment-required": Buffer.from(JSON.stringify({ x402Version: 2, accepts: [] })).toString("base64"),
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "PAYMENT-REQUIRED, PAYMENT-RESPONSE",
+      },
+      body: JSON.stringify({ x402Version: 2, accepts: [] }),
+    };
+    useScene(split(bare, bare));
+    const missing = await diagnose(PUBLIC);
+    assert.deepEqual(missing.body.failingChecks, ["x402_missing_bazaar_extension"]);
+    assert.equal(missing.body.recommended.id, "agent_storefront");
+    assert.equal(missing.body.recommended.usd, 999);
+
+    useScene(split(pay(JSON.stringify(bazaar)), pay("")));
+    const response = await fetch(`${base}/api/wire-repair/diagnose?url=${encodeURIComponent(PUBLIC)}`);
+    assert.equal(response.status, 200);
+    const httpBody = await response.json();
+    assert.equal(httpBody.recommended.id, "machine_payment_route");
+    assert.equal(httpBody.recommended.usd, 499);
+    assert.equal(JSON.stringify(httpBody).includes(mark), false);
+    const badge = await fetch(`${base}/api/wire-repair/badge.svg?url=${encodeURIComponent(PUBLIC)}`);
+    const svg = await badge.text();
+    assert.equal(svg.includes(mark), false);
+    assert.equal(svg.includes(encoded.slice(0, 40)), false);
+    assert.match(svg, /Fix \$499/);
+  });
+
   test("a bot block plus a missing server card recommends the higher published repair", async () => {
     useScene(
       split(page(200), page(403, { server: "cloudflare", "cf-ray": RAY }, "Just a moment")),

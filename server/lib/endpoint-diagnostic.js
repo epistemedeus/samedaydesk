@@ -1,15 +1,22 @@
 // Read-only diagnostic for one public HTTPS endpoint.
 // Scores discovery, bot access, and whether the URL is a sign-in or a dead page.
 // Maps each failing check to a published SameDayDesk repair. No checkout, no mail, no stored state.
+import { ORIGIN } from "./gpt-migration-catalog.js";
 import { decorateCheckoutLinks } from "./pilot-attribution.js";
 import { CONTACT, publishedOffer } from "./wire-repair-catalog.js";
 import { PublicHostError, assertPublicUrl } from "./agent-readiness/ssrf.js";
 import { createRequestBudget } from "./agent-readiness/request-budget.js";
-import { rawExchange } from "./agent-readiness/probe.js";
+import { PAYMENT_BODY_BYTES, rawExchange } from "./agent-readiness/probe.js";
 import { RateLimitError, clientKey, consumeClient } from "./agent-readiness/rate-limit.js";
 
 export const DIAGNOSE_PATH = "/api/wire-repair/diagnose";
 export const DIAGNOSE_TOOL_NAME = "diagnose_endpoint_for_repair";
+export const BADGE_PATH = "/api/wire-repair/badge.svg";
+export const BATCH_PATH = "/api/wire-repair/batch-diagnose";
+export const BATCH_TOOL_NAME = "diagnose_endpoints_batch";
+export const BATCH_MAX_URLS = 5;
+export const BATCH_CONCURRENCY = 2;
+export const BADGE_CACHE_TTL_MS = 5 * 60 * 1000;
 export const DIAGNOSE_TIMEOUT_MS = 5000;
 export const DIAGNOSE_MAX_BYTES = 8192;
 
@@ -73,7 +80,8 @@ export const diagnoseMcpTool = Object.freeze({
   description:
     "Free. Read one public https URL and return the wire score, the letter grade, each check that needs a repair, the published price, and the checkout link. " +
     "Compares a browser read with GPTBot, ClaudeBot, and PerplexityBot. " +
-    "HTTP 403 to those bots maps to the 149 USD repair. HTTP 401 maps to the 349 USD server. HTTP 404 or 5xx maps to the 249 USD front door.",
+    "HTTP 403 to those bots maps to the 149 USD repair. HTTP 401 maps to the 349 USD server. HTTP 404 or 5xx maps to the 249 USD front door. " +
+    "The response includes a badge URL and markdown for a README.",
   inputSchema: Object.freeze({
     type: "object",
     additionalProperties: false,
@@ -85,6 +93,40 @@ export const diagnoseMcpTool = Object.freeze({
         maxLength: 2048,
         description: "One public https URL, such as https://example.com/.",
       },
+    }),
+  }),
+});
+
+export const batchMcpTool = Object.freeze({
+  name: BATCH_TOOL_NAME,
+  title: "Diagnose Endpoints For Repair",
+  annotations: Object.freeze({
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true,
+  }),
+  description:
+    "Free. Read one to five public https URLs and return each wire score, the letter, the published repair, the total of the distinct prices, and one checkout link. " +
+    "HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot maps to the 149 USD repair. HTTP 401 maps to the 349 USD server. HTTP 404 or 5xx maps to the 249 USD front door.",
+  inputSchema: Object.freeze({
+    type: "object",
+    additionalProperties: false,
+    required: ["urls"],
+    properties: Object.freeze({
+      urls: Object.freeze({
+        type: "array",
+        minItems: 1,
+        maxItems: BATCH_MAX_URLS,
+        uniqueItems: true,
+        description: "One to five unique public https URLs.",
+        items: Object.freeze({
+          type: "string",
+          minLength: 8,
+          maxLength: 2048,
+          description: "One public https URL, such as https://example.com/.",
+        }),
+      }),
     }),
   }),
 });
@@ -236,12 +278,20 @@ function challengeBody(body) {
   return sample.includes("cf-browser-verification") || sample.includes("just a moment") || sample.includes("attention required");
 }
 
+function bodyText(value) {
+  if (typeof value === "string") return value;
+  if (Buffer.isBuffer(value)) return value.toString("utf8");
+  return "";
+}
+
 function inspect(raw) {
-  const body = typeof raw?.body === "string" ? raw.body.slice(0, DIAGNOSE_MAX_BYTES) : "";
+  const full = bodyText(raw?.body);
+  const body = full.slice(0, DIAGNOSE_MAX_BYTES);
   const headers = sanitizeHeaders(raw?.headers);
   const status = Number(raw?.status) || 0;
   const challenge = headers.challengeHeader || (status === 403 && headers.cloudflare && (headers.cfRay || challengeBody(body)));
-  return { status, headers, body, challenge };
+  const paymentBazaar = status === 402 && (headerHasBazaar(raw?.headers) || hasBazaarExtension(full));
+  return { status, headers, body, challenge, paymentBazaar };
 }
 
 function authClass(res) {
@@ -275,6 +325,42 @@ function jsonObject(body) {
   } catch {
     return null;
   }
+}
+
+function decodePaymentText(text) {
+  const compact = String(text || "").replace(/\s+/g, "");
+  if (compact.length < 8 || compact.length > 96_000) return "";
+  if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(compact)) return "";
+  try {
+    const encoding = compact.includes("-") || compact.includes("_") ? "base64url" : "base64";
+    return Buffer.from(compact, encoding).toString("utf8");
+  } catch {
+    return "";
+  }
+}
+
+function paymentObject(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return null;
+  const direct = jsonObject(raw.length > PAYMENT_BODY_BYTES ? raw.slice(0, PAYMENT_BODY_BYTES) : raw);
+  if (direct) return direct;
+  const decoded = decodePaymentText(raw);
+  return decoded ? jsonObject(decoded) : null;
+}
+
+function hasBazaarExtension(text) {
+  const extensions = paymentObject(text)?.extensions;
+  return Boolean(extensions && typeof extensions === "object" && !Array.isArray(extensions) && extensions.bazaar != null);
+}
+
+function headerHasBazaar(headers) {
+  if (!headers || typeof headers !== "object") return false;
+  for (const [key, raw] of Object.entries(headers)) {
+    if (String(key).toLowerCase() !== "payment-required") continue;
+    const text = Array.isArray(raw) ? raw.map((item) => String(item)).join(", ") : String(raw ?? "");
+    if (hasBazaarExtension(text)) return true;
+  }
+  return false;
 }
 
 function discoveryPasses(spec, res) {
@@ -347,10 +433,7 @@ function headerCheck(res) {
   if (headers.paymentLength > 6500) codes.push("x402_header_over_6500");
   const paymentSignal = res.status === 402 || headers.paymentLength > 0;
   if (paymentSignal && (headers.allowOrigin !== "*" || !headers.exposePayment)) codes.push("cors_missing_payment_required");
-  if (res.status === 402) {
-    const json = jsonObject(res.body);
-    if (!json?.extensions || json.extensions.bazaar == null) codes.push("x402_missing_bazaar_extension");
-  }
+  if (res.status === 402 && !res.paymentBazaar) codes.push("x402_missing_bazaar_extension");
   if (!codes.length) return passCheck("cors_and_headers", "headers", "Response headers fit the published payment checks.", { httpStatus: res.status });
   let best = codes[0];
   for (const code of codes) {
@@ -422,10 +505,11 @@ async function defaultExchange(target, { userAgent, address, signal, maxBytes })
     timeoutMs: DIAGNOSE_TIMEOUT_MS,
     headers: { accept: "application/json, text/plain;q=0.5, */*;q=0.1" },
   });
+  const limit = res.status === 402 ? Math.max(maxBytes, PAYMENT_BODY_BYTES) : maxBytes;
   return {
     status: res.status || 0,
     headers: res.headers || {},
-    body: typeof res.body === "string" ? res.body.slice(0, maxBytes) : "",
+    body: typeof res.body === "string" ? res.body.slice(0, limit) : "",
   };
 }
 
@@ -462,7 +546,221 @@ async function readOnce(target, context) {
   }
 }
 
-function linesFor(score, grade, offer, checks, claimUrl) {
+const GRADE_COLORS = Object.freeze({
+  A: "#1b7f3a",
+  B: "#3d7a2a",
+  C: "#8a6a00",
+  D: "#a15c00",
+  F: "#a32219",
+  invalid: "#535a66",
+});
+
+const badgeCache = new Map();
+const BADGE_CACHE_MAX = 200;
+
+export function resetWireBadgeCache() {
+  badgeCache.clear();
+}
+
+export function takeBadgeCache(key, now = Date.now()) {
+  const row = badgeCache.get(key);
+  if (!row) return null;
+  if (now >= row.expires) {
+    badgeCache.delete(key);
+    return null;
+  }
+  return row.value;
+}
+
+export function putBadgeCache(key, value, now = Date.now()) {
+  if (!badgeCache.has(key) && badgeCache.size >= BADGE_CACHE_MAX) badgeCache.clear();
+  badgeCache.set(key, { value, expires: now + BADGE_CACHE_TTL_MS });
+}
+
+function escapeXml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function bandWidth(text) {
+  return Math.max(68, Math.round(String(text).length * 7.2) + 18);
+}
+
+export function renderWireBadge({ grade = "invalid", score = null, usd = null, href = `${ORIGIN}/`, message = "" } = {}) {
+  const text = message || (grade === "invalid"
+    ? "invalid url"
+    : (usd == null ? `${grade} ${score}` : `${grade} ${score} · Fix $${usd}`));
+  const tone = /^[A-F]$/.test(grade) && !message ? grade : "invalid";
+  const color = GRADE_COLORS[tone] || GRADE_COLORS.invalid;
+  const label = "SameDayDesk Wire";
+  const spoken = `${label} | ${text}`;
+  const labelWidth = bandWidth(label);
+  const messageWidth = bandWidth(text);
+  const width = labelWidth + messageWidth;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="24" viewBox="0 0 ${width} 24" role="img" aria-label="${escapeXml(spoken)}">
+  <title>${escapeXml(spoken)}</title>
+  <defs>
+    <clipPath id="sds-wire"><rect width="${width}" height="24" rx="3"/></clipPath>
+  </defs>
+  <a href="${escapeXml(href)}" xlink:href="${escapeXml(href)}">
+    <g clip-path="url(#sds-wire)">
+      <rect width="${labelWidth}" height="24" fill="#242629"/>
+      <rect x="${labelWidth}" width="${messageWidth}" height="24" fill="${color}"/>
+    </g>
+    <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+      <text x="${labelWidth / 2}" y="16">${escapeXml(label)}</text>
+      <text x="${labelWidth + messageWidth / 2}" y="16">${escapeXml(text)}</text>
+    </g>
+  </a>
+</svg>
+`;
+}
+
+function badgeKey(url) {
+  return `${url.origin}${url.pathname}${url.search}`;
+}
+
+function shareFields(publicHref, claimUrl) {
+  const badgeUrl = `${ORIGIN}${BADGE_PATH}?url=${encodeURIComponent(publicHref)}`;
+  return {
+    badgeUrl,
+    badgeMarkdown: `[![SameDayDesk Wire](${badgeUrl})](${claimUrl})`,
+  };
+}
+
+function offerView(offer) {
+  return {
+    id: offer.id,
+    name: offer.name,
+    usd: offer.usd,
+    currency: offer.currency,
+    ...(offer.interval ? { interval: offer.interval } : {}),
+    checkoutUrl: offer.checkoutUrl,
+  };
+}
+
+function parseBadgeQuery(query) {
+  if (!query || typeof query !== "object" || Array.isArray(query.url) || Array.isArray(query.score) || Array.isArray(query.grade)) {
+    return { ok: false };
+  }
+  const hasScore = query.score !== undefined && query.score !== "";
+  const hasGrade = query.grade !== undefined && query.grade !== "";
+  if (hasScore !== hasGrade) return { ok: false };
+  let staticScore = null;
+  if (hasScore) {
+    if (typeof query.score !== "string" && typeof query.score !== "number") return { ok: false };
+    const scoreText = String(query.score);
+    if (!/^(?:100|[1-9]?\d)$/.test(scoreText)) return { ok: false };
+    const score = Number(scoreText);
+    if (query.grade !== gradeFor(score)) return { ok: false };
+    staticScore = { score, grade: query.grade };
+  }
+  const parsed = parseDiagnoseUrl(typeof query.url === "string" ? query.url : "");
+  if (!parsed.ok) return { ok: false };
+  return { ok: true, url: parsed.url, staticScore };
+}
+
+function badgeFailure(status, retryAfterSec) {
+  return {
+    status,
+    retryAfterSec,
+    svg: renderWireBadge({
+      grade: "invalid",
+      message: status === 429 ? "try later" : "",
+      href: `${ORIGIN}/`,
+    }),
+  };
+}
+
+export async function wireBadge(query, options = {}) {
+  const parsed = parseBadgeQuery(query);
+  if (!parsed.ok) return badgeFailure(400);
+  const key = badgeKey(parsed.url);
+  if (!parsed.staticScore) {
+    const cached = takeBadgeCache(key);
+    if (cached) return { status: 200, svg: renderWireBadge(cached) };
+  }
+  if (options.clientKey) {
+    try { consumeClient(`badge:${options.clientKey}`); }
+    catch (error) {
+      if (error instanceof RateLimitError) return badgeFailure(429, error.retryAfterSec);
+      throw error;
+    }
+  }
+  let admitted;
+  try {
+    admitted = await assertPublicUrl(parsed.url, options.lookup, { signal: options.signal, timeoutMs: 2000 });
+  } catch {
+    return badgeFailure(400);
+  }
+  const shown = publicUrl(admitted.url);
+  if (parsed.staticScore) {
+    return {
+      status: 200,
+      svg: renderWireBadge({
+        grade: parsed.staticScore.grade,
+        score: parsed.staticScore.score,
+        href: `${ORIGIN}${DIAGNOSE_PATH}?url=${encodeURIComponent(shown)}`,
+      }),
+    };
+  }
+  const outcome = await diagnoseEndpoint({ url: admitted.url.href }, {
+    exchange: options.exchange,
+    lookup: options.lookup,
+    signal: options.signal,
+  });
+  if (!outcome.ok || !outcome.body?.recommended) return badgeFailure(400);
+  const recommended = outcome.body.recommended;
+  const view = {
+    grade: outcome.body.grade,
+    score: outcome.body.score,
+    usd: recommended.id === "keep_it_working" ? null : recommended.usd,
+    href: recommended.checkoutUrl,
+  };
+  putBadgeCache(key, view);
+  return { status: 200, svg: renderWireBadge(view) };
+}
+
+function parseBatch(input) {
+  if (!plainObject(input) || Object.keys(input).some((key) => key !== "urls") || !Array.isArray(input.urls)) {
+    return { ok: false, result: invalid("Invalid input. Next: send urls.") };
+  }
+  if (input.urls.length < 1 || input.urls.length > BATCH_MAX_URLS) {
+    return { ok: false, result: invalid("Send 1 to 5 unique public https URLs.") };
+  }
+  const urls = [];
+  const seen = new Set();
+  for (const raw of input.urls) {
+    const one = parseDiagnoseUrl(raw);
+    if (!one.ok) return { ok: false, result: one };
+    const key = badgeKey(one.url);
+    if (seen.has(key)) return { ok: false, result: invalid("Send 1 to 5 unique public https URLs.") };
+    seen.add(key);
+    urls.push(one.url);
+  }
+  return { ok: true, urls };
+}
+
+async function mapLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      results[index] = await fn(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+function linesFor(score, grade, offer, checks, claimUrl, badgeUrl) {
   const price = offer.interval ? `${offer.usd} USD a ${offer.interval}` : `${offer.usd} USD`;
   const lines = [
     `Wire score ${score}/100. Grade ${grade}.`,
@@ -472,7 +770,24 @@ function linesFor(score, grade, offer, checks, claimUrl) {
   for (const check of checks) {
     if (check.status === "repair") lines.push(check.detail);
   }
+  if (badgeUrl) lines.push(`Badge: ${badgeUrl}`);
   lines.push(`Contact: ${CONTACT}`);
+  return lines.join("\n");
+}
+
+function batchLines(body) {
+  const offer = body.topRecommendedOffer;
+  const price = offer.interval ? `${offer.usd} USD a ${offer.interval}` : `${offer.usd} USD`;
+  const lines = [
+    `Wire scores for ${body.count} URLs. Average ${body.averageScore}. Worst grade ${body.worstGrade}.`,
+    `Recommended repair: ${offer.name}, ${price}.`,
+    `The distinct published prices total ${body.totalDistinctRepairUsd} USD.`,
+    `Checkout: ${body.checkoutUrl}`,
+  ];
+  for (const result of body.results) {
+    lines.push(`${result.url} scores ${result.score}/100, grade ${result.grade}.`);
+  }
+  lines.push(`Contact: ${body.contact}`);
   return lines.join("\n");
 }
 
@@ -527,27 +842,91 @@ export async function diagnoseEndpoint(input, options = {}) {
     const failing = checks.filter((check) => check.status === "repair");
     const recommended = recommend(failing.map((check) => check.code));
     const claimUrl = recommended.checkoutUrl;
+    const shown = publicUrl(target);
+    const share = shareFields(shown, claimUrl);
     const body = {
-      url: publicUrl(target),
+      url: shown,
       score,
       grade,
       checks,
       failingChecks: failing.map((check) => check.code),
-      recommended: {
-        id: recommended.id,
-        name: recommended.name,
-        usd: recommended.usd,
-        currency: recommended.currency,
-        ...(recommended.interval ? { interval: recommended.interval } : {}),
-        checkoutUrl: claimUrl,
-      },
+      recommended: offerView(recommended),
       claimUrl,
+      ...share,
       contact: CONTACT,
     };
-    return { ok: true, status: 200, text: linesFor(score, grade, recommended, checks, claimUrl), body };
+    return { ok: true, status: 200, text: linesFor(score, grade, recommended, checks, claimUrl, share.badgeUrl), body };
   } finally {
     budget.dispose();
   }
+}
+
+export async function diagnoseEndpointsBatch(input, options = {}) {
+  const parsed = parseBatch(input);
+  if (!parsed.ok) return parsed.result;
+  if (options.clientKey) {
+    try {
+      for (let index = 0; index < parsed.urls.length; index += 1) consumeClient(`batch:${options.clientKey}`);
+    } catch (error) {
+      if (error instanceof RateLimitError) return limited(error);
+      throw error;
+    }
+  }
+  const admitted = [];
+  for (const url of parsed.urls) {
+    try {
+      const row = await assertPublicUrl(url, options.lookup, { signal: options.signal, timeoutMs: 2000 });
+      admitted.push(row.url);
+    } catch (error) {
+      if (error instanceof PublicHostError) return invalid(refusalFor(error));
+      return invalid(PRIVATE_HOST);
+    }
+  }
+  const outcomes = await mapLimit(admitted, BATCH_CONCURRENCY, (url) => diagnoseEndpoint(
+    { url: url.href },
+    { exchange: options.exchange, lookup: options.lookup, signal: options.signal },
+  ));
+  for (const outcome of outcomes) {
+    if (!outcome?.ok) return outcome?.ok === false ? outcome : invalid(PRIVATE_HOST);
+  }
+  const results = outcomes.map((outcome) => ({
+    url: outcome.body.url,
+    score: outcome.body.score,
+    grade: outcome.body.grade,
+    failingChecks: outcome.body.failingChecks,
+    recommended: outcome.body.recommended,
+    badgeUrl: outcome.body.badgeUrl,
+    badgeMarkdown: outcome.body.badgeMarkdown,
+  }));
+  const distinct = new Map();
+  for (const result of results) distinct.set(result.recommended.id, result.recommended);
+  let topId = results[0].recommended.id;
+  for (const id of distinct.keys()) {
+    if (publishedOffer(id).cents > publishedOffer(topId).cents) topId = id;
+  }
+  const top = publishedOffer(topId);
+  const scores = results.map((result) => result.score);
+  const failingChecks = [];
+  const seenCodes = new Set();
+  for (const result of results) {
+    for (const code of result.failingChecks) {
+      if (seenCodes.has(code)) continue;
+      seenCodes.add(code);
+      failingChecks.push(code);
+    }
+  }
+  const body = {
+    count: results.length,
+    averageScore: Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length),
+    worstGrade: gradeFor(Math.min(...scores)),
+    failingChecks,
+    results,
+    topRecommendedOffer: offerView(top),
+    totalDistinctRepairUsd: [...distinct.values()].reduce((sum, offer) => sum + offer.usd, 0),
+    checkoutUrl: top.checkoutUrl,
+    contact: CONTACT,
+  };
+  return { ok: true, status: 200, text: batchLines(body), body };
 }
 
 export function handoffFromPilot(pilot) {
@@ -579,5 +958,45 @@ export async function handleEndpointDiagnose(req, res) {
     return res.status(outcome.status || 400).json({ error: outcome.text });
   }
   const decorated = decorateCheckoutLinks(outcome, handoffFromPilot(req.pilotAttribution));
+  return res.status(200).json(decorated.outcome.body);
+}
+
+function sendSvg(res, outcome) {
+  const body = Buffer.from(outcome.svg);
+  res.status(outcome.status);
+  res.set("Content-Type", "image/svg+xml; charset=utf-8");
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Access-Control-Allow-Origin", "*");
+  res.set("Cache-Control", outcome.status === 429 ? "no-store" : "public, max-age=300");
+  if (outcome.retryAfterSec) res.set("Retry-After", String(outcome.retryAfterSec));
+  res.set("Content-Length", String(body.length));
+  return res.end(body);
+}
+
+export async function handleWireBadge(req, res) {
+  const configured = req.app?.get?.("diagnosticTransport") || {};
+  const outcome = await wireBadge(req.query, {
+    exchange: configured.exchange,
+    lookup: configured.lookup,
+    clientKey: clientKey(req),
+  });
+  return sendSvg(res, outcome);
+}
+
+export async function handleBatchDiagnose(req, res) {
+  const configured = req.app?.get?.("diagnosticTransport") || {};
+  const outcome = await diagnoseEndpointsBatch(req.body, {
+    exchange: configured.exchange,
+    lookup: configured.lookup,
+    clientKey: clientKey(req),
+  });
+  res.set("Access-Control-Allow-Origin", "*");
+  res.set("Cache-Control", "no-store");
+  if (!outcome.ok) {
+    if (outcome.retryAfterSec) res.set("Retry-After", String(outcome.retryAfterSec));
+    return res.status(outcome.status || 400).json({ error: outcome.text });
+  }
+  const pilot = handoffFromPilot(req.pilotAttribution);
+  const decorated = decorateCheckoutLinks(outcome, { ...pilot, tool: BATCH_TOOL_NAME });
   return res.status(200).json(decorated.outcome.body);
 }
