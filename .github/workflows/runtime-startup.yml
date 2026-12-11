@@ -72,6 +72,7 @@ jobs:
       - run: npm run test:hosted-startup
       - run: npm run test:machine-discovery
       - run: node --test server/scripts/test-query-key-alternate.mjs
+      - run: node --test server/scripts/test-agent-ref.mjs
       # The selector and packet format stay tested here with fixture catalogs. Receiving a real
       # packet for a measured host is an operator step, not a check on this source.
       - name: Check source-bound acquisition selection

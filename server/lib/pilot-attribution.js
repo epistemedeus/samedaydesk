@@ -5,6 +5,8 @@ import { commerceUtm } from "./commerce-journey.js";
 import {
   AttributionError,
   FORBIDDEN_PII_KEYS,
+  canonicalAgentRef,
+  inspectAgentRef,
   isPilotQa,
   readMcpBaggage,
 } from "../vendor/agentic-attribution-kit/agentic-attribution.mjs";
@@ -30,6 +32,7 @@ const SPEC_KEYS = [
   "hop",
   "hopRef",
   "attrRef",
+  "agentRef",
   "mcpClient",
   "tool",
 ];
@@ -146,11 +149,28 @@ function touchLabel(signals) {
   return STRIPE_VALUE.test(label) ? label : null;
 }
 
+export function resolveAgentRef(header, query) {
+  const left = inspectAgentRef(header);
+  const right = inspectAgentRef(query);
+  if (left.status === "absent" && right.status === "absent") return { value: null, ignored: null };
+  if (left.status === "accepted" && right.status === "accepted") {
+    if (left.value === right.value) return { value: left.value, ignored: null };
+    return { value: null, ignored: "mismatch" };
+  }
+  if (left.status === "accepted" && right.status === "absent") return { value: left.value, ignored: null };
+  if (right.status === "accepted" && left.status === "absent") return { value: right.value, ignored: null };
+  if (left.reason === "uuid_use_ref" || right.reason === "uuid_use_ref") {
+    return { value: null, ignored: "uuid_use_ref" };
+  }
+  return { value: null, ignored: "bad_syntax" };
+}
+
 export function readRequestSignals(req) {
   const query = req?.query || {};
   const aiFlag = one(query, "googsrc") === "ai-uk" ? "google_ai_uk" : null;
   const tool = one(query, "attr_tool");
   const mcpClient = readMcpClient(query);
+  const agent = resolveAgentRef(req?.headers?.["x-agent-ref"], query.agent_ref);
   return {
     aiFlag,
     utmSource: utmToken(one(query, "utm_source")),
@@ -160,6 +180,7 @@ export function readRequestSignals(req) {
     hop: hopValue(one(query, "hop")) ?? hopValue(one(query, "attr_hop")),
     hopRef: uuidValue(one(query, "ref")) || uuidValue(one(query, "attr_ref")),
     attrRef: uuidValue(one(query, "attr_ref")) || uuidValue(one(query, "ref")),
+    agentRef: agent.value,
     mcpClient: mcpClient && mcpClient !== "unknown" ? mcpClient : null,
     tool: tool && TOOL_NAME.test(tool) ? tool : null,
   };
@@ -178,6 +199,8 @@ export function preservedRedirectQuery(query) {
   if (hop != null) params.set("hop", String(hop));
   const ref = uuidValue(one(source, "ref"));
   if (ref) params.set("ref", ref);
+  const agentRef = canonicalAgentRef(one(source, "agent_ref"));
+  if (agentRef) params.set("agent_ref", agentRef);
   const attrRef = uuidValue(one(source, "attr_ref"));
   if (attrRef) params.set("attr_ref", attrRef);
   const mcpClient = readMcpClient(source);
@@ -200,6 +223,7 @@ function canonical(value) {
     hop: value.hop ?? null,
     hopRef: value.hopRef ?? null,
     ...(value.attrRef ? { attrRef: value.attrRef } : {}),
+    ...(value.agentRef ? { agentRef: value.agentRef } : {}),
   };
   if (value.mcpClient) next.mcpClient = value.mcpClient;
   if (value.tool) next.tool = value.tool;
@@ -218,6 +242,7 @@ function validAttribution(value) {
   if (value.hop != null && ![0, 1, 2].includes(value.hop)) return null;
   if (value.hopRef != null && !UUID_RE.test(value.hopRef)) return null;
   if (value.attrRef != null && !UUID_RE.test(value.attrRef)) return null;
+  if (value.agentRef != null && canonicalAgentRef(value.agentRef) !== value.agentRef) return null;
   if (value.mcpClient != null && !CLIENT_VALUE.test(value.mcpClient)) return null;
   if (value.tool != null && !TOOL_NAME.test(value.tool)) return null;
   return canonical(value);
@@ -254,10 +279,12 @@ export function readPilotAttribution(req) {
 
 function foldSignals(current, signals, path, today) {
   const label = touchLabel(signals);
-  const hasSignal = Boolean(label || signals.hop != null || signals.hopRef || signals.attrRef || signals.aiFlag);
+  const hasSignal = Boolean(
+    label || signals.hop != null || signals.hopRef || signals.attrRef || signals.aiFlag || signals.agentRef,
+  );
   if (!current && !hasSignal) return { attribution: null, changed: false };
   if (!current) {
-    const first = label || (signals.hop != null ? `hop/${signals.hop}` : (signals.hopRef ? "handoff" : null));
+    const first = label || (signals.hop != null ? `hop/${signals.hop}` : (signals.hopRef ? "handoff" : (signals.agentRef ? "agent_ref" : null)));
     if (!first || !STRIPE_VALUE.test(first)) return { attribution: null, changed: false };
     return {
       changed: true,
@@ -271,6 +298,7 @@ function foldSignals(current, signals, path, today) {
         hop: signals.hop,
         hopRef: signals.hopRef,
         attrRef: signals.attrRef,
+        agentRef: signals.agentRef,
         mcpClient: signals.mcpClient,
         tool: signals.tool,
       }),
@@ -299,6 +327,10 @@ function foldSignals(current, signals, path, today) {
     next.attrRef = signals.attrRef;
     changed = true;
   }
+  if (signals.agentRef && next.agentRef !== signals.agentRef) {
+    next.agentRef = signals.agentRef;
+    changed = true;
+  }
   if (signals.mcpClient && next.mcpClient !== signals.mcpClient) {
     next.mcpClient = signals.mcpClient;
     changed = true;
@@ -316,6 +348,7 @@ function safeStripeValue(key, value) {
   const text = String(value);
   if ((key === "hop" || key === "attr_hop") && !HOPS.has(text)) return null;
   if ((key === "ref" || key === "attr_ref") && !UUID_RE.test(text)) return null;
+  if (key === "agent_ref") return canonicalAgentRef(text);
   if (!STRIPE_VALUE.test(text) || text.normalize("NFKC").includes("@")) return null;
   return text;
 }
@@ -335,6 +368,7 @@ export function attributionForStripe(pilot) {
   put(fields, "attr_mcp_client", pilot.mcpClient);
   if (pilot.hop != null) put(fields, "hop", pilot.hop);
   put(fields, "ref", pilot.hopRef || pilot.attrRef);
+  put(fields, "agent_ref", pilot.agentRef);
   put(extras, "attr_tool", pilot.tool);
   if (pilot.hop != null) put(extras, "attr_hop", pilot.hop);
   put(extras, "attr_ref", pilot.attrRef || pilot.hopRef);
@@ -404,6 +438,7 @@ function addHandoff(url, handoff) {
   const parsed = new URL(url);
   if (parsed.origin !== "https://samedaydesk.com") return url;
   if (parsed.pathname !== "/checkout" && parsed.pathname !== "/care/buy") return url;
+  if (handoff.agentRef) parsed.searchParams.set("agent_ref", handoff.agentRef);
   parsed.searchParams.set("attr_ref", handoff.attrRef);
   parsed.searchParams.set("mcp_client", handoff.mcpClient);
   parsed.searchParams.set("attr_tool", handoff.tool);
@@ -422,6 +457,7 @@ export function decorateCheckoutLinks(outcome, handoff, random = randomUUID) {
     tool: TOOL_NAME.test(handoff.tool || "") ? handoff.tool : "tool",
     hop: [0, 1, 2].includes(handoff.hop) ? handoff.hop : null,
     ref: uuidValue(handoff.ref),
+    agentRef: canonicalAgentRef(typeof handoff.agentRef === "string" ? handoff.agentRef : ""),
   };
   let used = false;
   const rewrite = (value) => value.replace(checkoutUrlPattern(), (match) => {

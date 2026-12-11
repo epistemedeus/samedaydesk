@@ -46,6 +46,7 @@ export const STRIPE_METADATA_KEYS = Object.freeze([
   "attr_ai_flag",
   "hop",
   "ref",
+  "agent_ref",
   "journey_id",
   "brand",
   "stage",
@@ -133,6 +134,30 @@ const INVISIBLE_TEST_RE = new RegExp(`[${INVISIBLE_CLASS}]`);
 const TX_RE = /^0x[0-9a-f]{64}$/;
 const SETTLEMENT_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+// Partner token. A slug, or 0x plus 40 hex digits stored lowercase.
+// A UUID stays on ref. The metadata key wallet stays forbidden.
+const AGENT_REF_SLUG_RE = /^[a-z0-9][a-z0-9_-]{1,38}[a-z0-9]$/;
+const AGENT_REF_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+
+export function inspectAgentRef(value) {
+  if (value == null) return { status: "absent" };
+  if (Array.isArray(value) || typeof value !== "string") {
+    return { status: "rejected", reason: "bad_syntax" };
+  }
+  const token = value.normalize("NFKC").trim();
+  if (!token || token.length > 42 || /\s/u.test(token) || token.includes("@") || token.includes(",")) {
+    return { status: "rejected", reason: "bad_syntax" };
+  }
+  if (UUID_RE.test(token.toLowerCase())) return { status: "rejected", reason: "uuid_use_ref" };
+  if (AGENT_REF_ADDRESS_RE.test(token)) return { status: "accepted", value: token.toLowerCase() };
+  if (AGENT_REF_SLUG_RE.test(token)) return { status: "accepted", value: token };
+  return { status: "rejected", reason: "bad_syntax" };
+}
+
+export function canonicalAgentRef(value) {
+  const found = inspectAgentRef(value);
+  return found.status === "accepted" ? found.value : null;
+}
 const WELL_KNOWN = "/.well-known/http-message-signatures-directory";
 const DIRECTORY_BYTE_LIMIT = 64000;
 const DIRECTORY_KEY_LIMIT = 100;
@@ -445,7 +470,13 @@ function assertAllowlistedMap(metadata) {
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return;
   for (const key of STRIPE_METADATA_KEYS) {
     if (!Object.hasOwn(metadata, key) || metadata[key] == null) continue;
-    if (metadataCarriesIdentity(metadataValue(metadata[key]))) {
+    const text = metadataValue(metadata[key]);
+    if (key === "agent_ref") {
+      const agentRef = canonicalAgentRef(text);
+      if (!agentRef || agentRef !== text) throw new AttributionError("stripe_metadata");
+      continue;
+    }
+    if (metadataCarriesIdentity(text)) {
       throw new AttributionError("stripe_metadata");
     }
   }
@@ -481,6 +512,12 @@ export function stripeDualMetadata(fields) {
     if (!STRIPE_METADATA_KEY_SET.has(key)) throw new AttributionError("stripe_metadata");
     if (forbiddenKey(key)) throw new AttributionError("forbidden_pii");
     const value = metadataValue(raw);
+    if (key === "agent_ref") {
+      const agentRef = canonicalAgentRef(value);
+      if (!agentRef) throw new AttributionError("stripe_metadata");
+      metadata[key] = agentRef;
+      continue;
+    }
     if (value.length === 0 || value.length > 500 || metadataCarriesIdentity(value)) {
       throw new AttributionError("stripe_metadata");
     }

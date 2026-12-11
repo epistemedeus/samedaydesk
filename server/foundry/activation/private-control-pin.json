@@ -1600,8 +1600,8 @@
     "server/lib/gpt-migration-catalog.js": "61861143b78f74e72c7ce904b37f122cb3254725d47af054304b43ea6ca76ba0",
     "server/lib/mcp-server-card-route.js": "65c0b948ef4512f3bfd223e075d7cb57357bfad479f82ae882cf39c1db87ac86",
     "server/vendor/agentic-attribution-kit/LICENSE": "c9e2795d29bf1008cbd36ac045bd3c77d537438a51d8dda34e158f4e82a6a27c",
-    "server/vendor/agentic-attribution-kit/SOURCE.json": "6fb9264d1f3a5c3744309f47cfaa44db0fe474eb7abbc4740ce6a3d852809e97",
-    "server/vendor/agentic-attribution-kit/agentic-attribution.mjs": "2c6ab5f2a942070ecbbc20ca22ac6775217e0bde278c8cf8f3e1640e7f3f08cd",
+    "server/vendor/agentic-attribution-kit/SOURCE.json": "a8b33258f8a428f17010c24187e094ec7b54f224172f3f3bf483ccda92d75e25",
+    "server/vendor/agentic-attribution-kit/agentic-attribution.mjs": "0343f7caf146f304f15a3240f360f5dab6366f1e6fd90054262776f9a4b5bd40",
     "server/vendor/agentic-attribution-kit/schema/agentic-attribution-journey.schema.json": "d9fd5c602bb609255605912c412619ed33fac4c2966c0d8b7164fbd561a7d0f2"
   },
   "receivedCallerClosures": [
