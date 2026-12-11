@@ -19,6 +19,15 @@ export const BATCH_CONCURRENCY = 2;
 export const BADGE_CACHE_TTL_MS = 5 * 60 * 1000;
 export const DIAGNOSE_TIMEOUT_MS = 5000;
 export const DIAGNOSE_MAX_BYTES = 8192;
+export const DISCOVERY_BODY_BYTES = 65536;
+
+function readCapFor(target) {
+  const path = target instanceof URL ? target.pathname : "";
+  if (path.startsWith("/.well-known/") || path === "/llms.txt" || path === "/llms-full.txt" || path === "/openapi.json" || path === "/skill.md") {
+    return DISCOVERY_BODY_BYTES;
+  }
+  return DIAGNOSE_MAX_BYTES;
+}
 
 export const CHECK_WEIGHTS = Object.freeze({
   mcp_server_card: 10,
@@ -284,9 +293,9 @@ function bodyText(value) {
   return "";
 }
 
-function inspect(raw) {
+function inspect(raw, cap = DIAGNOSE_MAX_BYTES) {
   const full = bodyText(raw?.body);
-  const body = full.slice(0, DIAGNOSE_MAX_BYTES);
+  const body = full.slice(0, cap);
   const headers = sanitizeHeaders(raw?.headers);
   const status = Number(raw?.status) || 0;
   const challenge = headers.challengeHeader || (status === 403 && headers.cloudflare && (headers.cfRay || challengeBody(body)));
@@ -517,11 +526,12 @@ async function readOnce(target, context) {
   const exchange = context.exchange || defaultExchange;
   try {
     if (context.signal?.aborted) return inspect({ status: 0, headers: {}, body: "" });
+    const cap = readCapFor(target);
     const raw = await exchange(target, {
       userAgent: context.userAgent,
       address: context.address,
       signal: context.signal,
-      maxBytes: DIAGNOSE_MAX_BYTES,
+      maxBytes: cap,
     });
     const status = Number(raw?.status) || 0;
     const location = raw?.headers?.location || raw?.headers?.Location;
@@ -540,7 +550,7 @@ async function readOnce(target, context) {
         return inspect({ status, headers: raw?.headers || {}, body: "" });
       }
     }
-    return inspect(raw);
+    return inspect(raw, cap);
   } catch {
     return inspect({ status: 0, headers: {}, body: "" });
   }

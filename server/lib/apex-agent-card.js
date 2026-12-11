@@ -6,6 +6,16 @@ import { QUERY_KEY_CONSUMER } from "./query-key-caller.mjs";
 import { publicAcceptedWork, queryKeyDiscovery } from "./query-key-discovery.mjs";
 import { gptMigrationDocument } from "./gpt-migration-catalog.js";
 import { discoveryOffers } from "./start-guide.js";
+import {
+  APIFY_ACTOR_URL,
+  CREDIT_PACK_URL,
+  GITHUB_ACTION_URL,
+  GLAMA_CONNECTOR_URL,
+  LIVE_SURFACES_PATH,
+  SAMPLE_EXTRACT_URL,
+  SAMPLE_READ_URL,
+  X402_PATH,
+} from "./live-surfaces.js";
 
 export const APEX_ORIGIN = "https://samedaydesk.com";
 
@@ -53,6 +63,16 @@ export function apexAgentCard(env = process.env) {
         url: `${APEX_ORIGIN}/discovery/original-task-correspondence.json`,
         description: "No-spend original-task correspondence descriptor. Not an MCP skill and not a payment tool.",
       },
+      { transport: "HTTP", url: `${APEX_ORIGIN}${LIVE_SURFACES_PATH}`, description: "Live calls, prices, and the Glama connector." },
+      { transport: "HTTP", url: `${APEX_ORIGIN}${X402_PATH}`, description: "Payment routes for the paid page calls, in USDC." },
+      { transport: "HTTP", url: GLAMA_CONNECTOR_URL, description: "Glama connector for paid page reads, extracts, and enrich. Badge A." },
+      { transport: "HTTP", url: GITHUB_ACTION_URL, description: "GitHub Action that scores one public URL." },
+      { transport: "HTTP", url: APIFY_ACTOR_URL, description: "Saved page actor. 0.0015 USD per saved page." },
+      ...(gateway.callable ? [
+        { transport: "HTTP", url: SAMPLE_READ_URL, description: "Read one public page before you pay." },
+        { transport: "HTTP", url: SAMPLE_EXTRACT_URL, description: "Extract one public page before you pay." },
+        { transport: "HTTP", url: CREDIT_PACK_URL, description: "100 calls for 5 USD." },
+      ] : []),
       ...(publicAcceptedWork(env) ? [{
         transport: "HTTP",
         url: QUERY_KEY_CONSUMER.acceptedWork,

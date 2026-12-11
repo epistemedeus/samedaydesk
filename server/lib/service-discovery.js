@@ -14,6 +14,14 @@ import {
   handleEndpointDiagnose,
   handleWireBadge,
 } from "./endpoint-diagnostic.js";
+import {
+  LIVE_SURFACES_PATH,
+  X402_PATH,
+  apexX402Document,
+  liveSurfaceSubjectUrls,
+  liveSurfacesDocument,
+  liveSurfacesMarkdown,
+} from "./live-surfaces.js";
 
 export const SERVICES_JSONLD_PATH = "/discovery/services.jsonld";
 export const WIRE_REPAIR_ROUTE_PATH = "/api/wire-repair/route";
@@ -67,6 +75,9 @@ export const SITEMAP_DISCOVERY_LOCS = Object.freeze([
   DISCOVERY_LINKS.badge,
   DISCOVERY_LINKS.serverCard,
   DISCOVERY_LINKS.aiCatalog,
+  `${ORIGIN}${LIVE_SURFACES_PATH}`,
+  `${ORIGIN}${X402_PATH}`,
+  `${ORIGIN}/llms-full.txt`,
 ]);
 
 function priceText(offer) {
@@ -121,6 +132,7 @@ export function serviceDiscoveryDocument() {
       DISCOVERY_LINKS.diagnose,
       DISCOVERY_LINKS.badge,
       DISCOVERY_LINKS.batch,
+      ...liveSurfaceSubjectUrls().filter((url) => !Object.values(DISCOVERY_LINKS).includes(url)),
     ],
   };
 }
@@ -153,6 +165,8 @@ export function serviceDiscoveryMarkdown({ includeCare = true } = {}) {
     `- MCP tool ${DIAGNOSE_TOOL_NAME}: ${ORIGIN}/mcp`,
     `- MCP tool ${BATCH_TOOL_NAME}: ${ORIGIN}/mcp`,
     "",
+    liveSurfacesMarkdown().trimEnd(),
+    "",
   );
   return lines.join("\n");
 }
@@ -164,6 +178,8 @@ export function wireRepairRouteDocument() {
     serverCard: DISCOVERY_LINKS.serverCard,
     aiCatalog: DISCOVERY_LINKS.aiCatalog,
     services: DISCOVERY_LINKS.services,
+    liveSurfaces: `${ORIGIN}${LIVE_SURFACES_PATH}`,
+    x402: `${ORIGIN}${X402_PATH}`,
   };
 }
 
@@ -206,6 +222,22 @@ export function mountServiceDiscovery(app) {
   app.get(DIAGNOSE_PATH, handleEndpointDiagnose);
   app.get(BADGE_PATH, handleWireBadge);
   app.post(BATCH_PATH, handleBatchDiagnose);
+
+  const surfaces = (req, res) => {
+    const payload = sendDocument(res, liveSurfacesDocument(), "application/json; charset=utf-8");
+    if (req.method === "HEAD") return res.end();
+    return res.end(payload);
+  };
+  app.get(LIVE_SURFACES_PATH, surfaces);
+  app.head(LIVE_SURFACES_PATH, surfaces);
+
+  const x402 = (req, res) => {
+    const payload = sendDocument(res, apexX402Document(), "application/json; charset=utf-8");
+    if (req.method === "HEAD") return res.end();
+    return res.end(payload);
+  };
+  app.get(X402_PATH, x402);
+  app.head(X402_PATH, x402);
 
   const sitemap = (req, res, next) => {
     let xml;

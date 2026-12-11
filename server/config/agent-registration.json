@@ -43,6 +43,58 @@
     {
       "name": "Gateway OpenAPI",
       "endpoint": "https://agents.samedaydesk.com/openapi.json"
+    },
+    {
+      "name": "Live surfaces",
+      "endpoint": "https://samedaydesk.com/discovery/live-surfaces.json"
+    },
+    {
+      "name": "Apex x402",
+      "endpoint": "https://samedaydesk.com/.well-known/x402"
+    },
+    {
+      "name": "Sample read",
+      "endpoint": "https://agents.samedaydesk.com/try/read"
+    },
+    {
+      "name": "Sample extract",
+      "endpoint": "https://agents.samedaydesk.com/try/extract"
+    },
+    {
+      "name": "Paid read",
+      "endpoint": "https://agents.samedaydesk.com/read"
+    },
+    {
+      "name": "Paid extract",
+      "endpoint": "https://agents.samedaydesk.com/extract"
+    },
+    {
+      "name": "Paid enrich",
+      "endpoint": "https://agents.samedaydesk.com/enrich"
+    },
+    {
+      "name": "Credit pack",
+      "endpoint": "https://agents.samedaydesk.com/credits/pack-100"
+    },
+    {
+      "name": "Wire check action",
+      "endpoint": "https://github.com/epistemedeus/x402-data-gateway-skills/tree/main/actions/wire-check"
+    },
+    {
+      "name": "Broken hosts",
+      "endpoint": "https://api.neomorphic.io/api/lab/v1/broken-hosts"
+    },
+    {
+      "name": "Wire score page",
+      "endpoint": "https://neomorphic.io/lab/wire-check"
+    },
+    {
+      "name": "Apify lead extractor",
+      "endpoint": "https://apify.com/epistemedeus/ai-web-markdown-lead-extractor"
+    },
+    {
+      "name": "Glama connector",
+      "endpoint": "https://glama.ai/mcp/connectors/io.github.epistemedeus/x402-data-gateway"
     }
   ],
   "registrations": [

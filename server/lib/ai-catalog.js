@@ -1,5 +1,6 @@
 // SEP-2127 AI Catalog. Entries point at this host's MCP card and machine files.
 import { ORIGIN } from "./gpt-migration-catalog.js";
+import { liveSurfaceCatalogEntries } from "./live-surfaces.js";
 
 export const AI_CATALOG_PATH = "/.well-known/ai-catalog.json";
 export const AI_CATALOG_MEDIA = "application/ai-catalog+json";
@@ -28,6 +29,8 @@ export function apexAiCatalog() {
       entry("urn:air:samedaydesk.com:schema:services", "application/ld+json", "/discovery/services.jsonld"),
       entry("urn:air:samedaydesk.com:http:wire-repair-catalog", "application/json", "/discovery/wire-repair-catalog.json"),
       entry("urn:air:samedaydesk.com:http:wire-repair-route", "application/json", "/api/wire-repair/route"),
+      entry("urn:air:samedaydesk.com:http:llms-full", "text/plain", "/llms-full.txt"),
+      ...liveSurfaceCatalogEntries().filter((item) => item.url.startsWith(`${ORIGIN}/`)),
     ],
   };
 }

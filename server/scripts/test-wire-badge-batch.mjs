@@ -463,7 +463,37 @@ describe("wire badge and batch diagnostic", { concurrency: false }, () => {
     assert.match(llms, /\/api\/wire-repair\/batch-diagnose/);
     assert.match(llms, /diagnose_endpoints_batch/);
     assert.equal(llms.includes("\u2014"), false);
+    assert.equal(llms.includes("\u2013"), false);
+    const full = await (await fetch(`${base}/llms-full.txt`)).text();
+    assert.equal(full, llms);
+    for (const needle of [
+      "https://agents.samedaydesk.com/try/read?url=https://example.com",
+      "https://agents.samedaydesk.com/try/extract?url=https://example.com",
+      "0.05 USD",
+      "0.25 USD",
+      "5 USD",
+      "0.0015 USD",
+      "epistemedeus/x402-data-gateway-skills/actions/wire-check",
+      "https://api.neomorphic.io/api/lab/v1/broken-hosts",
+      "https://neomorphic.io/lab/wire-check",
+      "https://apify.com/epistemedeus/ai-web-markdown-lead-extractor",
+      "https://glama.ai/mcp/connectors/io.github.epistemedeus/x402-data-gateway",
+      "https://samedaydesk.com/discovery/live-surfaces.json",
+      "https://samedaydesk.com/.well-known/x402",
+    ]) assert.ok(llms.includes(needle), needle);
+    assert.equal(/\$\d/.test(llms), false);
+    const surfaces = await (await fetch(`${base}/discovery/live-surfaces.json`)).json();
+    assert.ok(surfaces.surfaces.some((row) => row.url === "https://glama.ai/mcp/connectors/io.github.epistemedeus/x402-data-gateway"));
+    assert.equal(JSON.stringify(surfaces).includes("\u2014"), false);
+    const x402 = await (await fetch(`${base}/.well-known/x402`)).json();
+    assert.equal(x402.name, "SameDayDesk");
+    assert.equal(Array.isArray(x402.resources), true);
+    assert.ok(x402.resources.some((row) => row.priceUsd === "0.05"));
+    assert.equal(JSON.stringify(x402).includes("0x8904dF3DE6DFEe6a7C8cc38619d2f17806213Cee"), false);
     const openapi = await (await fetch(`${base}/openapi.json`)).json();
+    assert.equal(openapi.paths["/discovery/live-surfaces.json"].get.operationId, "getLiveSurfaces");
+    assert.equal(openapi.paths["/.well-known/x402"].get.operationId, "getApexX402");
+    assert.equal(openapi.externalDocs.url, "https://glama.ai/mcp/connectors/io.github.epistemedeus/x402-data-gateway");
     assert.equal(openapi.paths["/api/wire-repair/badge.svg"].get.operationId, "getWireRepairBadge");
     assert.equal(openapi.paths["/api/wire-repair/batch-diagnose"].post.operationId, "diagnoseEndpointsBatch");
     const names = openapi["x-mcp-tools"].map((tool) => tool.name);
@@ -471,6 +501,7 @@ describe("wire badge and batch diagnostic", { concurrency: false }, () => {
     const doc = readFileSync(new URL("../../docs/machine-discovery/services.md", import.meta.url), "utf8");
     assert.match(doc, /badge\.svg/);
     assert.match(doc, /diagnose_endpoints_batch/);
+    assert.match(doc, /glama\.ai\/mcp\/connectors\/io\.github\.epistemedeus\/x402-data-gateway/);
     assert.equal(doc.includes("\u2014"), false);
     const card = await (await fetch(`${base}/.well-known/agent-card.json`)).json();
     assert.ok(card["x-mcp-skills"].some((skill) => skill.id === "diagnose_endpoints_batch"));
