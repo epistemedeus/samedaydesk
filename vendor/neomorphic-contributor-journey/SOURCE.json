@@ -13,7 +13,7 @@
     "pg": "8.23.0",
     "zod": "3.25.76"
   },
-  "hostLockSha256": "c36b6fcc2a168d1e9a85d8f2cb92b850694a837a9328597c6e0ca76a4ac7d6ec",
+  "hostLockSha256": "eede733db6f70a208e69750e08c0a5e26fa94361c47af95805ed32724c4517d3",
   "files": [
     {
       "path": "package.json",
