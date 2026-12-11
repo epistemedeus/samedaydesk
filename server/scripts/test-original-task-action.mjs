@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import test from "node:test";
 import { MCP_TOOL_NAMES } from "../lib/mcp-tool-inventory.js";
+import { mcpTools } from "../lib/first-use-usdc.js";
 import { apexAgentCard } from "../lib/apex-agent-card.js";
 import { createSdsApp } from "../app.js";
 import {
@@ -27,6 +28,7 @@ const ROOT = new URL("../../", import.meta.url).pathname;
 const DISCOVERY_PATH = join(ROOT, "client/public/discovery/original-task-correspondence.json");
 const ARCHIVE_PATH = join(ROOT, "client/public/for-agents/original-task/original-task-client.tar.gz");
 const BUNDLED_PATH = join(ROOT, "server/lib/original-task/bundled-descriptor.json");
+const LIVE_MCP_SKILLS = [...MCP_TOOL_NAMES, "estimate_wire_repair", "preview_gpt_migration_plan"];
 const ADMIN = "original-task-action-token";
 const PROJECT_A = "prj_aaaaaaaaaaaaaaaa";
 const PROJECT_B = "prj_bbbbbbbbbbbbbbbb";
@@ -82,7 +84,8 @@ test("discovery states the correspondence action and does not become an MCP skil
   assert.equal(Object.hasOwn(JSON.parse(readFileSync(BUNDLED_PATH, "utf8")).acquisition.archive, "sha256"), false);
   assert.equal(bindPublicArchive(discovery, archive).ok, true);
   const card = apexAgentCard();
-  assert.deepEqual(card["x-mcp-skills"].map((skill) => skill.id), [...MCP_TOOL_NAMES]);
+  assert.deepEqual(mcpTools().map((tool) => tool.name), LIVE_MCP_SKILLS);
+  assert.deepEqual(card["x-mcp-skills"].map((skill) => skill.id), LIVE_MCP_SKILLS);
   assert.equal(card["x-mcp-skills"].some((skill) => skill.id === "original_correspondence"), false);
   const described = card.interfaces.find((item) => item.url.endsWith("/discovery/original-task-correspondence.json"));
   assert.match(described.description, /No-spend/);
@@ -102,7 +105,8 @@ test("discovery states the correspondence action and does not become an MCP skil
   assert.match(skillText, /GET \/discovery\/original-task-correspondence\.json/);
   assert.match(skillText, /commands to send your public task and read its reply/);
   const liveCard = await (await fetch(`${origin}/.well-known/agent-card.json`)).json();
-  assert.deepEqual(liveCard["x-mcp-skills"].map((item) => item.id), [...MCP_TOOL_NAMES]);
+  assert.deepEqual(liveCard["x-mcp-skills"].map((item) => item.id), LIVE_MCP_SKILLS);
+  assert.equal(liveCard["x-mcp-skills"].some((skill) => skill.id === "original_correspondence"), false);
   const catalog = await (await fetch(`${origin}/.well-known/api-catalog`)).json();
   assert.equal(catalog.linkset[0].describedby.some((link) => link.href.endsWith("/discovery/original-task-correspondence.json")), true);
 });
