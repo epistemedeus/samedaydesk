@@ -34,7 +34,9 @@ import { createX402QuoteRouter } from "./routes/x402-quote.js";
 import { createConformanceRouter } from "./conformance/routes.js";
 import { createChecksHandler } from "../tools/directory-wave2/index.mjs";
 import { pulseMiddleware } from "./lib/pulse.js";
-import { commerceUtm, commerceVisit } from "./lib/commerce-journey.js";
+import { commerceVisit } from "./lib/commerce-journey.js";
+import { pilotAttributionMiddleware, preservedRedirectQuery } from "./lib/pilot-attribution.js";
+import { mountServiceDiscovery } from "./lib/service-discovery.js";
 import { discoveryLogMiddleware, fileSink } from "./lib/discovery-log/log.js";
 import { mountDiscoveryLogExport } from "./lib/discovery-log/http.mjs";
 import { mountProductionClient } from "./lib/spa-client.js";
@@ -64,6 +66,7 @@ const app = express();
 const care = Object.hasOwn(options, "care") ? options.care : configuredCareService();
 app.set("sdsCare", care);
 app.disable("x-powered-by");
+app.use(pilotAttributionMiddleware);
 app.use(observeCallerErrorResponse);
 
 // Exact contributor assets/API own their edge checks and failures before host
@@ -121,7 +124,7 @@ app.use((req, res, next) => {
   if (req.method === "GET" || req.method === "HEAD") {
     const dest = RETIRED_301.get(req.path);
     if (dest) {
-      const attribution = new URLSearchParams(commerceUtm(req.query)).toString();
+      const attribution = preservedRedirectQuery(req.query);
       return res.redirect(301, attribution ? dest + "?" + attribution : dest);
     }
   }
@@ -211,6 +214,9 @@ mountPublicReadiness(app, options.publicReadiness || {});
 mountDiscoveryLogExport(app, options.discoveryLog || {});
 
 app.get("/api/directory/checks.json", createChecksHandler(options.directoryChecks));
+
+// Machine discovery for repairs, prices, and the sitemap links agents follow.
+mountServiceDiscovery(app);
 
 // Unknown /api route → JSON 404 (never fall through to the SPA shell).
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));

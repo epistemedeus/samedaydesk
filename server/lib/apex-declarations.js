@@ -21,6 +21,12 @@ import {
   GPT_MIGRATION_MEDIA, gptMigrationDocument, gptMigrationJsonLd, gptMigrationMarkdown, gptMigrationSummary,
 } from "./gpt-migration-catalog.js";
 import { WIRE_REPAIR_MEDIA, wireRepairCatalogDocument } from "./wire-repair-catalog.js";
+import {
+  SERVICES_JSONLD_PATH,
+  WIRE_REPAIR_ROUTE_PATH,
+  serviceDiscoveryDocument,
+  serviceDiscoveryMarkdown,
+} from "./service-discovery.js";
 import { registerMcpServerCard } from "./mcp-server-card-route.js";
 import { DOCUMENTATION_READINESS_FORMAT, DOCUMENTATION_READINESS_SCHEMA } from "./agent-readiness/documentation.js";
 import {
@@ -629,6 +635,24 @@ function apexPaths(catalog, skillMarkdown) {
           content: { [WIRE_REPAIR_MEDIA]: { schema: { type: "object" }, example: wireRepairCatalogDocument() } } } },
       }),
     },
+    [SERVICES_JSONLD_PATH]: {
+      get: operation({
+        operationId: "getServiceDiscovery",
+        summary: "Published SameDayDesk repairs and prices",
+        description: "The six repairs, the price of each, and the checkout link.",
+        responses: { "200": { description: "Service list.",
+          content: { "application/ld+json": { schema: { type: "object" }, example: serviceDiscoveryDocument() } } } },
+      }),
+    },
+    [WIRE_REPAIR_ROUTE_PATH]: {
+      get: operation({
+        operationId: "getWireRepairRoute",
+        summary: "Wire failure mapped to a published repair",
+        description: "Read the published repair, its price, and the checkout link for a wire failure.",
+        responses: { "200": { description: "Wire repair route.",
+          content: { "application/json": { schema: { type: "object" }, example: { name: "SameDayDesk", route: "https://samedaydesk.com/api/wire-repair/route" } } } } },
+      }),
+    },
     ...Object.fromEntries(MCP_REGISTRY_PATHS.map((route, index) => [route, {
       get: operation({
         operationId: index === 0 ? "getMcpRegistryDescriptor" : "getMcpRegistryDescriptorAlias",
@@ -767,6 +791,8 @@ export function apexApiCatalog(env = process.env) {
     { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_CANONICAL_SERVER_CARD_PATH}`, type: SERVER_CARD_MEDIA, title: "Canonical MCP server card" },
     { rel: "service-desc", href: `${APEX_ORIGIN}${AI_CATALOG_PATH}`, type: AI_CATALOG_MEDIA, title: "AI catalog" },
     { rel: "describedby", href: `${APEX_ORIGIN}${GPT_MIGRATION_JSONLD_PATH}`, type: GPT_MIGRATION_MEDIA, title: "Custom GPT action replacement" },
+    { rel: "describedby", href: `${APEX_ORIGIN}${SERVICES_JSONLD_PATH}`, type: "application/ld+json", title: "Published repairs" },
+    { rel: "describedby", href: `${APEX_ORIGIN}${WIRE_REPAIR_ROUTE_PATH}`, type: "application/json", title: "Wire repair route" },
     { rel: "service-meta", href: `${APEX_ORIGIN}${MCP_REGISTRY_PATHS[0]}`, type: "application/json", title: "Apex MCP registry descriptor" },
     { rel: "status", href: `${APEX_ORIGIN}/mcp`, type: "text/plain", title: "Apex MCP" },
     { rel: "status", href: `${APEX_ORIGIN}/api/health`, type: "application/json", title: "Apex health" },
@@ -1290,7 +1316,7 @@ export function mountApexDeclarations(app, { env = process.env } = {}) {
     const index = indexWithStartGuide(readFileSync(llmsPath, "utf8"))
       .replace(/<!-- paid-gateway:start -->[\s\S]*?<!-- paid-gateway:end -->/, () => gatewayGuideBlock());
     const offers = offersForApp(app);
-    const body = Buffer.from(`${withDiscoveryOffers(index, offers).trimEnd()}\n\n${gptMigrationMarkdown(offers)}${queryKeyDiscoveryMarkdown(env)}`);
+    const body = Buffer.from(`${withDiscoveryOffers(index, offers).trimEnd()}\n\n${gptMigrationMarkdown(offers)}${serviceDiscoveryMarkdown({ includeCare: offers.some((offer) => String(offer.url).includes("/care/buy")) })}${queryKeyDiscoveryMarkdown(env)}`);
     res.status(200);
     res.set("Cache-Control", "no-cache");
     res.set("Link", START_GUIDE_LINK);
