@@ -86,7 +86,7 @@ export function createCareService({ store, stripe, secret, origin, live, portalC
     const session = checkedSession(order, order.session_id
       ? await stripe.checkout.sessions.retrieve(order.session_id)
       : await stripe.checkout.sessions.create(sealCheckoutSession(checkoutArgs(order, secret, releaseRun), {
-        channel: "care", headers: source?.headers, body: source?.body,
+        channel: "care", headers: source?.headers, body: source?.body, pilotAttribution: source?.pilotAttribution,
       }), { idempotencyKey: `sameday-care/${id}` }));
     await store.bindSession({ id, sessionId: session.id });
     await recordCommerceJourney("checkout_started", { key: session.id, orderId: id,

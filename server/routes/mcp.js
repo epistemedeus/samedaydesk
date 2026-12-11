@@ -18,6 +18,14 @@ import {
   protocolHeaderValue, isInitializationRequest, unsupportedProtocolMessage,
 } from "../lib/mcp-admission.js";
 import { dispatchWave4Tool, mcpHeaders } from "../lib/mcp-http.js";
+import {
+  clientFromBatch,
+  clientToken,
+  decorateCheckoutLinks,
+  emitMcpObservation,
+  isAttributionRefusal,
+  readCallBaggage,
+} from "../lib/pilot-attribution.js";
 import { mcpServerCardRoute } from "../lib/mcp-server-card-route.js";
 import { runCheck } from "./tools.js";
 import {
@@ -115,13 +123,35 @@ async function handle(msg, ctx = {}) {
       const args = params?.arguments || {};
 
       if (name === "estimate_wire_repair" || name === "preview_gpt_migration_plan") {
+        let baggage = { hop: null, ref: null };
+        try {
+          baggage = readCallBaggage(params);
+        } catch (error) {
+          if (isAttributionRefusal(error)) {
+            return refused("tool_input", errMsg(id, -32602, "Request refused."));
+          }
+          throw error;
+        }
         const outcome = dispatchWave4Tool(name, params?.arguments);
-        const message = okMsg(id, {
-          content: [{ type: "text", text: outcome.text }],
-          structuredContent: outcome.body,
-          ...(outcome.ok ? {} : { isError: true }),
+        const fromCall = params?.clientInfo ? clientToken(params.clientInfo) : "";
+        const mcpClient = fromCall && fromCall !== "unknown" ? fromCall : ctx.mcpClient;
+        const decorated = decorateCheckoutLinks(outcome, {
+          tool: name,
+          mcpClient,
+          hop: baggage.hop,
+          ref: baggage.ref,
         });
-        return outcome.ok ? message : refused("tool_input", message);
+        ctx.hop = baggage.hop;
+        ctx.ref = baggage.ref;
+        ctx.tool = name;
+        ctx.attrRef = decorated.attrRef;
+        if (decorated.mcpClient) ctx.mcpClient = decorated.mcpClient;
+        const message = okMsg(id, {
+          content: [{ type: "text", text: decorated.outcome.text }],
+          structuredContent: decorated.outcome.body,
+          ...(decorated.outcome.ok ? {} : { isError: true }),
+        });
+        return decorated.outcome.ok ? message : refused("tool_input", message);
       }
 
       if (name === firstUsePaymentTool.name && firstUseUsdcEnabled()) {
@@ -277,7 +307,7 @@ router.post("/", async (req, res) => {
     void recordCallerError(req, "mcp");
     return res.status(admission.status).json(admission.error);
   }
-  const ctx = { clientKey: clientKey(req), care: req.app.get("sdsCare") };
+  const ctx = { clientKey: clientKey(req), care: req.app.get("sdsCare"), headers: req.headers, ...clientFromBatch(admission.entries) };
   const refused = new WeakMap();
   // Validate and bound the entire producer body before choosing any async tool.
   // Per-entry failures must not discard valid work from a legacy mixed batch.
@@ -290,11 +320,13 @@ router.post("/", async (req, res) => {
     try {
       const entryContext = { ...ctx };
       const result = await handle(message.entry, entryContext);
+      emitMcpObservation(message.entry, result, entryContext);
       recordMcpProduced(req, message, result, entryContext.refusalReason);
       if (result && entryContext.refusalReason) refused.set(result, entryContext.refusalReason);
       return message.kind === "notification" ? null : result;
     } catch {
       const error = errMsg(message.entry.id, -32603, "Internal error");
+      emitMcpObservation(message.entry, error, { ...ctx, failed: true });
       recordMcpProduced(req, message, error, "handler_error");
       return message.kind === "notification" ? null : error;
     }

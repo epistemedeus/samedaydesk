@@ -23,7 +23,7 @@ function quote(row) {
 export function hostedOrderRail(txn,table) {
   const orders = table("hosted_orders");
   const event = (db,row,type) => recordRailEvent(db,table,{...row,journey_session:row.order_key},type);
-  async function start({order,findingId,email:requestedEmail,method,stripe,origin,live}) {
+  async function start({order,findingId,email:requestedEmail,method,stripe,origin,live,pilotAttribution}) {
     const email = typeof requestedEmail === "string" ? requestedEmail.trim().toLowerCase() : "";
     if (!isOrderId(order) || !isValidSellerRepairFindingId(findingId) || !["stripe","usdc"].includes(method) ||
         (method === "usdc" && (email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))) {
@@ -45,7 +45,7 @@ export function hostedOrderRail(txn,table) {
     const params=buildSellerRepairCheckoutSessionParams(findingId,offer,origin);
     params.metadata.sds_hosted_order=order;
     params.payment_intent_data.metadata.sds_hosted_order=order;
-    const sealed=sealCheckoutSession(params,{channel:"hosted_order"});
+    const sealed=sealCheckoutSession(params,{channel:"hosted_order",pilotAttribution});
     const session=row.session_id ? await stripe.checkout.sessions.retrieve(row.session_id) :
       await stripe.checkout.sessions.create(sealed,{idempotencyKey:"sds-hosted/"+order});
     if(!providerId(session,"cs") || session.livemode!==live || session.metadata?.sds_hosted_order!==order || session.amount_total!==offer.amount ||

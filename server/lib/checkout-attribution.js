@@ -1,6 +1,7 @@
 // Zero-PII attribution on Checkout session creation and paid settlement.
 // Receipt email stays on the care order. It is not copied into Stripe metadata.
 import { CareError } from "./care-contract.js";
+import { attributionForStripe, stampStripeExtras } from "./pilot-attribution.js";
 import {
   AttributionError,
   acceptStripeSettlement,
@@ -41,16 +42,31 @@ export function checkoutAttributionFields(source = {}) {
   const channel = typeof source.channel === "string" && /^[a-z0-9_-]{1,64}$/.test(source.channel)
     ? source.channel
     : "checkout";
+  const pilot = attributionForStripe(source.pilotAttribution);
   const fields = {
     brand: "samedaydesk",
     stage: "checkout_start",
     channel,
-    attr_landing: `/${channel}`,
+    attr_landing: pilot.fields.attr_landing || `/${channel}`,
   };
+  for (const [key, value] of Object.entries(pilot.fields)) {
+    if (key !== "attr_landing") fields[key] = value;
+  }
   if (baggage.hop != null) fields.hop = String(baggage.hop);
   if (baggage.ref != null) fields.ref = baggage.ref;
   assertNoForbiddenPii(fields);
   return fields;
+}
+
+function stripeExtras(source, fields) {
+  const extras = { ...attributionForStripe(source.pilotAttribution).extras };
+  if (fields.hop) extras.attr_hop = fields.hop;
+  else delete extras.attr_hop;
+  if (!extras.attr_ref && fields.ref) extras.attr_ref = fields.ref;
+  if (!extras.attr_ref) delete extras.attr_ref;
+  if (!extras.attr_tool) delete extras.attr_tool;
+  assertNoForbiddenPii(extras);
+  return extras;
 }
 
 function foldedCarriesCommercialAt(value) {
@@ -122,9 +138,13 @@ export function sealCheckoutSession(params, source = {}) {
         },
       };
     }
+    stampStripeExtras(sealed, stripeExtras(source, fields));
     assertNoForbiddenPii(sealed.metadata);
     if (sealed.payment_intent_data) assertNoForbiddenPii(sealed.payment_intent_data.metadata);
     if (sealed.subscription_data) assertNoForbiddenPii(sealed.subscription_data.metadata);
+    const invoiceMeta = sealed.invoice_creation && sealed.invoice_creation.invoice_data
+      && sealed.invoice_creation.invoice_data.metadata;
+    if (invoiceMeta) assertNoForbiddenPii(invoiceMeta);
     assertFoldedSession(sealed);
     assertAllowlistedMetadata(sealed);
     return sealed;

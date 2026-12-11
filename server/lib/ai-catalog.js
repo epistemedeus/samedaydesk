@@ -25,7 +25,9 @@ export function apexAiCatalog() {
       entry("urn:air:samedaydesk.com:http:skill", "text/markdown", "/skill.md"),
       entry("urn:air:samedaydesk.com:a2a:agent-card", "application/json", "/.well-known/agent-card.json"),
       entry("urn:air:samedaydesk.com:schema:gpt-migration", "application/ld+json", "/discovery/gpt-migration.jsonld"),
+      entry("urn:air:samedaydesk.com:schema:services", "application/ld+json", "/discovery/services.jsonld"),
       entry("urn:air:samedaydesk.com:http:wire-repair-catalog", "application/json", "/discovery/wire-repair-catalog.json"),
+      entry("urn:air:samedaydesk.com:http:wire-repair-route", "application/json", "/api/wire-repair/route"),
     ],
   };
 }

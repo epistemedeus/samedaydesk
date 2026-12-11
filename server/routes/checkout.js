@@ -182,10 +182,13 @@ router.post("/seller-repair-session", async (req, res) => {
       const care = req.app.get("sdsCare");
       if (!care) return res.sendStatus(503);
       return res.json(await care.startRepair({ order:req.body.order,findingId,email:req.body.email,
-        method:req.body.method === "base_usdc" ? "usdc" : (!req.body.method || req.body.method === "card") ? "stripe" : null }));
+        method:req.body.method === "base_usdc" ? "usdc" : (!req.body.method || req.body.method === "card") ? "stripe" : null,
+        pilotAttribution: req.pilotAttribution }));
     }
     if (!isStripeConfigured()) return res.status(503).json({ error: "Payments not configured" });
-    const result = await createSellerRepairCheckoutSession(findingId, { headers: req.headers, body: req.body });
+    const result = await createSellerRepairCheckoutSession(findingId, {
+      headers: req.headers, body: req.body, pilotAttribution: req.pilotAttribution,
+    });
     if (!result.ok) return res.status(result.status).json({ error: result.error });
     return res.json({ url: result.url });
   } catch (e) {

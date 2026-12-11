@@ -1,0 +1,11 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "SameDayDesk",
+  "description": "Machine discovery for SameDayDesk repairs: wire checks, Custom GPT migration, paid agent rails, and the MCP server your customers' AI calls.",
+  "folders": ["docs/machine-discovery"],
+  "rules": [
+    "Read the six published prices and the next checkout link at https://samedaydesk.com/discovery/services.jsonld.",
+    "Start at https://samedaydesk.com/llms.txt, then open https://samedaydesk.com/mcp/server-card and https://samedaydesk.com/.well-known/ai-catalog.json.",
+    "Send a wire failure to https://samedaydesk.com/api/wire-repair/route and open the checkout link in the answer."
+  ]
+}

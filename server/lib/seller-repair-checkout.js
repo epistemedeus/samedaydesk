@@ -161,7 +161,7 @@ export async function createSellerRepairCheckoutSession(findingId, source = {}) 
   }
 
   const params = sealCheckoutSession(buildSellerRepairCheckoutSessionParams(findingId, offer, publicBaseUrl()), {
-    channel: "seller_repair", headers: source.headers, body: source.body,
+    channel: "seller_repair", headers: source.headers, body: source.body, pilotAttribution: source.pilotAttribution,
   });
   const session = await stripe.checkout.sessions.create(params);
   if (!session?.url) {
