@@ -174,8 +174,17 @@ test("the apex declaration handler serves both existing ERC-8004 identities", as
   assert.equal(registration.type, "https://eips.ethereum.org/EIPS/eip-8004#registration-v1");
   assert.equal(registration.x402Support, true);
   assert.equal(registration.contact, "contact@samedaydesk.com");
-  assert.deepEqual(registration.registrations, []);
-  assert.equal(get.body.includes("agentId"), false);
+  assert.deepEqual(registration.registrations, [
+    {
+      agentId: "597bPBEpu6ebAtzrWKeckgVYovBcfLfCML6iwhrj1j3g",
+      agentRegistry: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp:8oo4dC4JvBLwy5tGgiH3WwK4B9PWxL9Z4XjA2jzkQMbQ",
+    },
+    {
+      agentId: 60634,
+      agentRegistry: "eip155:8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    },
+  ]);
+  assert.equal(registration.registrations.length, 2);
   const endpoints = Object.fromEntries(registration.services.map(({ name, endpoint }) => [name, endpoint]));
   assert.equal(endpoints["MCP server card"], "https://samedaydesk.com/mcp/server-card");
   assert.equal(endpoints["AI catalog"], "https://samedaydesk.com/.well-known/ai-catalog.json");

@@ -1594,7 +1594,7 @@
     "server/lib/caller-errors/caller-error-producer.mjs": "62383d0a7d81387201871eaa8d6feac5d363db7abe37f3756e7862c421cf7f1a",
     "server/lib/caller-errors/samedaydesk.mjs": "0ec0b6f1044828463360b00df4a20e3050b12a122e2b281880251670405eaf29",
     "server/conformance/follow-up.js": "8cd5fbb57f21a11909333806cf779acb63fda99e34d4eef77898f2003c236e4d",
-    "server/config/agent-registration.json": "070018c6bf480004d8a85cfbd54aa60a3f45d6c0e6d9df2c29e67769a2d7f806",
+    "server/config/agent-registration.json": "dcc5c38a8f1f26c17f10549414f3b421561371e8085d0281eb95c478d6e6d0a7",
     "server/lib/ai-catalog.js": "406de795cc8e7ed904ea46275fe4e0130941832b32df9b64a49d83373db1dfa4",
     "server/lib/checkout-attribution.js": "186b9a3153f902875d18a55e5f970976bb6485ba190e4de7a62e0c5939712fdc",
     "server/lib/gpt-migration-catalog.js": "61861143b78f74e72c7ce904b37f122cb3254725d47af054304b43ea6ca76ba0",

@@ -21,18 +21,28 @@ import { AttributionError, applyStripeCheckoutAttribution } from "../vendor/agen
 
 const PUBLISHED = [149, 249, 349, 499, 999, 100];
 const FOX = "The quick brown fox jumps over the lazy dog";
+const MINTED_REGISTRATIONS = [
+  {
+    agentId: "597bPBEpu6ebAtzrWKeckgVYovBcfLfCML6iwhrj1j3g",
+    agentRegistry: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp:8oo4dC4JvBLwy5tGgiH3WwK4B9PWxL9Z4XjA2jzkQMbQ",
+  },
+  {
+    agentId: 60634,
+    agentRegistry: "eip155:8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+  },
+];
 
 function quotedSha256(body) {
   return `"${createHash("sha256").update(body).digest("hex")}"`;
 }
 
-function assertClean(text, label) {
+function assertClean(text, label, { mintedRegistration = false } = {}) {
   assert.equal(text.includes("\u2014"), false, `${label} em dash`);
   assert.equal(text.includes("\u2013"), false, `${label} en dash`);
   assert.equal(text.includes("Neomorphic LLC"), false, `${label} legal name`);
   assert.doesNotMatch(text, /\$49(?!\d)/, `${label} dollar 49`);
   assert.doesNotMatch(text, /(?<![0-9])49 USD/, `${label} 49 USD`);
-  assert.equal(text.includes("agentId"), false, `${label} agent id`);
+  if (!mintedRegistration) assert.equal(text.includes("agentId"), false, `${label} agent id`);
   const emails = text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [];
   assert.deepEqual([...new Set(emails)], [CONTACT], `${label} email`);
 }
@@ -224,12 +234,13 @@ test("registration, repair catalog, and migration document expose ERC-8004 heade
   assert.equal(registrationJson.type, "https://eips.ethereum.org/EIPS/eip-8004#registration-v1");
   assert.equal(registrationJson.name, "SameDayDesk");
   assert.equal(registrationJson.contact, CONTACT);
-  assert.deepEqual(registrationJson.registrations, []);
+  assert.deepEqual(registrationJson.registrations, MINTED_REGISTRATIONS);
+  assert.equal(registrationJson.registrations.length, MINTED_REGISTRATIONS.length);
   const endpoints = registrationJson.services.map((service) => service.endpoint);
   for (const path of ["/mcp/server-card", "/.well-known/ai-catalog.json", "/openapi.json", "/discovery/wire-repair-catalog.json"]) {
     assert.equal(endpoints.includes(`https://samedaydesk.com${path}`), true, path);
   }
-  assertClean(registrationBody, "registration");
+  assertClean(registrationBody, "registration", { mintedRegistration: true });
   const registrationHead = await get("/.well-known/agent-registration.json", { method: "HEAD" });
   assert.equal(registrationHead.status, 200);
   assert.equal(await registrationHead.text(), "");
