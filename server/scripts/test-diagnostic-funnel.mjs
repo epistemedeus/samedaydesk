@@ -4,7 +4,17 @@ import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createSdsApp } from "../app.js";
-import { diagnoseEndpoint, gradeFor } from "../lib/endpoint-diagnostic.js";
+import {
+  CHECK_WEIGHTS,
+  DISCOVERY_BODY_BYTES,
+  diagnoseEndpoint,
+  gradeFor,
+  resetWireBadgeCache,
+  LLMS_TXT_BUDGET_BYTES,
+  LLMS_TXT_MEASURE_BYTES,
+  LLMS_TXT_OVERSIZE_DEDUCTION,
+  resolveLlmsTxtBytes,
+} from "../lib/endpoint-diagnostic.js";
 import { setGraphSignalSink } from "../lib/pilot-attribution.js";
 import { resetRateLimits } from "../lib/agent-readiness/rate-limit.js";
 import { publishedOffer } from "../lib/wire-repair-catalog.js";
@@ -68,9 +78,15 @@ async function lookup(host) {
   return [{ address: "93.184.216.34", family: 4 }];
 }
 
-async function exchange(target, { userAgent }) {
+function llmsText(bytes, head = "Example tools\n") {
+  const size = Buffer.byteLength(head);
+  if (bytes < size) throw new Error("llms fixture is shorter than its heading");
+  return head + "a".repeat(bytes - size);
+}
+
+async function exchange(target, { userAgent, maxBytes }) {
   const url = target instanceof URL ? target : new URL(String(target));
-  calls.push({ path: url.pathname, ua: userAgent, href: `${url.origin}${url.pathname}` });
+  calls.push({ path: url.pathname, ua: userAgent, href: `${url.origin}${url.pathname}`, maxBytes });
   if (!scene) throw new Error("exchange should not run");
   const exact = scene.paths[url.pathname];
   if (exact) return typeof exact === "function" ? exact(userAgent) : exact;
@@ -513,6 +529,214 @@ describe("live endpoint diagnostic", { concurrency: false }, () => {
       ["agent_storefront", 99900],
       ["keep_it_working", 10000],
     ]) assert.equal(publishedOffer(id).cents, cents);
+  });
+
+  test("compact llms.txt at and under 100000 bytes passes", async () => {
+    const sizes = [10585, 9459, 26751, LLMS_TXT_BUDGET_BYTES];
+    for (const bytes of sizes) {
+      useScene(split(page(200), page(200)), {
+        "/llms.txt": { status: 200, headers: { "content-type": "text/plain" }, body: llmsText(bytes) },
+      });
+      const outcome = await diagnose(PUBLIC);
+      assert.equal(outcome.body.score, 100, String(bytes));
+      assert.equal(outcome.body.grade, "A", String(bytes));
+      assert.deepEqual(outcome.body.failingChecks, [], String(bytes));
+      const check = outcome.body.checks.find((item) => item.id === "llms_txt");
+      assert.equal(check.status, "pass", String(bytes));
+      assert.equal(check.bytes, bytes, String(bytes));
+      assert.equal(check.budgetBytes, LLMS_TXT_BUDGET_BYTES, String(bytes));
+      assert.equal(check.code, undefined, String(bytes));
+    }
+    assert.equal(calls.find((call) => call.path === "/llms.txt").maxBytes, LLMS_TXT_MEASURE_BYTES);
+    assert.equal(calls.find((call) => call.path === "/.well-known/mcp/server-card.json").maxBytes, DISCOVERY_BODY_BYTES);
+    assert.equal(calls.find((call) => call.path === "/").maxBytes, 8192);
+  });
+
+  test("llms.txt over 100000 bytes is context bloat and recommends the 149 USD repair", async () => {
+    const tail = "TAIL_SECRET_9f3a";
+    const marked = llmsText(135734).slice(0, -tail.length) + tail;
+    assert.equal(Buffer.byteLength(marked), 135734);
+    useScene(split(page(200), page(200)), {
+      "/llms.txt": { status: 200, headers: { "content-type": "text/plain" }, body: marked },
+    });
+    const outcome = await diagnose(PUBLIC);
+    const score = 100 - LLMS_TXT_OVERSIZE_DEDUCTION;
+    assert.equal(outcome.body.score, score);
+    assert.equal(outcome.body.grade, "B");
+    assert.equal(gradeFor(outcome.body.score), "B");
+    assert.equal(outcome.body.score, outcome.body.checks.reduce((sum, item) => sum + item.earned, 0));
+    assert.deepEqual(outcome.body.failingChecks, ["llms_txt_oversized"]);
+    assert.equal(outcome.body.recommended.id, "agent_workflow");
+    assert.equal(outcome.body.recommended.usd, 149);
+    assert.equal(outcome.body.recommended.name, publishedOffer("agent_workflow").name);
+    const check = outcome.body.checks.find((item) => item.id === "llms_txt");
+    assert.equal(check.status, "repair");
+    assert.equal(check.family, "context-bloat");
+    assert.equal(check.warning, "context-bloat");
+    assert.match(check.detail, /context-bloat:/);
+    assert.equal(check.points, CHECK_WEIGHTS.llms_txt);
+    assert.equal(check.earned, CHECK_WEIGHTS.llms_txt - LLMS_TXT_OVERSIZE_DEDUCTION);
+    assert.equal(check.deduction, LLMS_TXT_OVERSIZE_DEDUCTION);
+    assert.equal(check.bytes, 135734);
+    assert.equal(check.budgetBytes, LLMS_TXT_BUDGET_BYTES);
+    assert.equal(check.exact, true);
+    assert.equal(check.usd, 149);
+    assert.match(check.detail, /llms\.txt is 135734 bytes/);
+    assert.match(check.detail, /The budget is 100000 bytes/);
+    assert.match(check.detail, /under 100 KB/);
+    assert.match(check.detail, /\/llms-full\.txt/);
+    assert.match(check.detail, /149 USD/);
+    const dumped = JSON.stringify(outcome);
+    assert.equal(dumped.includes(tail), false);
+    assert.equal(dumped.includes("\u2014"), false);
+
+    const response = await fetch(`${base}/api/wire-repair/diagnose?url=${encodeURIComponent(PUBLIC)}`);
+    assert.equal(response.status, 200);
+    const httpBody = await response.json();
+    assert.deepEqual(httpBody.failingChecks, ["llms_txt_oversized"]);
+    assert.equal(httpBody.score, score);
+    assert.equal(httpBody.grade, "B");
+    assert.equal(httpBody.recommended.usd, 149);
+    assert.equal(JSON.stringify(httpBody).includes(tail), false);
+
+    resetWireBadgeCache();
+    const badge = await fetch(`${base}/api/wire-repair/badge.svg?url=${encodeURIComponent(PUBLIC)}`);
+    const svg = await badge.text();
+    assert.match(svg, /B 85/);
+    assert.match(svg, /Fix \$149/);
+    assert.equal(svg.includes(tail), false);
+
+    const batch = await fetch(`${base}/api/wire-repair/batch-diagnose`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ urls: [PUBLIC] }),
+    });
+    assert.equal(batch.status, 200);
+    const batchBody = await batch.json();
+    assert.deepEqual(batchBody.results[0].failingChecks, ["llms_txt_oversized"]);
+    assert.equal(batchBody.results[0].score, score);
+    assert.equal(batchBody.topRecommendedOffer.id, "agent_workflow");
+    assert.equal(batchBody.topRecommendedOffer.usd, 149);
+
+    const called = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: "oversize",
+        method: "tools/call",
+        params: {
+          name: "diagnose_endpoint_for_repair",
+          arguments: { url: PUBLIC },
+        },
+      }),
+    });
+    const payload = await called.json();
+    assert.equal(payload.result.structuredContent.score, score);
+    assert.deepEqual(payload.result.structuredContent.failingChecks, ["llms_txt_oversized"]);
+    assert.equal(payload.result.structuredContent.recommended.usd, 149);
+    assert.match(payload.result.content[0].text, /135734 bytes/);
+    assert.equal(JSON.stringify(payload).includes(tail), false);
+
+    const batched = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: "oversize-batch",
+        method: "tools/call",
+        params: {
+          name: "diagnose_endpoints_batch",
+          arguments: { urls: [PUBLIC] },
+        },
+      }),
+    });
+    const batchPayload = await batched.json();
+    assert.equal(batchPayload.result.structuredContent.results[0].score, score);
+    assert.deepEqual(batchPayload.result.structuredContent.results[0].failingChecks, ["llms_txt_oversized"]);
+
+    const openapi = await (await fetch(`${base}/openapi.json`)).json();
+    assert.match(openapi.paths["/api/wire-repair/diagnose"].get.description, /100000 bytes/);
+    assert.match(openapi.paths["/api/wire-repair/batch-diagnose"].post.description, /149 USD/);
+    const guide = await (await fetch(`${base}/llms.txt`)).text();
+    assert.match(guide, /larger than 100000 bytes/);
+    assert.match(guide, /\/llms-full\.txt/);
+    assert.equal(guide.includes("\u2014"), false);
+    assert.ok(Buffer.byteLength(guide) < LLMS_TXT_BUDGET_BYTES);
+  });
+
+  test("a 64 KB read still flags llms.txt when the byte count is over 100000", async () => {
+    const capped = {
+      status: 200,
+      headers: { "content-type": "text/plain", "content-length": "135734" },
+      body: llmsText(DISCOVERY_BODY_BYTES),
+      bytes: DISCOVERY_BODY_BYTES,
+      truncated: true,
+    };
+    assert.equal(resolveLlmsTxtBytes(capped).bytes, 135734);
+    assert.equal(resolveLlmsTxtBytes(capped).source, "content-length");
+    useScene(split(page(200), page(200)), { "/llms.txt": capped });
+    const outcome = await diagnose(PUBLIC);
+    const check = outcome.body.checks.find((item) => item.id === "llms_txt");
+    assert.equal(check.code, "llms_txt_oversized");
+    assert.equal(check.bytes, 135734);
+    assert.equal(check.exact, true);
+    assert.equal(outcome.body.score, 100 - LLMS_TXT_OVERSIZE_DEDUCTION);
+    assert.equal(outcome.body.grade, "B");
+
+    const boundary = {
+      status: 200,
+      headers: { "content-type": "text/plain", "content-length": String(LLMS_TXT_BUDGET_BYTES) },
+      body: "Example tools\n",
+      bytes: Buffer.byteLength("Example tools\n"),
+      truncated: true,
+    };
+    assert.equal(resolveLlmsTxtBytes(boundary).bytes, LLMS_TXT_BUDGET_BYTES);
+    useScene(split(page(200), page(200)), { "/llms.txt": boundary });
+    const exact = await diagnose(PUBLIC);
+    assert.equal(exact.body.score, 100);
+    assert.equal(exact.body.checks.find((item) => item.id === "llms_txt").bytes, LLMS_TXT_BUDGET_BYTES);
+    assert.deepEqual(exact.body.failingChecks, []);
+
+    useScene(split(page(200), page(200)), {
+      "/llms.txt": { status: 200, headers: { "content-type": "text/plain" }, body: llmsText(LLMS_TXT_BUDGET_BYTES + 1) },
+    });
+    const over = await diagnose(PUBLIC);
+    assert.equal(over.body.checks.find((item) => item.id === "llms_txt").bytes, LLMS_TXT_BUDGET_BYTES + 1);
+    assert.equal(over.body.checks.find((item) => item.id === "llms_txt").code, "llms_txt_oversized");
+    assert.equal(over.body.score, 100 - LLMS_TXT_OVERSIZE_DEDUCTION);
+
+    const unread = {
+      status: 200,
+      headers: { "content-type": "text/plain" },
+      body: "Example tools\n",
+      bytes: LLMS_TXT_MEASURE_BYTES,
+      truncated: true,
+    };
+    assert.equal(resolveLlmsTxtBytes(unread).exact, false);
+    useScene(split(page(200), page(200)), { "/llms.txt": unread });
+    const partial = await diagnose(PUBLIC);
+    const partialCheck = partial.body.checks.find((item) => item.id === "llms_txt");
+    assert.equal(partialCheck.code, "llms_txt_oversized");
+    assert.equal(partialCheck.bytes, LLMS_TXT_MEASURE_BYTES);
+    assert.equal(partialCheck.exact, false);
+    assert.match(partialCheck.detail, /at least 262144 bytes/);
+  });
+
+  test("a missing llms.txt stays on the existing repair", async () => {
+    useScene(split(page(200), page(200)), { "/llms.txt": page(404) });
+    const outcome = await diagnose(PUBLIC);
+    assert.deepEqual(outcome.body.failingChecks, ["llms_txt_missing"]);
+    assert.equal(outcome.body.score, 100 - CHECK_WEIGHTS.llms_txt);
+    assert.equal(outcome.body.grade, "A");
+    assert.equal(outcome.body.recommended.id, "agent_front_door");
+    assert.equal(outcome.body.recommended.usd, 249);
+    const check = outcome.body.checks.find((item) => item.id === "llms_txt");
+    assert.equal(check.code, "llms_txt_missing");
+    assert.equal(check.status, "repair");
+    assert.equal(check.warning, undefined);
+    assert.equal(check.earned, 0);
+    assert.match(check.detail, /249 USD/);
   });
 
   test("the route rate limit answers 429 without a second probe", async () => {

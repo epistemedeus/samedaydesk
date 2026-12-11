@@ -20,13 +20,30 @@ export const BADGE_CACHE_TTL_MS = 5 * 60 * 1000;
 export const DIAGNOSE_TIMEOUT_MS = 5000;
 export const DIAGNOSE_MAX_BYTES = 8192;
 export const DISCOVERY_BODY_BYTES = 65536;
+export const LLMS_TXT_BUDGET_BYTES = 100_000;
+export const LLMS_TXT_MEASURE_BYTES = 262_144;
+export const LLMS_TXT_OVERSIZE_CODE = "llms_txt_oversized";
+export const LLMS_TXT_OVERSIZE_WARNING = "context-bloat";
+// mcp-wire-check prices llms_txt at 15 points. That drop takes 100 A to 85 B.
+export const LLMS_TXT_OVERSIZE_DEDUCTION = 15;
+export const LLMS_TXT_OVERSIZE_SENTENCE =
+  "An llms.txt larger than 100000 bytes is the 149 USD repair: a compact /llms.txt index under 100 KB, with long docs at /llms-full.txt.";
+
+function pathOf(target) {
+  return target instanceof URL ? target.pathname : "";
+}
 
 function readCapFor(target) {
-  const path = target instanceof URL ? target.pathname : "";
+  const path = pathOf(target);
   if (path.startsWith("/.well-known/") || path === "/llms.txt" || path === "/llms-full.txt" || path === "/openapi.json" || path === "/skill.md") {
     return DISCOVERY_BODY_BYTES;
   }
   return DIAGNOSE_MAX_BYTES;
+}
+
+function fetchCapFor(target, measureLlms) {
+  if (measureLlms || pathOf(target) === "/llms.txt") return LLMS_TXT_MEASURE_BYTES;
+  return readCapFor(target);
 }
 
 export const CHECK_WEIGHTS = Object.freeze({
@@ -50,6 +67,7 @@ export const DIAGNOSTIC_REPAIR = Object.freeze({
   sep2127_missing_ai_catalog: "agent_front_door",
   a2a_invalid_or_missing_card: "agent_workflow",
   llms_txt_missing: "agent_front_door",
+  llms_txt_oversized: "agent_workflow",
   cors_missing_payment_required: "machine_payment_route",
   x402_header_overflow_8192: "machine_payment_route",
   x402_header_over_6500: "machine_payment_route",
@@ -90,6 +108,7 @@ export const diagnoseMcpTool = Object.freeze({
     "Free. Read one public https URL and return the wire score, the letter grade, each check that needs a repair, the published price, and the checkout link. " +
     "Compares a browser read with GPTBot, ClaudeBot, and PerplexityBot. " +
     "HTTP 403 to those bots maps to the 149 USD repair. HTTP 401 maps to the 349 USD server. HTTP 404 or 5xx maps to the 249 USD front door. " +
+    `${LLMS_TXT_OVERSIZE_SENTENCE} ` +
     "The response includes a badge URL and markdown for a README.",
   inputSchema: Object.freeze({
     type: "object",
@@ -117,7 +136,8 @@ export const batchMcpTool = Object.freeze({
   }),
   description:
     "Free. Read one to five public https URLs and return each wire score, the letter, the published repair, the total of the distinct prices, and one checkout link. " +
-    "HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot maps to the 149 USD repair. HTTP 401 maps to the 349 USD server. HTTP 404 or 5xx maps to the 249 USD front door.",
+    "HTTP 403 to GPTBot, ClaudeBot, or PerplexityBot maps to the 149 USD repair. HTTP 401 maps to the 349 USD server. HTTP 404 or 5xx maps to the 249 USD front door. " +
+    LLMS_TXT_OVERSIZE_SENTENCE,
   inputSchema: Object.freeze({
     type: "object",
     additionalProperties: false,
@@ -169,6 +189,10 @@ export function gradeFor(score) {
   if (score >= 70) return "C";
   if (score >= 60) return "D";
   return "F";
+}
+
+if (gradeFor(100 - LLMS_TXT_OVERSIZE_DEDUCTION) === "A") {
+  throw new Error("oversized llms.txt still scores an A");
 }
 
 function repairSentence(offer) {
@@ -293,14 +317,47 @@ function bodyText(value) {
   return "";
 }
 
+export function contentLengthOf(headers) {
+  if (!headers || typeof headers !== "object") return null;
+  for (const [key, raw] of Object.entries(headers)) {
+    if (String(key).toLowerCase() !== "content-length") continue;
+    const text = Array.isArray(raw) ? raw.map((item) => String(item)).join(",") : String(raw ?? "");
+    const token = text.split(",")[0].trim();
+    if (!/^\d{1,15}$/.test(token)) return null;
+    const value = Number(token);
+    return Number.isSafeInteger(value) ? value : null;
+  }
+  return null;
+}
+
+export function resolveLlmsTxtBytes(raw) {
+  const text = bodyText(raw?.body);
+  const fromBody = Buffer.byteLength(text);
+  const measured = Number.isInteger(raw?.bytes) && raw.bytes >= 0 ? raw.bytes : fromBody;
+  const declared = contentLengthOf(raw?.headers);
+  if (declared != null && declared > measured) {
+    return { bytes: declared, exact: true, source: "content-length" };
+  }
+  return { bytes: measured, exact: raw?.truncated !== true, source: "body" };
+}
+
 function inspect(raw, cap = DIAGNOSE_MAX_BYTES) {
   const full = bodyText(raw?.body);
+  const measured = resolveLlmsTxtBytes(raw);
   const body = full.slice(0, cap);
   const headers = sanitizeHeaders(raw?.headers);
   const status = Number(raw?.status) || 0;
   const challenge = headers.challengeHeader || (status === 403 && headers.cloudflare && (headers.cfRay || challengeBody(body)));
   const paymentBazaar = status === 402 && (headerHasBazaar(raw?.headers) || hasBazaarExtension(full));
-  return { status, headers, body, challenge, paymentBazaar };
+  return {
+    status,
+    headers,
+    body,
+    challenge,
+    paymentBazaar,
+    bodyBytes: measured.bytes,
+    bodyBytesExact: measured.exact,
+  };
 }
 
 function authClass(res) {
@@ -417,6 +474,36 @@ function statusPhrase(status) {
   return status > 0 ? `HTTP ${status}` : "The URL did not answer within 5 seconds";
 }
 
+function llmsSizePhrase(bytes, exact) {
+  return exact ? `${bytes} bytes` : `at least ${bytes} bytes`;
+}
+
+function llmsOversizeCheck(res) {
+  const offer = offerFor(LLMS_TXT_OVERSIZE_CODE);
+  const points = CHECK_WEIGHTS.llms_txt;
+  const bytes = res.bodyBytes;
+  const exact = res.bodyBytesExact !== false;
+  return {
+    id: "llms_txt",
+    status: "repair",
+    family: LLMS_TXT_OVERSIZE_WARNING,
+    warning: LLMS_TXT_OVERSIZE_WARNING,
+    points,
+    earned: points - LLMS_TXT_OVERSIZE_DEDUCTION,
+    deduction: LLMS_TXT_OVERSIZE_DEDUCTION,
+    code: LLMS_TXT_OVERSIZE_CODE,
+    offerId: offer.id,
+    offerName: offer.name,
+    usd: offer.usd,
+    currency: offer.currency,
+    bytes,
+    budgetBytes: LLMS_TXT_BUDGET_BYTES,
+    exact,
+    httpStatus: res.status,
+    detail: `context-bloat: llms.txt is ${llmsSizePhrase(bytes, exact)}. The budget is ${LLMS_TXT_BUDGET_BYTES} bytes. Keep a compact /llms.txt index under 100 KB and put long docs in /llms-full.txt. ${repairSentence(offer)}`,
+  };
+}
+
 function discoveryCheck(spec, res) {
   const httpStatus = res.status;
   if (isAuthWall(res)) {
@@ -428,9 +515,20 @@ function discoveryCheck(spec, res) {
     const offer = offerFor("endpoint_dead");
     return repairCheck(spec.id, "dead", "endpoint_dead", `${statusPhrase(httpStatus)} on ${spec.path}. ${repairSentence(offer)}`, { httpStatus });
   }
+  if (spec.id === "llms_txt" && httpStatus === 200 && res.bodyBytes > LLMS_TXT_BUDGET_BYTES) {
+    return llmsOversizeCheck(res);
+  }
   if (!discoveryPasses(spec, res)) {
     const offer = offerFor(spec.code);
     return repairCheck(spec.id, "discovery", spec.code, `${spec.missing} ${repairSentence(offer)}`, { httpStatus });
+  }
+  if (spec.id === "llms_txt") {
+    return passCheck(spec.id, "discovery", spec.found, {
+      httpStatus,
+      bytes: res.bodyBytes,
+      budgetBytes: LLMS_TXT_BUDGET_BYTES,
+      exact: res.bodyBytesExact !== false,
+    });
   }
   return passCheck(spec.id, "discovery", spec.found, { httpStatus });
 }
@@ -515,10 +613,14 @@ async function defaultExchange(target, { userAgent, address, signal, maxBytes })
     headers: { accept: "application/json, text/plain;q=0.5, */*;q=0.1" },
   });
   const limit = res.status === 402 ? Math.max(maxBytes, PAYMENT_BODY_BYTES) : maxBytes;
+  const text = typeof res.body === "string" ? res.body : "";
+  const measured = Number.isInteger(res.bytes) ? res.bytes : Buffer.byteLength(text);
   return {
     status: res.status || 0,
     headers: res.headers || {},
-    body: typeof res.body === "string" ? res.body.slice(0, limit) : "",
+    body: text.slice(0, Math.min(limit, DISCOVERY_BODY_BYTES)),
+    bytes: measured,
+    truncated: res.truncated === true,
   };
 }
 
@@ -526,12 +628,12 @@ async function readOnce(target, context) {
   const exchange = context.exchange || defaultExchange;
   try {
     if (context.signal?.aborted) return inspect({ status: 0, headers: {}, body: "" });
-    const cap = readCapFor(target);
+    const cap = context.measureLlms ? DISCOVERY_BODY_BYTES : readCapFor(target);
     const raw = await exchange(target, {
       userAgent: context.userAgent,
       address: context.address,
       signal: context.signal,
-      maxBytes: cap,
+      maxBytes: fetchCapFor(target, context.measureLlms),
     });
     const status = Number(raw?.status) || 0;
     const location = raw?.headers?.location || raw?.headers?.Location;
@@ -835,7 +937,10 @@ export async function diagnoseEndpoint(input, options = {}) {
     const jobs = [
       readOnce(target, contextFor(BROWSER_UA, admitted.addresses[0])),
       ...BOTS.map((bot) => readOnce(target, contextFor(bot.ua, admitted.addresses[0]))),
-      ...DISCOVERY.map((spec) => readOnce(new URL(spec.path, origin), contextFor(BROWSER_UA, admitted.addresses[0]))),
+      ...DISCOVERY.map((spec) => readOnce(new URL(spec.path, origin), {
+        ...contextFor(BROWSER_UA, admitted.addresses[0]),
+        measureLlms: spec.id === "llms_txt",
+      })),
     ];
     const reads = await Promise.all(jobs);
     const browser = reads[0];
