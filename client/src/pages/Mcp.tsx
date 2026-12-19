@@ -17,7 +17,12 @@ const TASKMARKET_URL = "https://taskmarket.dev";
 const TASKMARKET_SOURCE = "https://github.com/epistemedeus/samedaydesk/blob/main/TASKMARKET-INTEGRATION.md";
 const QUOTE_URL = `${GATEWAY_URL}/extract?url=https%3A%2F%2Fexample.com`;
 
-// Grouped prices used by this page and its catalog contract readers.
+const tools = board.flatMap(group => group.tools);
+const extractPrice = tools.find(tool => tool.name === "extract")!.price;
+const readPrice = tools.find(tool => tool.name === "read")!.price;
+const pagePrice = extractPrice === readPrice
+  ? `Either call costs ${extractPrice} USDC on Base.`
+  : `JSON costs ${extractPrice} USDC and Markdown costs ${readPrice} USDC on Base.`;
 
 const taskmarketTools = [
   {
@@ -114,21 +119,21 @@ export default function Mcp() {
       <main id="main" className={styles.wrap}>
         <header className={x.hero}>
           <div>
-            <p className="eyebrow">Agent payments · x402 and MPP</p>
+            <p className="eyebrow">Web data · Pay per call</p>
             <h1 className={x.h1}>
               {X402_SHELL.headingPrefix} <span className="lime">{X402_SHELL.headingHighlight}</span>
             </h1>
             <p className={styles.lead}>
-              Buy web data and checks through HTTP or MCP, one call at a time, in exact USDC on Base. No account, no key,
-              no subscription: the price comes back with the first answer, and the agent pays only if it goes on.
+              Get the title, headings and links as JSON or the page text as Markdown. {pagePrice}
             </p>
             <div className={`${styles.actions} ${x.actions}`}>
-              <Link className={styles.primary} to={FOR_AGENTS_PATH} onClick={() => trackAction("open_for_agents", "hero")}>
-                See what agents buy here →
-              </Link>
+              <a className={styles.primary} href="#quote-title">Get a free quote →</a>
               <a className={styles.secondary} href="#setup" onClick={() => trackAction("open_setup", "hero")}>Set it up</a>
+              <Link className={styles.secondary} to={FOR_AGENTS_PATH} onClick={() => trackAction("open_for_agents", "hero")}>
+                More tools
+              </Link>
               <a className={styles.secondary} href={DEMO_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackAction("watch_demo", "hero")}>
-                Watch 2-minute demo
+                Watch demo
               </a>
             </div>
           </div>
@@ -314,10 +319,10 @@ export default function Mcp() {
 // rest; only the arrows draw in on arrival, and under reduced motion nothing moves.
 function Sequence() {
   const steps = [
-    { dir: "out", label: "Request", line: "GET /extract?url=…", note: "Any HTTP client, no key" },
-    { dir: "in", label: "402 Payment Required", line: "PAYMENT-REQUIRED", note: "0.005 USDC on Base, to the gateway" },
-    { dir: "out", label: "Payment", line: "PAYMENT-SIGNATURE", note: "A signed transferWithAuthorization, same request" },
-    { dir: "in", label: "200 OK", line: "PAYMENT-RESPONSE", note: "The answer, and the settlement transaction" },
+    { dir: "out", label: "Request", line: "GET /extract?url=…", note: "Send a public page URL for a free quote." },
+    { dir: "in", label: "402 Payment Required", line: "PAYMENT-REQUIRED", note: `${extractPrice} USDC on Base. Check the amount and recipient.` },
+    { dir: "out", label: "Payment", line: "PAYMENT-SIGNATURE", note: "If you approve, sign for that amount and send the same request." },
+    { dir: "in", label: "200 OK", line: "PAYMENT-RESPONSE", note: "Get the page data as JSON and the transaction ID." },
   ];
   return (
     <figure className={x.seq} aria-label="How a paid call works, in four steps">
@@ -390,11 +395,11 @@ function Quote({ onTry }: { onTry: () => void }) {
   return (
     <section className={x.quote} aria-labelledby="quote-title">
       <div>
-        <p className="eyebrow">See a real price quote</p>
-        <h2 id="quote-title">Ask the gateway, without paying</h2>
+        <p className="eyebrow">Free quote</p>
+        <h2 id="quote-title">Check the price for one page</h2>
         <p>
-          This sends <code>GET /extract?url=https://example.com</code> to the gateway with no payment and prints what
-          comes back: the 402 and its price. Nothing is signed or spent.
+          Send an unsigned <code>GET /extract?url=https://example.com</code>.
+          Review the price and recipient before you sign.
         </p>
         <button type="button" className={styles.primary} onClick={load} disabled={state === "loading"}>
           {state === "loading" ? "Asking…" : state === "done" ? "Ask again" : "Ask for a quote"}

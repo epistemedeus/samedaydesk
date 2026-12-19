@@ -384,7 +384,11 @@ test("generator derives route shells from the built index.html without rewriting
   const seller = inspectHtmlShell(readFileSync(join(dist, written[1].relativeFile), "utf8"));
   assert.match(seller.noscript, /Find out why AI agents can't pay you, and fix it/);
   const verified = inspectHtmlShell(readFileSync(join(dist, written[2].relativeFile), "utf8"));
-  assert.match(verified.noscript, /Every paid route, checked as an agent meets it/);
+  assert.equal(verified.title, "Historical x402 route prices | SameDayDesk");
+  assert.match(verified.description, /what each route cost when it was checked/);
+  assert.match(verified.noscript, /<h1>What each route cost when checked<\/h1>/);
+  assert.ok(verified.noscript.includes('href="https://samedaydesk.com/x402">Current prices and quote</a>'));
+  assert.doesNotMatch(verified.noscript + verified.description, /live 402 terms|last seven days/i);
   const tool = inspectHtmlShell(readFileSync(shellFilePath(dist, "/tools/ai-readiness"), "utf8"));
   assert.match(tool.noscript, /Free, with no signup or email/);
   const firstUse = inspectHtmlShell(readFileSync(shellFilePath(dist, "/first-use-report"), "utf8"));

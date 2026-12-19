@@ -34,7 +34,7 @@ async function mounted(t) {
 test("mounted canonical guide and offer pages retain HTML bytes and negotiate Markdown in both orders", async t => {
   const get = await mounted(t);
   const files = publicMarkdownFiles(dist);
-  for (const route of [guide, report, "/for-agents", "/x402/seller-conformance"]) {
+  for (const route of [guide, report, "/for-agents", "/x402", "/x402/seller-conformance"]) {
     const expectedHtml = await readFile(files.get(route).file, "utf8");
     let expectedMarkdown;
     for (const accept of [markdown, html, html, markdown]) {
@@ -53,6 +53,14 @@ test("mounted canonical guide and offer pages retain HTML bytes and negotiate Ma
         expectedMarkdown ??= body;
         assert.equal(body, expectedMarkdown);
       }
+    }
+    if (route === "/x402") {
+      assert.match(expectedMarkdown, /Either call costs 0\.05 USDC on Base\./);
+      assert.match(expectedMarkdown, /GET \/extract\?url=[^\n]*\n[^\n]*PAYMENT-REQUIRED`\s*0\.05 USDC on Base/);
+      assert.match(expectedMarkdown, /^- `extract`\s*0\.05 USDC$/m);
+      assert.match(expectedMarkdown, /^- `read`\s*0\.05 USDC$/m);
+      assert.match(expectedMarkdown, /^- `payment_offer_preflight`\s*0\.005 USDC$/m);
+      assert.match(expectedMarkdown, /^- `settlement_proof`\s*0\.005 USDC$/m);
     }
     if (route === guide) {
       assert.match(expectedMarkdown, /https:\/\/samedaydesk\.com\/tools\/ai-readiness/);

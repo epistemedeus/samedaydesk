@@ -55,7 +55,7 @@ test("every canonical paid route has a three-surface result", () => {
   assert.equal(new Set(ids).size, ids.length);
 });
 
-test("Mcp.tsx catalog projection matches the 22 OpenAPI product prices", () => {
+test("Mcp.tsx prices match the September OpenAPI audit apart from the two repriced page GETs", () => {
   const table = loadJson(TABLE_PATH);
   const tools = mcpTools();
   assert.equal(tools.length, 22);
@@ -67,10 +67,13 @@ test("Mcp.tsx catalog projection matches the 22 OpenAPI product prices", () => {
     }
     byProduct.set(row.product, Number(row.openapiPriceUsd));
   }
+  const changes = {};
   for (const tool of tools) {
     assert.ok(byProduct.has(tool.name), `Mcp.tsx ${tool.name} is not a canonical product`);
-    assert.equal(tool.price, byProduct.get(tool.name), `${tool.name} price`);
+    const audited = byProduct.get(tool.name);
+    if (tool.price !== audited) changes[tool.name] = [audited, tool.price];
   }
+  assert.deepEqual(changes, { extract: [0.005, 0.05], read: [0.005, 0.05] });
   for (const product of byProduct.keys()) {
     assert.ok(tools.some((tool) => tool.name === product), `canonical ${product} missing from Mcp.tsx`);
   }

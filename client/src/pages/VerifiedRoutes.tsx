@@ -3,9 +3,9 @@ import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import styles from "./VerifiedRoutes.module.css";
 
-const PAGE_TITLE = "Checked x402 routes | SameDayDesk";
+const PAGE_TITLE = "Historical x402 route prices | SameDayDesk";
 const PAGE_DESCRIPTION =
-  "Every SameDayDesk paid route, checked the way a buying agent meets it: live 402 terms, contract hash, OpenAPI and CDP Bazaar listing, with a machine-readable feed.";
+  "See what each route cost when it was checked. View dated results and contract hashes, or get current prices and a quote.";
 const PAGE_URL = "https://samedaydesk.com/x402/verified";
 const FEED_URL = "/x402/verified.json";
 const SCHEMA_URL = "/x402/verified.schema.json";
@@ -115,17 +115,29 @@ export default function VerifiedRoutes() {
       <Nav />
       <main id="main" className={styles.wrap}>
         <header className={styles.hero}>
-          <p className="eyebrow">Paid routes · live 402 terms</p>
+          <p className="eyebrow">
+            Route snapshot
+            {feed?.generatedAt && (
+              <time dateTime={feed.generatedAt}>
+                {" · "}
+                {new Date(feed.generatedAt).toLocaleDateString("en-US", {
+                  dateStyle: "long",
+                  timeZone: "UTC",
+                })}
+              </time>
+            )}
+          </p>
           <h1 className={styles.h1}>
-            Every paid route, checked as <span className="lime">an agent meets it</span>
+            What each route cost <span className="lime">when checked</span>
           </h1>
           <p className={styles.lead}>
-            Each row is one of our paid routes with its live 402 terms and contract hash, whether its
-            operation appears in our OpenAPI, and whether CDP Bazaar lists it within the last seven
-            days. The badge reads verified, drift or unverified. We run the same check on your
-            routes in a seller audit.
+            See each route’s price, check date and result in the table or open the full record
+            in JSON for contract hashes and listing details.
           </p>
           <div className={styles.actions}>
+            <a className={styles.secondary} href="/x402">
+              Current prices and quote
+            </a>
             <a className={styles.primary} href={FEED_URL}>
               Read verified.json
             </a>
@@ -150,25 +162,26 @@ export default function VerifiedRoutes() {
               <p className="eyebrow">
                 Generated {feed.generatedAt} · {feed.routes.length} rows
               </p>
-              <h2 id="rows-title">Route rows</h2>
+              <h2 id="rows-title">Dated route checks</h2>
             </div>
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <caption className={styles.caption}>
-                  Same current SameDayDesk rows as {FEED_URL}.
+                  Prices and badges come from {FEED_URL}. A “fresh” CDP Bazaar listing was at most
+                  seven days old on the check date.
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">Badge</th>
+                    <th scope="col">Recorded badge</th>
                     <th scope="col">Seller</th>
                     <th scope="col">Route</th>
-                    <th scope="col">Price</th>
+                    <th scope="col">Price when checked</th>
                     <th scope="col">Network</th>
-                    <th scope="col">Last verified</th>
+                    <th scope="col">Checked at</th>
                     <th scope="col">Contract hash</th>
                     <th scope="col">OpenAPI</th>
                     <th scope="col">402 schema</th>
-                    <th scope="col">Bazaar agreement</th>
+                    <th scope="col">Bazaar match when checked</th>
                     <th scope="col">Bazaar observed</th>
                   </tr>
                 </thead>
