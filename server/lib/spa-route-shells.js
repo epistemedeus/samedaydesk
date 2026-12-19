@@ -126,18 +126,18 @@ export const SPA_ROUTE_SHELLS = Object.freeze([
   }),
   Object.freeze({
     path: "/x402/verified",
-    title: "Checked x402 routes | SameDayDesk",
+    title: "Historical x402 route prices | SameDayDesk",
     description:
-      "Every SameDayDesk paid route, checked the way a buying agent meets it: live 402 terms, contract hash, OpenAPI and CDP Bazaar listing, with a machine-readable feed.",
+      "See what each route cost when it was checked. View dated results and contract hashes, or get current prices and a quote.",
     canonical: `${SITE_ORIGIN}/x402/verified`,
     crawlerHtml: `
-      <h1>Every paid route, checked as an agent meets it</h1>
+      <h1>What each route cost when checked</h1>
       <p>
-        Each row is one of our paid routes with its live 402 terms and contract hash, whether its
-        operation appears in our OpenAPI, and whether CDP Bazaar lists it within the last seven days.
-        The badge reads verified, drift or unverified.
+        Open the route snapshot in JSON to see each route’s price, check date, result,
+        contract hash and listing details.
       </p>
       <ul>
+        <li><a href="https://samedaydesk.com/x402">Current prices and quote</a></li>
         <li><a href="https://samedaydesk.com/x402/verified.json">Machine-readable feed</a></li>
         <li><a href="https://samedaydesk.com/x402/verified.schema.json">Feed schema</a></li>
         <li><a href="https://samedaydesk.com/x402/seller-conformance">Seller audit</a></li>

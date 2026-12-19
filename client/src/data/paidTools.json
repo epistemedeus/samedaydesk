@@ -4,13 +4,13 @@
     "tools": [
       {
         "name": "extract",
-        "price": "0.005",
-        "does": "A public page as structured data: title, headings, links, JSON-LD."
+        "price": "0.05",
+        "does": "Get the page title, headings, links and any embedded JSON-LD."
       },
       {
         "name": "read",
-        "price": "0.005",
-        "does": "A public page as clean Markdown, without navigation or ads."
+        "price": "0.05",
+        "does": "Get the page text as Markdown with headings and links."
       },
       {
         "name": "schemaforge",

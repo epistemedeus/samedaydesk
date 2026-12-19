@@ -96,7 +96,7 @@ const PAGE_SPECS = Object.freeze([
     screenshot: "x402-mobile.png",
     expect: {
       titleIncludes: "x402",
-      h1Includes: "AI agents pay",
+      h1Includes: "x402 or MPP: your agent pays per call",
       bodyIncludes: ["/for-agents", "USDC", "POST /extract/batch"],
     },
     layout: "mobile-nav",
@@ -116,9 +116,9 @@ const PAGE_SPECS = Object.freeze([
     path: "/x402/verified",
     screenshot: "verified-mobile.png",
     expect: {
-      titleIncludes: "Checked x402 routes",
-      h1Includes: "paid route",
-      bodyIncludes: ["live 402 terms", "Machine-readable feed"],
+      titleIncludes: "Historical x402 route prices",
+      h1Includes: "What each route cost when checked",
+      bodyIncludes: ["route snapshot", "Current prices and quote", "Machine-readable feed"],
     },
   },
   {

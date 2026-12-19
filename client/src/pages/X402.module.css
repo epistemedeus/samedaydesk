@@ -72,7 +72,7 @@
 /* The live quote: a button, and the answer on a terminal-like screen. */
 .quote { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-l); align-items: start; padding-block: var(--space-l); border-top: 1px solid var(--line); }
 .quote p { margin-block: var(--space-xs) var(--space-s); color: var(--ink-dim); }
-.quote h2 { font-family: var(--font-display); font-size: var(--step-3); letter-spacing: -0.02em; }
+.quote h2 { scroll-margin-top: calc(var(--nav-h) + 4rem); font-family: var(--font-display); font-size: var(--step-3); letter-spacing: -0.02em; }
 .quote button:disabled { opacity: 0.6; cursor: progress; }
 .screen { min-height: 14rem; padding: var(--space-s); border: 1px solid var(--line-2); background: var(--bg-1); font-family: var(--font-mono); font-size: var(--step--1); overflow-wrap: anywhere; }
 .screen a { color: var(--lime); }

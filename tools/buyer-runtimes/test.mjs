@@ -58,13 +58,14 @@ test("unpaid construct requests never carry a payment header or key", () => {
   }
 });
 
-test("Mcp.tsx extract price matches the committed catalog pin", () => {
+test("Mcp.tsx prices both page GETs at 50,000 atomic USDC and preserves the earlier extract fixture", () => {
   const tools = mcpTools();
   assert.equal(tools.length, 22);
-  const extract = tools.find((tool) => tool.name === "extract");
-  assert.ok(extract, "extract missing from Mcp.tsx");
-  assert.equal(extract.price, Number(catalog.route.mcpPriceUsd));
-  assert.equal(extract.price, pin().priceUsd);
+  for (const name of ["extract", "read"]) {
+    assert.equal(tools.find(tool => tool.name === name)?.price, 50_000 / 1_000_000, name);
+  }
+  assert.equal(Number(catalog.route.mcpPriceUsd), pin().priceUsd);
+  assert.equal(pin().priceUsd, 0.005);
   assert.equal(catalog.route.product, "extract");
   assert.equal(catalog.route.path, "/extract");
   assert.equal(catalog.route.method, "GET");

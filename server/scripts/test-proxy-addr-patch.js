@@ -487,6 +487,7 @@ test("installed predecessor callers survive the source export", () => {
   const predecessors = [
     ["946ccd2fafe934a0a58e7a92a441103ed25bddeb", "sha256:c064d697b343cdd02d29ae50bb60aaf198ca5a111edea390f1f60714c81507f0"],
     ["c60641e8ff2b94dd704307e57f5b6fe789ba0df7", "sha256:964ccc9d7603964b45acb45a90327c8bedd91ff4e6dde2be9940f089e4d3242b"],
+    ["baf93f0b54245ae7328268bcc1fda910aa75ef63", "sha256:b6fd5506c092eb15647735cbf1a2890c5a647112bf21cbabf6d99ee09e654230"],
   ];
   for (const [commit, expectedDigest] of predecessors) {
     const prior = JSON.parse(execFileSync("git", ["show", `${commit}:server/foundry/activation/private-control-pin.json`], {cwd:root, encoding:"utf8", maxBuffer:4*1024*1024}));
@@ -495,5 +496,6 @@ test("installed predecessor callers survive the source export", () => {
     assert.ok(acceptedCallerPin(descriptor));
     assert.equal(acceptedCallerPin({...descriptor, sourcePinSha256: "0".repeat(64)}), false);
     assert.equal(acceptedCallerPin({...descriptor, base: "0".repeat(40)}), false);
+    assert.equal(acceptedCallerPin({...descriptor, closureDigest: `sha256:${"0".repeat(64)}`}), false);
   }
 });
