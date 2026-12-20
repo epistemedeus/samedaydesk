@@ -5,8 +5,8 @@
   "site": "sds",
   "source": {
     "files": 466,
-    "bytes": 59944227,
-    "inventorySha256": "437c27c652a049c98ed03bf4edc94f9d7cb6b9866d6ab65774c553dc0396cdf8"
+    "bytes": 59943718,
+    "inventorySha256": "4cf433f847ef648b1d9797b66dbf73ae92ab0356b0dbc1905b044e1c11f89ff2"
   },
   "members": [
     [
@@ -1576,8 +1576,8 @@
     ],
     [
       "guides/vet-claude-code-skills-mcp-servers.html",
-      9976,
-      "dc425acdb2e17c805e4bdca957f348f798fc5c2286fcc43f915fde23c252342e"
+      9467,
+      "cedad448f88eb6e5f9f8ca660ca7357186694f35a81074a1bce0566a63ac3606"
     ],
     [
       "guides/why-site-not-showing-up-in-chatgpt-2026.html",
@@ -2397,8 +2397,8 @@
   ],
   "expected": {
     "files": 477,
-    "bytes": 61439731,
-    "inventorySha256": "ae6a437db98ea4076ea90b23c0172b649585655a956acfdc9e6daebd0a29e69d"
+    "bytes": 61439222,
+    "inventorySha256": "6869f9ac752658320a7086d419a6c4bf49310ce3821f1db39e27c0e0b8f0168b"
   },
   "browserInputsSha256": "326db16e4c286eefb3251473976e1f2c6faa0a6cb2d88a3c6e8d6c87e19a4f45"
 }
