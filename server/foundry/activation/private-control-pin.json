@@ -1,6 +1,6 @@
 {
   "schema": "sds.foundry.private-control-source.v1",
-  "base": "baf93f0b54245ae7328268bcc1fda910aa75ef63",
+  "base": "de597fe4a9f0cafe03b44824750369a801697356",
   "files": {
     "client/package-lock.json": "c36b4c5fdba2179b9d948c75d3fa86e30657525e026271e3ce83c922198b0e7c",
     "client/public/discovery/original-task-correspondence.json": "4c4f85571c4370d4668e1a8ba876f137806363786157768b6db08184904ee119",
@@ -286,7 +286,7 @@
     "server/lib/skill-watch.js": "a8cc471aa0b87f4b43ad7a5f65d8d57dc9dc07fe65c567e8332d9249259fa038",
     "server/lib/spa-client.js": "b2f7a201852f804e69b9662bd4409dd3440946f33e507d05670a32b7ad30d70e",
     "server/lib/spa-fallback.js": "5590df320dd8838c3619404f53d1d5bd83d4db367565b72a01b09e4fa0da6a8e",
-    "server/lib/spa-route-shells.js": "d26c65507a87abf21634a55c988f3367346e897774ea95de730ba97876f1e7f1",
+    "server/lib/spa-route-shells.js": "f1897ee70325b60591e1e7dce0ef3565e3d3f3b8dd038128930eb2b5c08d19d2",
     "server/lib/start-guide.js": "e8fd03338791d190fa40dc77993f31ebc7974bece93fe20509c3ff2a74c4d302",
     "server/lib/start-guide.md": "bbdd8c0b945d7ec1364b27a975590d43b2f408dec55bf71be96b8ae123b3fbe2",
     "server/lib/stripe.js": "74207f33563ca044c1531d93a36c7e9bbb8218c38f3f240c174f399b2e2ec368",
@@ -2054,6 +2054,11 @@
       "base": "c23feb5ead985ffac71198cccccce2297556f1a7",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:b6fd5506c092eb15647735cbf1a2890c5a647112bf21cbabf6d99ee09e654230"
+    },
+    {
+      "base": "baf93f0b54245ae7328268bcc1fda910aa75ef63",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:c5fb4a46976957cd2253d97ec3a2c3ccb7b4e0c495e87c00243809cd5a65cec8"
     }
   ]
 }

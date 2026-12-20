@@ -488,6 +488,7 @@ test("installed predecessor callers survive the source export", () => {
     ["946ccd2fafe934a0a58e7a92a441103ed25bddeb", "sha256:c064d697b343cdd02d29ae50bb60aaf198ca5a111edea390f1f60714c81507f0"],
     ["c60641e8ff2b94dd704307e57f5b6fe789ba0df7", "sha256:964ccc9d7603964b45acb45a90327c8bedd91ff4e6dde2be9940f089e4d3242b"],
     ["baf93f0b54245ae7328268bcc1fda910aa75ef63", "sha256:b6fd5506c092eb15647735cbf1a2890c5a647112bf21cbabf6d99ee09e654230"],
+    ["de597fe4a9f0cafe03b44824750369a801697356", "sha256:c5fb4a46976957cd2253d97ec3a2c3ccb7b4e0c495e87c00243809cd5a65cec8"],
   ];
   for (const [commit, expectedDigest] of predecessors) {
     const prior = JSON.parse(execFileSync("git", ["show", `${commit}:server/foundry/activation/private-control-pin.json`], {cwd:root, encoding:"utf8", maxBuffer:4*1024*1024}));
