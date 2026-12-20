@@ -116,12 +116,12 @@ export default function SellerConformance() {
         <header className={styles.hero}>
           <p className="eyebrow">Seller audit · paid endpoints · x402</p>
           <h1 className={styles.h1}>
-            Find out why AI agents can&apos;t pay you, <span className="lime">and fix it</span>
+            Find out why AI agents can&apos;t pay you, <span className="lime">and what to change</span>
           </h1>
           <p className={styles.lead}>
             We call your paid endpoint the way a buying agent does, read the payment terms it gets
             back, and show you what to change. The live audit is 0.01 USDC a call. A written
-            report for one public route, with the recommended fixes, is 490 USD.
+            report for one public GET, with the recommended fixes, is 490 USD.
           </p>
           <div className={styles.actions}>
             <a

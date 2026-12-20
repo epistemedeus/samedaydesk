@@ -54,8 +54,9 @@ export function createPublicMarkdown(clientDist) {
     }
     const markdown = publicPageMarkdown(html, canonical, { linkAvailable, omitUnavailableOfferBlocks: selected.staticGuide });
     if (!markdown) return next();
+    const requestLine = `Request the 49 USD report at ${SITE_ORIGIN}/first-use-report#request. Include one public HTTPS URL, the task and the expected result. The homepage form at ${SITE_ORIGIN}/#task also accepts the request.`;
     const body = req.path === "/first-use-report" && !firstUseAvailable
-      ? `> Report checkout is unavailable. [Check availability](${SITE_ORIGIN}/api/checkout/offers/${AGENT_FIRST_USE_REPORT}).\n\n${markdown}`
+      ? (markdown.includes("/first-use-report#request") ? markdown : `${requestLine}\n\n${markdown}`)
       : markdown;
     const bytes = Buffer.from(body);
     res.status(200).set({

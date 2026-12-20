@@ -383,7 +383,12 @@ test("generator derives route shells from the built index.html without rewriting
   assert.equal(forAgentsHtml.jsonLdRaw.join("").includes("FAQPage"), false);
   assert.equal(forAgentsHtml.jsonLdRaw.join("").includes("Review"), false);
   const seller = inspectHtmlShell(readFileSync(join(dist, written[1].relativeFile), "utf8"));
-  assert.match(seller.noscript, /Find out why AI agents can't pay you, and fix it/);
+  assert.match(seller.noscript, /Find out why AI agents can't pay you, and what to change/);
+  for (const copy of [seller.description, seller.noscript]) {
+    assert.match(copy, /0\.01 USDC/);
+    assert.match(copy, /written report on one\s+public GET with recommended fixes is 490 USD/);
+    assert.doesNotMatch(copy, /fixed repair|keep fixing it/i);
+  }
   const verified = inspectHtmlShell(readFileSync(join(dist, written[2].relativeFile), "utf8"));
   assert.equal(verified.title, "Historical x402 route prices | SameDayDesk");
   assert.match(verified.description, /what each route cost when it was checked/);
@@ -393,7 +398,11 @@ test("generator derives route shells from the built index.html without rewriting
   const tool = inspectHtmlShell(readFileSync(shellFilePath(dist, "/tools/ai-readiness"), "utf8"));
   assert.match(tool.noscript, /Free, with no signup or email/);
   const firstUse = inspectHtmlShell(readFileSync(shellFilePath(dist, "/first-use-report"), "utf8"));
-  assert.match(firstUse.noscript, /\/checkout\?offer=agent_first_use_report">Order the report, 49 USD/);
+  assert.doesNotMatch(firstUse.noscript, /checkout|Order the report/i);
+  assert.match(firstUse.noscript, /https:\/\/samedaydesk\.com\/first-use-report#request/);
+  assert.match(firstUse.noscript, /https:\/\/samedaydesk\.com\/#task/);
+  assert.match(firstUse.noscript, /Request the 49 USD report/);
+  assert.match(firstUse.noscript, /one public HTTPS URL, the task and the expected result/);
   assert.match(firstUse.noscript, /github\.com\/VishAlgoDev\/praman-desk\/issues\/1/);
   for (const routePath of ["/login", "/signup", "/dashboard", "/checkout"]) {
     const item = written.find((entry) => entry.path === routePath);

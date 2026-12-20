@@ -4,15 +4,15 @@
   "completeRoot": true,
   "site": "sds",
   "source": {
-    "files": 465,
-    "bytes": 59931420,
-    "inventorySha256": "3b9952c34260a0d57eaa0b398e9e0163c5f207844437789665bc39984a6960ff"
+    "files": 466,
+    "bytes": 59944227,
+    "inventorySha256": "437c27c652a049c98ed03bf4edc94f9d7cb6b9866d6ab65774c553dc0396cdf8"
   },
   "members": [
     [
       ".vite/manifest.json",
-      13983,
-      "595f96fb18b3fb5e7d30c2eef9d76915347283d6d8ec3fd409798ec5410239cb"
+      14387,
+      "f965236d06ac11282f4590f440fc0d898bb3869cc79a674e394b1f5f93534da6"
     ],
     [
       "603435dfca216cef3eb7a0f5548d3475.txt",
@@ -40,14 +40,14 @@
       "9a4de7dd33163c79e4e4f0c70e0df8cf4e04226b650a9da308e739a40032b067"
     ],
     [
-      "assets/AiReadiness-D9PCZDYh.js",
-      6212,
-      "f47fc21be131b8c8723cff45950ef2d07e1464522d7c99094b6ae616c36cba59"
-    ],
-    [
       "assets/AiReadiness-DjnsCsWe.css",
       4838,
       "ccfa74ece7da28156efa7f1a3fdf523684f8dec416f65a9545b8bd91487dea5d"
+    ],
+    [
+      "assets/AiReadiness-EW2Ul5dM.js",
+      6212,
+      "de5530f791f7f8e8f24b729ddc02acb3b7f5288e0b1d844ce02e0c758dd99e7b"
     ],
     [
       "assets/Auth-BgWHAqth.css",
@@ -55,14 +55,9 @@
       "e21140a743b1b582cd6b30f8b92c8beb3b2507af52be3603b83f19fbfade6df8"
     ],
     [
-      "assets/Auth-BmCibIGQ.js",
+      "assets/Auth-DKNeVrrv.js",
       5111,
-      "02d2059508d3675ad085e6d8923520eb4f9dace7c93d2cd52c912ecfa9c9a993"
-    ],
-    [
-      "assets/Checkout--iRPJqUY.js",
-      28128,
-      "8a6941ce40348f94c593455a0b1f374ccd0d2d91c2a62ceb92bf93f3cf8d8322"
+      "286af0f009167a423e143dcf3ddbea684fbee5671e06547c872a3182e2196ae7"
     ],
     [
       "assets/Checkout-DqV29jcW.css",
@@ -70,14 +65,19 @@
       "b674b7a5be40f368fd878fabcd3b7c5c3b607b105619224018c3977c38dfd9cf"
     ],
     [
-      "assets/ConsumerRepeat-Dj-Q7aNl.js",
-      5764,
-      "373d0f075164752730bb36a9e9100245f2868f90234a8b9114c385f61560392c"
+      "assets/Checkout-bwLAowKA.js",
+      28128,
+      "ee161a05f24d7398453462000fa84b2482049370bf3f579307a5611dfefa62bf"
     ],
     [
-      "assets/Dashboard-DvmbL7gJ.js",
+      "assets/ConsumerRepeat-CgcB1tOd.js",
+      5764,
+      "cd3b6ed9e09452434c790dba70b708202d8422a874b87774fa8fc71389084cbc"
+    ],
+    [
+      "assets/Dashboard-CbyXzXHq.js",
       5387,
-      "74f19c7d745974d2b1a20a7a1de37c7349135fe7bb4f9e3dcf14db5dc5ce063e"
+      "be03d775bfd5f1a4c997f5d9215a69d1ba117a7219890b0be3c751194deb2c04"
     ],
     [
       "assets/Dashboard-zPMCzLbP.css",
@@ -85,44 +85,49 @@
       "0301b573bb5858379ddbe761ee380d9e821fd816ea4eafa3814ee8c71abad986"
     ],
     [
-      "assets/DistributionRepair-DippJaSu.js",
+      "assets/DistributionRepair-DbxGxxDS.js",
       4010,
-      "5a6cbb8cf7f82b224d3a0888b258b3e51a30a37fde932eb01d7a1aa14e0669bc"
+      "1dc15411560950376fae2c559b967eb81e7d7116bf79813bb0ae491249ac6110"
     ],
     [
-      "assets/FirstUseReport-Ckpg11SI.js",
+      "assets/FirstUseReport-CgcXvRRF.js",
       10653,
-      "731ce4e861095f5bc6ce8b56a65b9c4d76c54f4a516136a16b268ae8e08e8f32"
+      "03c4cdec551c57f2c2b71d424197cc9b071e7f991f4b5fbab0bc99ef923b8b17"
     ],
     [
-      "assets/FirstUseReport-J4qT4yRX.css",
-      4224,
-      "4f0dc8495a8a0f6f7ea7a3f4dbb4dac962d2a79381a968c00debd875db342d7a"
+      "assets/FirstUseReport-D6EQ_Tf8.css",
+      4416,
+      "b912f6d6fff185a83569d50b5dd8196fd90dcf7196be275c55d35723b36f69ed"
     ],
     [
-      "assets/ForAgents-DHcIPK64.js",
+      "assets/ForAgents-B267g7JW.js",
       16432,
-      "83e84d863926e47ccbc4cddcefe894d9ca80c78e7cbbe311a00dab2a07a29988"
+      "4ba1ca47a01cfd79bda46931942d1e08de4dc840038c1f02b041773f79459752"
     ],
     [
-      "assets/Landing-BCROur3D.js",
-      30851,
-      "deccc019a1209d2a8cf8aed2df4b04ac8392ebaa0ee06c88e2c7b6cc6fa3a15b"
+      "assets/Landing-B3MM6Rpt.js",
+      28054,
+      "89d2375d94452e1d0c8e72326fb12120db1ef7038ad68535daae5f685d8b5d38"
     ],
     [
-      "assets/Landing-DbVbxBf5.css",
-      30392,
-      "b5478f6230d0d2d394bd1192066db19c3cc6e002b56f44205999055d8df9bd1d"
+      "assets/Landing-pDqnI_uM.css",
+      28832,
+      "bfaccfe046905d61247d9d62208e69f922fc5ca8023bf21c858a5843168bd852"
     ],
     [
-      "assets/Legal-CcTGtcLC.js",
+      "assets/Legal-BtmmtgFr.js",
       6355,
-      "b3ab08ad1a5bcfc192c2b2296396c26527c9e82246dfb147c01cd97489c2b0e4"
+      "a686dd1be8b2f773143be212156b60f4acf446abed12113bc67ce391a1094b94"
     ],
     [
       "assets/Legal-_U8yUP1K.css",
       854,
       "64f5c8b3249eb12873ff91e4b935a4ca8be603e588c2143cb26c08480b5274f7"
+    ],
+    [
+      "assets/Mcp-CoeKEVGp.js",
+      22146,
+      "96a24fdfad70874d09e053121c9f19fd0b76622ef08579c092e71d00ede540d3"
     ],
     [
       "assets/Mcp-DJNmuLRL.css",
@@ -135,11 +140,6 @@
       "e2ce6a4683f98ed6bc2d431e302711c40764092a1ede27e3a9a41538fb2efb6c"
     ],
     [
-      "assets/Mcp-ZJ7l5F5y.js",
-      22146,
-      "447d99d5abaf9a9f69722cc6f6f71298b6e4d8982964cfbcb3a7902b99b06af8"
-    ],
-    [
       "assets/Mcp.module-BXYnPS2s.js",
       990,
       "46557f88ac613f15120ce1247719e4f7463e31b636b523a8e394583d69f15b06"
@@ -150,14 +150,14 @@
       "442c7305a34df7f9840621d80d6e577f43011f6eb6cf109365e838f609987fd9"
     ],
     [
-      "assets/ReceiptPage-eXYrNnly.js",
+      "assets/ReceiptPage-alxvNEWF.js",
       7835,
-      "41cc9779c4976f2634fa99d5f3f5cee75770c278340702a5036ec60b9f598d6a"
+      "18bd3e19df4a096d5561d9ec890e5d53b72830ecfd6b20cc019b82b778aa646f"
     ],
     [
-      "assets/Receipts-CGdat4kd.js",
+      "assets/Receipts-C3s8TqWc.js",
       5768,
-      "48877811e339bb29f9c207a508c20d915e0bc4e16b14bcdd14c446bf85c2d937"
+      "f3f3d31b78b7814dc97a4a0663a9dcb7e0dc1e92614d041f7939128f2108af94"
     ],
     [
       "assets/Receipts-CrUaRvZU.css",
@@ -165,14 +165,14 @@
       "1a6d92097470c0ac2e531399ac5e5c3456d067b66df30dba401cab9bc20a483b"
     ],
     [
-      "assets/RecordRepeat-CT3pSqs_.js",
+      "assets/RecordRepeat-o7baTKk2.js",
       4792,
-      "a6d36d6b14b2426dd043b30b4125feea0c2fb15707d252d39d03b0440c6b7523"
+      "be409c2282e9f72556a477eea76127f4a129c45e0533347e8eb19d593643a489"
     ],
     [
-      "assets/SellerConformance-B31hbe39.js",
-      33998,
-      "f704912d82fa5f9625d73a1e6689ad03069325fb3b3a3489e5de9baf7d223c44"
+      "assets/SellerConformance-CUQQ5EQS.js",
+      34004,
+      "9413242a3f7d1a332df01da2fcfdc23b3e1260d3b3062b7a67b06d1dbf3e4fff"
     ],
     [
       "assets/SellerConformance-s6aZvxFx.css",
@@ -185,14 +185,24 @@
       "78ed5b1563ba242737ea0a498fc54665d64d0bf85ec1dbae7b788431ebfabc8a"
     ],
     [
-      "assets/UsefulJobs-uTqj3ivO.js",
-      9510,
-      "68e7dc8fb606f86b061f53361cc2006abb03b4bb10fdc90f379894e286f29d0d"
+      "assets/TaskForm-BzWBuDqg.css",
+      1561,
+      "564a7b10d27e82900e60e0c55164f51ff09bfab033a4829ad02b71920a546437"
     ],
     [
-      "assets/VerifiedRoutes-C5vXdbdJ.js",
+      "assets/TaskForm-_AUeYkwt.js",
+      7209,
+      "8fa29678d69a7485406267f31826dea774b3bc64b1fceb9235ff08bde44cc49b"
+    ],
+    [
+      "assets/UsefulJobs-D779f98P.js",
+      9510,
+      "cf3c4751c8d0a99a99c43d4d5a188ef08c3c9d14583ab80b38f807e0dccdac76"
+    ],
+    [
+      "assets/VerifiedRoutes-DLDdAIvl.js",
       5762,
-      "b4eadf9c1af1d33e82ee7aaebdb6f932685c27ed9da2bbc4a7398f5e129eabab"
+      "39176b494fc269681ceeda69cf7aa78555a2c336292891d9e3c9c51403c8a576"
     ],
     [
       "assets/VerifiedRoutes-T99P-2hz.css",
@@ -210,24 +220,24 @@
       "9aed093121f2b3fedda2c821f347d6810a8fc8f97dfd54dc1fa131f01aba867f"
     ],
     [
+      "assets/freeCheck-D8WXcQmL.js",
+      6185,
+      "8b97589e30130982e26a83c9d9ffdf4e00a53e87bca529f351c330fbd68dc038"
+    ],
+    [
       "assets/freeCheck-DOs7h4LU.css",
       2430,
       "c4d7b8dc7f2554f3e6d0e6ec899333b03f5cd04f75357a9760e2e1a6e3d484ee"
     ],
     [
-      "assets/freeCheck-z8WrBtsP.js",
-      6185,
-      "707c8eba1758bac8be433d0cf504991f32d01452e9f0f6ba744b01e583d49d30"
-    ],
-    [
-      "assets/index-CJRM3nbY.js",
-      227165,
-      "f5719fbc172fb9208884422311eed8cf76d9798d53554045150f0a2b03c9fb2e"
-    ],
-    [
       "assets/index-pwY6ETPf.css",
       31640,
       "41e4853a2abd4e89588f60179604282517236a0833de815ddff29802e8d87bd3"
+    ],
+    [
+      "assets/index-qexIOiAb.js",
+      227242,
+      "c072a6faa433f4664547156a992b2dd571ca549396a4a9f58cc3780ea6616242"
     ],
     [
       "assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
@@ -1592,7 +1602,7 @@
     [
       "index.html",
       12900,
-      "75299763e23f27e84488fdb2933cf947d2ad9f1d3df1432fb33f29f0d05e6510"
+      "3e954738eb5a96ca159b6436210a7a78ca96ce56d330ae346df62127e5c839ea"
     ],
     [
       "kit/ai-readiness-kit.html",
@@ -1812,497 +1822,497 @@
     [
       "route-shells/.public-first-render/care__buy--agent_front_door.html",
       16761,
-      "12058b07308e208c3abbee60f94efe501189110ef7c5f2fbef4a63a85a462f74"
+      "44eed16ff3ab1dcfa38217d9d84c2f60d8cb91553488a12615428e5bbe065460"
     ],
     [
       "route-shells/.public-first-render/care__buy--agent_storefront.html",
       16597,
-      "c91b9baf27e45ba3cc4bc9324a1369942885f10e7f9c0c788bd5791ec356dd47"
+      "66d616afe05161b56125cdeec87a01de9df239ee8ed91bd596d2728d3c4c236c"
     ],
     [
       "route-shells/.public-first-render/care__buy--keep_it_working.html",
       16663,
-      "8c45a723dbf5aaf6f7bb5988816fad9f91825eb232a5e3dcaf5a268e6c1a4b08"
+      "b7ad4b52d5ec9a23655e08477199d8fb9a955cf395e3138ba2da8007bcbe5330"
     ],
     [
       "route-shells/.public-first-render/care__buy--machine_payment_route.html",
       16669,
-      "9ae65f1e936774f27ff1a18ea242e8c64edbcf7e9306a349118228ebd9928779"
+      "c9762e0b73540644f169016137620d0a1f3213009da7fb7f179138a64caeed9e"
     ],
     [
       "route-shells/.public-first-render/first-use-report.html",
-      24607,
-      "f55d673e83a2029f163101aa526d7f137afe3b8f4d7b00715575bb5b876c70d2"
+      26318,
+      "7b9539df19077d5e6b2d3ecb7dbf03f1e636c72608c1a7abc7c5abeefff754a0"
     ],
     [
       "route-shells/.public-first-render/for-agents.html",
       42807,
-      "bf5e71466238712202c7d916036c9f545c261040feab3f9f2e55b179e0bb2318"
+      "367476316b6b4a8049f5bd49a855dbe864322b4736f4b03bc74e2f977d399c26"
     ],
     [
       "route-shells/.public-first-render/for-agents__consumer-repeat.html",
       27588,
-      "72a2b651d72f22245147533aad59c0e815c86c13864e61839f359905b9042862"
+      "937482a58aef2be3f20658827e738f9c0c64e586e2db84bc7a30cf52041d7f6d"
     ],
     [
       "route-shells/.public-first-render/for-agents__distribution-repair.html",
       23123,
-      "8a9ff265b606bc61be7715fe98897cab27683312ab9bc4d6ec5287f6d8599c99"
+      "18d8476f26a9e0a54695d92486d5c0c4f3bc53658a7db5f200b9c1c58f491872"
     ],
     [
       "route-shells/.public-first-render/for-agents__record-repeat.html",
       24208,
-      "ca779fafe2b05a6a689e50f427d57b1649d52dab109896a2078b694969dd0ebd"
+      "93b0585044f0348989f6a7299d65fb7a9c812c4aa7ec178d631e4aed27eecc84"
     ],
     [
       "route-shells/.public-first-render/for-agents__useful-jobs.html",
       34485,
-      "17c516e0659285e0a13c23ecd6942c6686b107555b607c16874a23e92eef2b11"
+      "149b7c3fc3dfa610ec1335306245895ac8fba377416dcac01e356d0c0dbbcab7"
     ],
     [
       "route-shells/.public-first-render/home.html",
-      123958,
-      "a8b25b6b2175471639f344bf6ff92f1e536755c80f9b33e2f988d1dcb5efdea3"
+      124106,
+      "246e287786e06a5fc3d399402e1f6fc779cd5189452a6d20473243210d4f8218"
     ],
     [
       "route-shells/.public-first-render/privacy.html",
       18097,
-      "e9805b5b9bdaa3265689a8188a1b6c9063607bf3f03e6b84fba979a3620dbc0d"
+      "bd377d902465672b73b9f7ffd9ca6ead463cbf9b115bceac6202fc38faf01105"
     ],
     [
       "route-shells/.public-first-render/receipts.html",
       61452,
-      "568542780f1983a9af11ce5c6dbeb99647e7e3ff80bee30d5c39f7e3801e9354"
+      "b69508f978853c0a9a379304c23c0341310b01d18895568934bd460ea45aadd4"
     ],
     [
       "route-shells/.public-first-render/terms.html",
       18255,
-      "054bc57e09ab521bc6a4cce030205f9167f2021b719fa0cf9ac98d3041998d1f"
+      "2c14bdb327f620f2752c5a7d953367df1344fa2592458e14e338a1085b6108e6"
     ],
     [
       "route-shells/.public-first-render/tools__ai-readiness.html",
       19091,
-      "6222e6c5d89da64773922a85ed7d9728e0b2b4d67b9646758fa587bd3fde2070"
+      "d9bd741dcd506a65d3df9da0382f83504713053d6d7404935bf4b1db5d5bde49"
     ],
     [
       "route-shells/.public-first-render/x402.html",
       38992,
-      "6a33539e6ad1156213b7fae1fcf09e0ab4ab55f7f2e0fe53a2784939a1933c6c"
+      "695a1d4248eddba283b93346d1db445fab0a8b6e4b34b7960035f279b2334a78"
     ],
     [
       "route-shells/.public-first-render/x402__seller-conformance.html",
-      26417,
-      "2d3075b22ddbadb889db85259cb94015a54ceb4c4327937947b0888bc1a93bda"
+      26566,
+      "8cfabf29caf1effe89665b064db0f352d9c8764405cd6120b1c558f9f7e0cc84"
     ],
     [
       "route-shells/.public-first-render/x402__verified.html",
       17477,
-      "4505a6c1b881db44fcef9ba467d4cd4c03d680cfe4e7b5123e8adcc90ef1718e"
+      "34a022c75234f7a0bc6e4b04d25c26b9827e754dbd964d07d556d4a7208346ca"
     ],
     [
       "route-shells/404.html",
       5096,
-      "8f7c66ecad466d106f48b6893afb855109569b9392579a85fd4088959a6d458b"
+      "ae0f57e0e012ee3e4d9fc9624ff970f7dccb01280601ab5ca8e46e4f6477ca48"
     ],
     [
       "route-shells/care__buy.html",
       5064,
-      "d7f4ec9ba586fef7f0fa1e69c03b1881b348453819ca69186a1cc48ca5d7369b"
+      "cb34b55979ba907e20ef1f1d62c43143516d7002cf08920507a3325eb76885b2"
     ],
     [
       "route-shells/care__intake.html",
       5131,
-      "7c6cc787214d9f9754482970b52b0e5a5e35e94123604d8de89b976c65ddb9fb"
+      "a1eba8a7241ccf07922579b3acd3b807c968c689944d3361eebe773f44459979"
     ],
     [
       "route-shells/care__subscription.html",
       5215,
-      "82aad8b9b7f5e85ab5d7b79053d6e02c13e6c2c451084cc464b98068e8a4ccfe"
+      "57c44dc27062d4b388c6045d8fe06a2bfccc2469376ee81e9b96eaf7857c7b5d"
     ],
     [
       "route-shells/checkout.html",
       5097,
-      "1eaf018828429445d82e53f1302a8bf0c9e34bd7ab059ef7def49b392723757f"
+      "30aedf162ee0c72f1eb32d6d49ef9fa7efbb37186663bf39f223afe8b8c2db43"
     ],
     [
       "route-shells/dashboard.html",
       5121,
-      "3b1534409750d44ed483c44122271f147d2c26acd1c4bcc70b51a539786276e5"
+      "369e10a1ebef60ff4a04d3f66d702015e6149fcf082eff01ef94023a0bb3dfdd"
     ],
     [
       "route-shells/first-use-report.html",
-      6552,
-      "f0bba897efd9167096c46a07675034f1ba7adb478126d7c239beb8ddc921f8ff"
+      6717,
+      "acebbf87cb6bad44ec7e5175673de196d2b03b2a3bffaf2f4cc1de45565bc3bd"
     ],
     [
       "route-shells/for-agents.html",
       15029,
-      "542608ca2b7f5e1f2f518da67bad3b62df12283aac418102957bc22135ba9da8"
+      "40df3d941bd5f4df22cda5d8be38d5e765a908a92f53a81f7c21b17b4992206f"
     ],
     [
       "route-shells/for-agents__consumer-repeat.html",
       9892,
-      "d442a6cb621d118318f4120f543419246a187c152257e2e6915a02785ca601d9"
+      "6cb4eb30eaf313bf4c5e99dda6d076dfd7c139846067ab386996ed3a8f662e1e"
     ],
     [
       "route-shells/for-agents__distribution-repair.html",
       8351,
-      "36162563c3608f259569a600b18b1159cbf4350474d162bf7ad29780a021af46"
+      "ba32af47f529476fe84b29615f8c2bdef739e2aee51fe2b01c6c02974926d6e0"
     ],
     [
       "route-shells/for-agents__record-repeat.html",
       8661,
-      "0293d394b34d00aadda043bb7771d5e44d11346be9363587e454eb29880ccbd3"
+      "1dcb0f6c085cc8cd0f90ef235d50094788c209a297a0d8fd10d7068ca1fbb7e8"
     ],
     [
       "route-shells/for-agents__useful-jobs.html",
       12104,
-      "df8945b4a24ae1547d039a1d63f4eb596ae0d7dfc4c9834621ca83b19a4190b2"
+      "7a3d9e675e8d2b660bfb8092f6934211717a4eff19d15fe0c8c0117187dd1c95"
     ],
     [
       "route-shells/login.html",
       5065,
-      "5bca7e07b43eeaed3cf5a18fd305b2018a1e215c561c399a27eec12f3a71df93"
+      "418a3f9b5424dbfd215b53df7eeab87622369b4e2e28878fc943a46a0196e06a"
     ],
     [
       "route-shells/privacy.html",
       5240,
-      "d1bf0f84d09f095f554f40b2422be7bc2d4f6f7105c075110e8b1615f57c4270"
+      "f38bd44bcc5c154a68c83c8aea51902216571b1fa7f2392df7ffe0aae6ce1cc9"
     ],
     [
       "route-shells/receipts.html",
       5412,
-      "a93bf577863b8b722420153ca670334e0f359645b8c44c0234e2e574f73778f0"
+      "4463567e010bbe4b478fa72530c8c031612fd65c066e868023569eac8099844a"
     ],
     [
       "route-shells/receipts__02396fa058.html",
       6526,
-      "2b07aa1b5eaccad2917e617285efc4969bf34da28df22e152eb7c7b311936dfb"
+      "eb7eca09e8288dbf6ee115fef038351b48e6b50315823cdd2e3fef33a2112b2a"
     ],
     [
       "route-shells/receipts__05e8978a93.html",
       6445,
-      "b5f0617d41ef03a2d06d38e1031fbed6de9edac8087e7314bd9d086eb5a20b7a"
+      "143ed839522820a8b833c520b38e8d7c5399159fe21f5971b66449b0afdffe79"
     ],
     [
       "route-shells/receipts__087627d416.html",
       6536,
-      "343bdf8b7f51e7808428b3d413f8d8222a21f0df8f8f2b9187f0269b2876e05b"
+      "4621c42b444a216609d82cbfda02c78155d2e6cc49113404b6d42df20b067724"
     ],
     [
       "route-shells/receipts__0f3ef2d8b6.html",
       6445,
-      "2b2496f8105ec68aec10d0671109c98db16774a688a974af61bae3129be56b53"
+      "25a22d797e93b34a19b7c8296e1478d81a605ee66720ba2157df16320ffd3c66"
     ],
     [
       "route-shells/receipts__0fd12ba30c.html",
       6440,
-      "d4afd615f43530dbd0086fe0958772ae36c7055c59794745ab77cd24cbf3171a"
+      "11753b137c3b24cc7f18ead9b95506867541dee5454af9808402de7ea486a932"
     ],
     [
       "route-shells/receipts__104467b62a.html",
       6440,
-      "0340e2a5606f38c29462712847a1fbc3ede45274b5f89f028684b198bcad3f1f"
+      "7db7d8edbfee0d166d2fb0a018f484a7a2eaa243ba001eb386ede9513950282d"
     ],
     [
       "route-shells/receipts__1c1f260cd5.html",
       6445,
-      "e53527486cd81a65ed772413a236cb13ceaf809a854bc805fa4336a167edb55c"
+      "558dec7f12bc41b9b3b2a4168ae1ffb9a23a3a87c345d6ea924b32682b260a2c"
     ],
     [
       "route-shells/receipts__1c27461354.html",
       6445,
-      "fe05a446a49dfc9557fa7085e96711ea959164e7c5bd42fbd64103357f6dd277"
+      "64c924a32807ea121f16d50679a5e1d7fc93fdce5b989ac261557dd55fee4933"
     ],
     [
       "route-shells/receipts__1d9f6315c0.html",
       6526,
-      "ea786ed16303833e932d27e49df292a95ec0a995bb8ae2ac8e9927d77b2959d4"
+      "0dd0b8e675f8dee5588d10e390ee86b68740debb8a184996abeb2aa78d57707f"
     ],
     [
       "route-shells/receipts__1f2d83208b.html",
       6455,
-      "6ce08839eb4d1d4bb9ff2b669a3a11bc39c1da13d944d9e158e0605c879894d7"
+      "4b4a65905f3fce84f227059caf187adaac26eded70924b681061d4d1f2e29f73"
     ],
     [
       "route-shells/receipts__2026-08-29-agent402.html",
       5861,
-      "b578db05bfbbc47f2b50a7a671dfcccdd5d5e9e3f384e9d82459867137064c92"
+      "b1402e2a77290ad04e029ca9be4d3cd3bdb1f18c39169476ef4456e69941a018"
     ],
     [
       "route-shells/receipts__2026-10-22-nitrosend-typescript-sdk.html",
       6039,
-      "cda526b1c1a78ad860d78f2e269bb375241238b1981882d9eacaeb6f58b7c833"
+      "fd611987098d34c2154da472dcb1893c35eb2994ddc17bf63b01195594628d59"
     ],
     [
       "route-shells/receipts__2026-11-14-a-swarmmemo-requester.html",
       6221,
-      "3571aec4b700cd83b54f1245f1019997c152277ba6b09b035fcef8af69fd898f"
+      "b3fe960b4dc3678c2a634932fa5a51fe46706a4459b64b0d84a0edf6f607fb32"
     ],
     [
       "route-shells/receipts__2026-11-14-open-webui-knowledge-base-sync.html",
       6246,
-      "f309f5b4c1e70be4836572c3b8c20ab4e25784bdd0a15d672918ec342419525f"
+      "a7717f13060cd50cd69d909c288c671a77cdafe9d54d47f1a15f8535ef17b605"
     ],
     [
       "route-shells/receipts__2026-11-15-a-swarmmemo-requester.html",
       6051,
-      "42b3fe10c686c765f0c98a1b68f7dafe0d9939cc089cd3408e9eed84735befed"
+      "f500bb0a3c5da9588bc28daed2c0d28ae91d71a4a372b61592801711616cc76e"
     ],
     [
       "route-shells/receipts__2026-11-15-aibtc-x402-api.html",
       5908,
-      "cd38ab19468eb95c88f37aad6163979e7e008c717770998701f3b3efa4bc7601"
+      "9309b8a50a0acbefd0dc039df99bdb5c842ddf6fff3589b655fb1e6397040450"
     ],
     [
       "route-shells/receipts__2026-11-15-vet402.html",
       5896,
-      "017ce94f4aa56b82790dcea26a6c67d1d6087eef9425ed90f10de000814180ef"
+      "635b809f311bdf2e23fd579e8a19283594dda780aff3780998c78527f1056cce"
     ],
     [
       "route-shells/receipts__2439870db3.html",
       6484,
-      "3a921d21e3101b66ebafa5e8c04f9dbf83304a06bdbd1c9c13c7955f8ba53c47"
+      "4b3913490398e34beb4a496f7bbc81aed91bfd44a7333357b4b2d6f88f63c2fe"
     ],
     [
       "route-shells/receipts__2754ac7c38.html",
       6440,
-      "04479b9aaf2242b666f796393073766ed8e31fecf76ac4478852ed0bfa78655a"
+      "6e2c9d57ed0a6cba480496d86c3d38a26211d5b273433c34fe6fd53715f0bea3"
     ],
     [
       "route-shells/receipts__3204c4a73e.html",
       6445,
-      "d045812859fd82a393d726531db0a2f9c395deb20c658209bedd12527e1da485"
+      "60ce862230364c2861131fa60bd12f2203b64c66aa8127dfbf18668c2e8b49c1"
     ],
     [
       "route-shells/receipts__3e3dee90f5.html",
       6440,
-      "037ae913ad22be6de9af5e26a6ae8899b28f22bc0adf971862c5a33a7e562e4a"
+      "73868db02de7590009a7b4cc874a04e4e70b92959f887c8b6955338b7a8980b2"
     ],
     [
       "route-shells/receipts__3f0aa1814d.html",
       6455,
-      "8beab448ef59f37f05ab88dcf5dc0c3e93ba9a83cf0fd07fcb27799ac761434a"
+      "902054568b0bb409867e535c012dec3f18fa25b2756385d48d90606fab29b0e6"
     ],
     [
       "route-shells/receipts__4c3f5f42a1.html",
       6445,
-      "8da508f380358130053481462fa0256fcfd2a78554333f3d0a86ea403ec49e29"
+      "d2b2cf22974416ef8ae44a038fc36d111e784984cec5643689a100f134080078"
     ],
     [
       "route-shells/receipts__4dd5827f69.html",
       6445,
-      "ef06f3b64b19d039cf5244559188fb9a3b4794c3639425f203ca29c5f855fa16"
+      "e6ea72713e1ef528a49190abef6ab24691e82c0622c71ff520b260edce6ae7e1"
     ],
     [
       "route-shells/receipts__547f4aec13.html",
       6505,
-      "9ab39dd715d05e845a647e20709b43dce0eb095af7e9f20dfa0e5d8f365c4390"
+      "25792998f09f51e52e0234a94e963532b13dea4d2a69185aaef2ac57ac55ec80"
     ],
     [
       "route-shells/receipts__5aeaf03314.html",
       6455,
-      "1cd3df812cf6dc4e1e889762ab68706c774af13899cb9b24a8503d17769152df"
+      "3a79dd2b55e5a18c55d678913e736c68b36d0e0ddc49f1a176fcdd99fc933084"
     ],
     [
       "route-shells/receipts__612c8847b3.html",
       6450,
-      "45a41322809cae3d6fe6b345de1b3bb1de8189495970aa5b316a83ae067288b2"
+      "bccf8de9018f8f590d746326aff323f85eea894902c03bf6d5bb918178ede5ad"
     ],
     [
       "route-shells/receipts__65b46b6aea.html",
       6526,
-      "55689315c0094ee9bf319f0316a4008f64382bb73f0a6d63e9b8ee342dc3151d"
+      "c03f61fd0b0cabd9841a68a2e5ce79f756970f3bf000bde6ba88c7bb396c52fd"
     ],
     [
       "route-shells/receipts__6af5b95731.html",
       6455,
-      "2a7e0ee8be40c64df4d43e1dacfdcdb4f5e5d507c0623d5be3da94c807cd3afc"
+      "74741aac3d3a0803bf2ef22b26415891e844c9a27fe77797a84d9a0e22e6098c"
     ],
     [
       "route-shells/receipts__7afa1e3e46.html",
       6440,
-      "c30121e60c9ae4e0d9d84861a73b5b9ab21794990de548315fda642761aa9a8f"
+      "875717c3d263b71fd31bacf9aa3c7da90e2a96ddfd31fefee13013f4475f0dd7"
     ],
     [
       "route-shells/receipts__7d07fcbdc7.html",
       6445,
-      "98d2c9d0695030a97843fc6415fab864f8f626881d00b93dac7c634e006b11aa"
+      "86ae8f047962bab1cd8942d20e88f3ca02013d1313817195bb412c4f7407070f"
     ],
     [
       "route-shells/receipts__7ea89226db.html",
       6445,
-      "53327d97ce7705f12d8005f12e7b9bf85a3c8b1db077d7ece074b31220423b5f"
+      "d1bd0b113c541c50703d758a07ba821b7ccf15d14e614a1bede17e18ce999e0d"
     ],
     [
       "route-shells/receipts__7f643ae09c.html",
       6531,
-      "a8f35d22c1ffd5726199693e6a1f2764e9fbda81dd83fd6704d8ef018bf47ac8"
+      "7a1d41d2f045095a1ffaa5d4dcec57ee50f173cd118cfc5b045ec9ef54115cfa"
     ],
     [
       "route-shells/receipts__819b2f8900.html",
       6484,
-      "0e7f506fb565ad40434ec5f2f2ee477f579295a0295c19de3a80023c277a14c9"
+      "47b00d68ed13e04967a1f5c18186683a0b9fe0fefe10b58e46b33b827704c18f"
     ],
     [
       "route-shells/receipts__84f65d6e7b.html",
       6494,
-      "80c83e2216ee09907a99c51deb20888af816e49daabf7b5787bcc7b15dc7cc37"
+      "a803535879c30de404c40c3e95b18e2a82ea0d9d1ca14e1f1730ba76e4a370e3"
     ],
     [
       "route-shells/receipts__8c0c448541.html",
       6445,
-      "16bc932cd68d3000b23bfec2539d225f45ade03b68ba004198a7e791636d0eaa"
+      "620cbaff66c70fefa7736f44141cc673bd08ecc2fbe36939e72cd71451ea04eb"
     ],
     [
       "route-shells/receipts__92e6cb0ec5.html",
       6541,
-      "1d685405bed9c80f315dee60ee754e0e5d7dc962a27bebe6e3ce8ca9dbabf1d3"
+      "e7b9c765228dd350759b6a1c4185fc2c50f8851a6635a33d5c016c30f6939224"
     ],
     [
       "route-shells/receipts__a93088d2d8.html",
       6445,
-      "dced61d7c7712fb405373cf757186b18b8ccb58c5a9ee16878e821e57b193fea"
+      "03c9c36bb6ca96ba79e81cf7c1381904f74311afec4589318204938fb398b4eb"
     ],
     [
       "route-shells/receipts__a9dcb7fd95.html",
       6541,
-      "97f266535dde8d7903a1b6bdc64bedf77accd3cc0ade435bf70d3137d79cae0e"
+      "4a3697bd381c2f4b61e447a2063dcdad581b35049ff49d8ecd30ccc60b0201ab"
     ],
     [
       "route-shells/receipts__ae02a71f5f.html",
       6440,
-      "e7e14dcd13c7daa692714246cd10d003df4ebb7e431454b6a18c610e3e82eed9"
+      "7a3a62f2f824f13a2f6f9d2b7b656abdba722aaa23e13c7b657dee40349237c3"
     ],
     [
       "route-shells/receipts__b037129d39.html",
       6499,
-      "2c8907ed5919ab196db3c8c6d2d040ebf1fdabc7e22176885f50a9660492ccf7"
+      "ac965012dd0b0ac06117f7f9c234d5305f07e4749aa04abab7c011dfc6da9f73"
     ],
     [
       "route-shells/receipts__b3e9b4a79b.html",
       6450,
-      "fc031585df85db92749e907b36d06f9426ec3902fd38a42c2f5d3d180c2f8725"
+      "f92a986a7d51a7f23e2ea0da15cee2a5892402c21b9899faf83dd3ef94abf917"
     ],
     [
       "route-shells/receipts__b68f51c92c.html",
       6450,
-      "39247f901cefa3f498beac01a3248fdb47104eab4f8cbdbebffe9d80d5f29a11"
+      "e6d80b33c2832912beb7381ab55a5299daa50ce2d7c6c58bc9710588ef5868e5"
     ],
     [
       "route-shells/receipts__b6aeb95b5a.html",
       6450,
-      "e72352eb7e477e6d86416b446548cfff5d981319f0e14d61c9648cdd204e80f0"
+      "0bd0b197e4f5dfe8c1c8fd8fcbf6e278fbc0f421dc1709e469cd41fda6bfd098"
     ],
     [
       "route-shells/receipts__bb3929e658.html",
       6455,
-      "c41c87bc82eb998840056fff2c4b4abcd14d51a5fda85597711c60952d0ca03b"
+      "ec2c7e6a8d4f290995f956aae3e4f2d4496c5e634926a705bf5cf61b1dae7d53"
     ],
     [
       "route-shells/receipts__c015efcbba.html",
       6541,
-      "be11895870a83ad84a9d07c3a94aa3345d2deb2184b4c6665e0718a344c6d052"
+      "baf9c3bb982abac30286310a92d445871dfb6a427a0079c04ec46f2a28413df7"
     ],
     [
       "route-shells/receipts__c0b06a5779.html",
       6445,
-      "e03183ffa07eddd766c5b8c3e75ac2704715cac0e147ab77d1362df1c0b3ba01"
+      "a4712c34fee573b08668c20e4863056f2374d3fc5d1b0deb16057e5d3fa1bcb9"
     ],
     [
       "route-shells/receipts__cecd3499f2.html",
       6445,
-      "c47a15e553ac88bda89c110ead610cf173c5858de83120d71e6302a26c991c84"
+      "1ec9093f55d32892f193da092be5c5c031f3be974ed0bcc0b4e1ce9d9892b988"
     ],
     [
       "route-shells/receipts__d171feaebe.html",
       6440,
-      "ad648504de37bf146556727601c17b1bdc81affc3784568fb7112c3fd0e075de"
+      "abb35c0870cb70094bca060bd4dcf2a1f9d9daae06e7c6a5ef25a0fb9d536d7f"
     ],
     [
       "route-shells/receipts__d1f5789467.html",
       6445,
-      "0eef21944055f05d72402fbfc166c03b56e802a785e7e7327bebefc51dc14055"
+      "dfa5c8cea5f368313af009fcf6cca3b772e0667fa1ec2efabd004426397c381f"
     ],
     [
       "route-shells/receipts__d25a99db16.html",
       6440,
-      "23be49ac8ad0cc016eaad1a991f1362e157a76dfdcc781a91058ce3cd5c1d228"
+      "10160301ecd56815e18a259248c0797f1c184ae4b26db7788ddc74419a10a0aa"
     ],
     [
       "route-shells/receipts__d5c6143490.html",
       6455,
-      "c403b275c824a8afc75f8a9bdb90c43db2ca06eb72f5994d59778aef56e441d4"
+      "9d9be19e6405c5e4b85631f600c775306040930e8aa97e0d8a60d2abfa193ab1"
     ],
     [
       "route-shells/receipts__dcef874487.html",
       6450,
-      "2b5da08f2cbf4ca84b6eb7c02ed72a8870b4759853f93abf221cd5087852fe8d"
+      "cb3d25a8b54cdb10ede6b96b6335e0a3ce8caace79254657b5c636d2cca5fef7"
     ],
     [
       "route-shells/receipts__e9aceb1762.html",
       6445,
-      "a14a89ca900ee0327e1276879cb6090b5ddf2317365c2890c3ad7849082cefb1"
+      "b9af77151bb3f389f9cc8ed2a6d1b96d280cf98b4264faf3d06840e3ca1adc2d"
     ],
     [
       "route-shells/receipts__ea00ce2ab6.html",
       6536,
-      "9461b5558fd08274d77d9e595124fd0e932819944a1049516a8349d5f524619c"
+      "d23f79b4ab25f9a0b882b84fc6e6cd409f312b44a11d4fbc640b193a93041ece"
     ],
     [
       "route-shells/receipts__edb220aacd.html",
       6450,
-      "31ec89ae841722f15de089d812265b7ea763669521fd57a822fa437a8743fa0b"
+      "1b182e3f817159dadef2173e7d03cec0718edd2d954036397e260b3c99f0bf87"
     ],
     [
       "route-shells/receipts__f150dadb05.html",
       6455,
-      "882dc38f956dc2189382a8c67fcde41377b3348fc68b29fbe99874198893c126"
+      "4caa308d8c794c6d611599c8960e833a2f7e87e337c2022e8bd4196f3c8d1e5a"
     ],
     [
       "route-shells/receipts__f5feb7ad84.html",
       6450,
-      "cdb1e693128cb6a8b016921d6de92229a36435f9c851614b0e995ea22111a564"
+      "4004b56dad1a9e28de30456474fa0b45afb845531c157a1487a14d2cb3815c44"
     ],
     [
       "route-shells/receipts__f8b7c57cc8.html",
       6440,
-      "52c60fb4eae67b247c2501942418468f2f1476a7d491a141f6d3b31d6194dfff"
+      "e790680e1d92a7b83d81d6619756e5a98eb6ade061a24f16ec1077f946c0282a"
     ],
     [
       "route-shells/receipts__fef68804ac.html",
       6531,
-      "f4ac710cc1f59653fd73313e3887c717ec301e71ea6d142959a838f9ddf8374d"
+      "fbcc41e6c371ef434bf8575138149a6d124920991794e547909d24e7bdafc1e0"
     ],
     [
       "route-shells/signup.html",
       5059,
-      "818b25c22f5c0163a1f22c264a9dbe824bbdb2d8f6fe0fca76126714765485b0"
+      "bf37268c623ec941b2ee242501a1b5a4b644dfb1d22ca4382126b00aaf4f23e3"
     ],
     [
       "route-shells/terms.html",
       5191,
-      "fa077e3cb6873104fde40158ee8f3c094c44809f5d05ef444d8a7e37747d04a5"
+      "8958add576814dfe920c7235b6b122790ad36c85145adcb2b8679a18a55f0b55"
     ],
     [
       "route-shells/tools__ai-readiness.html",
       6205,
-      "d01e8d8d47c7b35c2b77c5e1c1663b72a3e2fbe7b26fd358e561e548b6f04406"
+      "dafa35bb3948064fb888cd609b56084703e5b38f6f1bd6f158c974bba9baa073"
     ],
     [
       "route-shells/x402.html",
       7717,
-      "f6d2444cc85ab6bee3644a1454aef1d7fa70db508ca90e399266d2d4e1ef0e29"
+      "2d0df4e7a1ef6719ee053f2c74c83eb9b4e1b7932b9f8e75916c5104c373e4b3"
     ],
     [
       "route-shells/x402__seller-conformance.html",
-      6757,
-      "5cca827258eaad7728a71cdccde7a6b7364747ba3ef2975c7a4ba689a789593f"
+      6900,
+      "ed6a1dd5da5e2fb9520b965d2d8973ea28ebdbc474e89e171917a8b2a3d72f00"
     ],
     [
       "route-shells/x402__verified.html",
       5965,
-      "67ee8a5e79a441de88a9594ef2f894005d28658b036f334383f0b209e45c2740"
+      "61417cbc477f01b169aca253ffb7a0a85e7c5b181fa1700e0b697702c6ae5c7e"
     ],
     [
       "site.webmanifest",
@@ -2386,8 +2396,8 @@
     ]
   ],
   "expected": {
-    "files": 475,
-    "bytes": 61431130,
-    "inventorySha256": "65b2131aece9663a2c168310204b4ce743e171ccd74ae3747206dc2465694ab4"
+    "files": 477,
+    "bytes": 61438538,
+    "inventorySha256": "2239601565b93932c5f918060ab3b8b8e0723a5835855787d0f433380cd862ac"
   }
 }
