@@ -22,6 +22,7 @@ import {
   generateRouteShellsFromIndex,
   inspectHtmlShell,
   publicFirstRenderPath,
+  publicFirstRenderQueryAllowed,
   shellFilePath,
   writeRouteShells,
 } from "../lib/spa-route-shells.js";
@@ -512,6 +513,66 @@ test("canonical public HTML is selected without replacing query variants, privat
   assert.doesNotMatch(missing.body, /sdd-public-first-render/);
 });
 
+test("public first render keeps harmless campaign tags and falls back for other queries", async (t) => {
+  assert.equal(publicFirstRenderQueryAllowed({}), true);
+  assert.equal(publicFirstRenderQueryAllowed({ utm_source: "github", utm_medium: "skill", utm_campaign: "pdf-proof-diff" }), true);
+  assert.equal(publicFirstRenderQueryAllowed({ utm_source: "public-apis" }), true);
+  assert.equal(publicFirstRenderQueryAllowed({ resolved: "example" }), false);
+  assert.equal(publicFirstRenderQueryAllowed({ selected: "private" }), false);
+  assert.equal(publicFirstRenderQueryAllowed({ lang: "en" }), false);
+  assert.equal(publicFirstRenderQueryAllowed({ utm_source: "github", offer: "agent_workflow" }), false);
+  assert.equal(publicFirstRenderQueryAllowed({ utm_source: ["github", "other"] }), false);
+  assert.equal(publicFirstRenderQueryAllowed({ utm_source: "" }), false);
+  assert.equal(publicFirstRenderQueryAllowed({ utm_source: "not accepted" }), false);
+  assert.equal(publicFirstRenderQueryAllowed(null), false);
+
+  const dist = mkdtempSync(join(tmpdir(), "route-first-render-utm-"));
+  t.after(() => rmSync(dist, { recursive: true, force: true }));
+  writeFileSync(join(dist, "index.html"), asBuiltIndex());
+  writeRouteShells(dist);
+  for (const route of ["/", "/x402/seller-conformance"]) {
+    const target = publicFirstRenderPath(dist, route);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, `<html><head><meta name="sdd-public-first-render" content="${route}"></head><body>${route}</body></html>`);
+  }
+  const app = express();
+  mountProductionClient(app, dist);
+  const { server, port } = await listen(app);
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+
+  const tagged = "/?utm_source=github&utm_medium=skill&utm_campaign=pdf-proof-diff";
+  for (const path of ["/", tagged, "/?utm_source=public-apis", "/x402/seller-conformance?utm_medium=skill"]) {
+    const response = await request(port, path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.body, /sdd-public-first-render/, path);
+    assert.equal(response.body.includes("utm_"), false, path);
+    assert.equal(response.body.includes("pdf-proof-diff"), false, path);
+  }
+  const head = await request(port, tagged, "HEAD");
+  assert.equal(head.status, 200);
+  assert.equal(head.body, "");
+
+  for (const path of [
+    "/?resolved=example",
+    "/?selected=private",
+    "/?lang=en",
+    "/?utm_source=github&utm_source=other",
+    "/?utm_source=",
+    "/?utm_source=github&offer=agent_workflow",
+    "/x402/seller-conformance?resolved=example",
+    "/checkout?offer=agent_workflow",
+    "/checkout?offer=agent_workflow&utm_source=github",
+  ]) {
+    const response = await request(port, path);
+    assert.equal(response.status, 200, path);
+    assert.doesNotMatch(response.body, /sdd-public-first-render/, path);
+  }
+
+  const recovered = await request(port, tagged);
+  assert.match(recovered.body, /sdd-public-first-render/);
+  assert.equal((await request(port, "/no-such-public-route?utm_source=github")).status, 404);
+});
+
 test("a buy page first render is served only for its exact offer query", async (t) => {
   const dist = mkdtempSync(join(tmpdir(), "route-buy-render-"));
   t.after(() => rmSync(dist, { recursive: true, force: true }));
@@ -553,6 +614,22 @@ test("compiled homepage and payment setup use their own metadata and purchase en
   const home = await request(port, "/");
   assert.equal(home.status, 200);
   assert.match(home.body, /name="sdd-public-first-render" content="\/"/);
+  const taggedHome = await request(port, "/?utm_source=github&utm_medium=skill&utm_campaign=pdf-proof-diff");
+  assert.equal(taggedHome.status, 200);
+  assert.equal(taggedHome.body, home.body);
+  assert.match(taggedHome.body, /id="task"/);
+  assert.match(taggedHome.body, /What must work\?/);
+  assert.match(taggedHome.body, /\/checkout\?offer=agent_workflow/);
+  assert.equal(taggedHome.body.includes("pdf-proof-diff"), false);
+  const ordinaryCheckout = await request(port, "/checkout");
+  const dynamicCheckout = await request(port, "/checkout?offer=agent_workflow");
+  const taggedCheckout = await request(port, "/checkout?offer=agent_workflow&utm_source=github&utm_medium=skill&utm_campaign=pdf-proof-diff");
+  assert.equal(ordinaryCheckout.status, 200);
+  assert.equal(dynamicCheckout.status, 200);
+  assert.equal(taggedCheckout.status, 200);
+  assert.equal(dynamicCheckout.body, ordinaryCheckout.body);
+  assert.equal(taggedCheckout.body, ordinaryCheckout.body);
+  assert.doesNotMatch(dynamicCheckout.body, /sdd-public-first-render/);
   const homeMeta = inspectHtmlShell(home.body);
   assert.equal(homeMeta.canonical, HOME_CANONICAL);
   const offers = homeMeta.jsonLdRaw.map((raw) => JSON.parse(raw)).flatMap((doc) => doc["@graph"] ?? [])

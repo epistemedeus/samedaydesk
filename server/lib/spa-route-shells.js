@@ -19,6 +19,23 @@ export const HOME_DESCRIPTION =
 
 export const BUY_PATH = "/care/buy";
 
+// Campaign tags do not choose a different public document. Serve the same
+// first-render HTML as the untagged route. Any other query stays on the
+// existing shell so a stateful, repeated, empty or unknown key cannot be
+// masked by the anonymous snapshot. Query text is never copied into HTML.
+const PUBLIC_FIRST_RENDER_ATTRIBUTION_KEYS = Object.freeze(["utm_source", "utm_medium", "utm_campaign"]);
+const PUBLIC_FIRST_RENDER_ATTRIBUTION_VALUE = /^[a-zA-Z0-9_.-]{1,96}$/;
+
+export function publicFirstRenderQueryAllowed(query = {}) {
+  if (query == null || typeof query !== "object" || Array.isArray(query)) return false;
+  for (const key of Object.keys(query)) {
+    if (!PUBLIC_FIRST_RENDER_ATTRIBUTION_KEYS.includes(key)) return false;
+    const value = query[key];
+    if (typeof value !== "string" || !PUBLIC_FIRST_RENDER_ATTRIBUTION_VALUE.test(value)) return false;
+  }
+  return true;
+}
+
 const PUBLIC_SHELLS = [
   { ...FIRST_USE_SHELL },
   {
@@ -344,10 +361,11 @@ export function createRouteShellMiddleware(clientDist, routes = [...SPA_ROUTE_SH
   }
   return function routeShellMiddleware(req, res, next) {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
-    // A query can select different content. Keep that request on the normal
-    // shell so a canonical anonymous snapshot never masks the requested view.
+    // A stateful or unknown query can select different content. Keep that
+    // request on the normal shell so a canonical anonymous snapshot never
+    // masks the requested view. Harmless campaign tags keep the first render.
     const offer = req.path === BUY_PATH && Object.keys(req.query).length === 1 && typeof req.query.offer === "string" ? req.query.offer : null;
-    const file = (offer && buyRender(offer)) || (!req.originalUrl.includes("?") && firstRender.get(req.path)) || map.get(req.path);
+    const file = (offer && buyRender(offer)) || (publicFirstRenderQueryAllowed(req.query) && firstRender.get(req.path)) || map.get(req.path);
     if (!file) return next();
     // Preserve privacy headers already set by the owning route (including Care).
     if (!res.hasHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache");
