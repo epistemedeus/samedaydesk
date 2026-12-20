@@ -83,13 +83,10 @@
   <p>The <a href="https://modelcontextprotocol.io/specification/2026-07-28">MCP specification dated 2026-07-28</a> says the protocol reaches arbitrary data and code execution. Tool descriptions, including annotations, should be considered untrusted unless they come from a trusted server. Hosts must get explicit user consent before invoking a tool, and the user should understand the tool first. The protocol cannot enforce that. The host has to.</p>
   <p><a href="https://code.claude.com/docs/en/security">Claude Code's security page</a>, checked 2026-09-23, says to write your own MCP servers or use servers from providers you trust. Anthropic reviews connectors against a listing criteria before the directory, and does not security-audit or manage any MCP server. New MCP servers require trust verification. That verification is disabled for non-interactive runs with the <code>-p</code> flag. In Manual mode, review commands before you approve them, and do not pipe untrusted content straight into Claude.</p>
 
-  <h2>5. A static scanner is a first pass, not a substitute</h2>
-  <p>SameDayDesk publishes <a href="https://samedaydesk.com/skillguard">SkillGuard</a>, a free static scanner. Use it only as a way to surface files to read. It is not Anthropic's enterprise scan, and this guide does not quote a count of malicious packages. After any scanner, still do steps 1 through 4.</p>
-
   <div class="cta">
-    <h2>If the question is citations, not install safety</h2>
-    <p>Vetting a skill does not tell you whether answer engines cite your site. That is the AI Visibility Audit, the existing offer. This page does not set its price.</p>
-    <a class="btn" href="https://samedaydesk.com/ai-visibility-audit.html">Open the AI Visibility Audit</a>
+    <h2>Check a skill before you install it</h2>
+    <p>Paste the public repository link into SkillGuard. It gives you a command to run locally.</p>
+    <a class="btn" href="/skillguard">Open SkillGuard</a>
   </div>
 
   <footer>

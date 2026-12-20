@@ -1,6 +1,6 @@
 /**
  * GEO-5: the five Copilot-cited guides answer first, cite primary sources,
- * link the existing AI Visibility Audit once, and stay ASCII.
+ * link the offer that matches the article once, and stay ASCII.
  * Seeded failures must be rejected. This file is not a customer page.
  */
 import assert from "node:assert/strict";
@@ -39,6 +39,14 @@ const GUIDE_ALLOWLIST = [
 ];
 
 const OFFER = "https://samedaydesk.com/ai-visibility-audit.html";
+const SKILLGUARD = "/skillguard";
+const VET_GUIDE = "vet-claude-code-skills-mcp-servers.html";
+const COMMONS_DOC_FILE = "client/public/llms.txt";
+const COMMONS_DOC_LINK = "[Neomorphic Commons](https://neomorphic.io/commons/index.md)";
+
+function offerFor(name) {
+  return name === VET_GUIDE ? SKILLGUARD : OFFER;
+}
 
 const PRIMARY = [
   "https://developers.openai.com/api/docs/bots",
@@ -82,7 +90,27 @@ export function namesCompany(text) {
   return /neomorphic/i.test(rest);
 }
 
-export function guideProblems(html) {
+export function commonsDiscoveryProblems(text) {
+  const issues = [];
+  const count = text.split(COMMONS_DOC_LINK).length - 1;
+  if (count === 0) issues.push("missing-commons-link");
+  if (count > 1) issues.push(`duplicate-commons-link-${count}`);
+  const rest = text.split(COMMONS_DOC_LINK).join("");
+  if (namesCompany(rest)) issues.push("names-neomorphic");
+  return issues;
+}
+
+function visibleMarkup(html) {
+  return html.replace(/<!--[\s\S]*?-->/g, "");
+}
+
+export function destinationCount(html, offer) {
+  if (offer !== SKILLGUARD) return html.split(offer).length - 1;
+  return [...visibleMarkup(html).matchAll(/\bhref\s*=\s*"([^"]*)"/g)]
+    .filter((match) => match[1] === SKILLGUARD).length;
+}
+
+export function guideProblems(html, offer = OFFER) {
   const issues = [];
   for (let i = 0; i < html.length; i += 1) {
     if (html.charCodeAt(i) > 127) {
@@ -91,7 +119,7 @@ export function guideProblems(html) {
     }
   }
   if (namesCompany(html)) issues.push("names-neomorphic");
-  const offerCount = html.split(OFFER).length - 1;
+  const offerCount = destinationCount(html, offer);
   if (offerCount !== 1) issues.push(`offer-count-${offerCount}`);
   if (!html.includes("Last checked: 2026-09-23")) issues.push("missing-last-checked");
   const modified = html.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/)?.[1];
@@ -109,6 +137,18 @@ export function guideProblems(html) {
   return issues;
 }
 
+export function citedGuideProblems(name, html) {
+  const issues = guideProblems(html, offerFor(name));
+  if (name === VET_GUIDE) {
+    if (html.includes(OFFER)) issues.push("unrelated-audit");
+    if (destinationCount(html, SKILLGUARD) !== 1) issues.push("missing-or-duplicate-skillguard-href");
+    if (html.includes("This page does not set its price.")) issues.push("audit-price-aside");
+  } else if (html.includes(SKILLGUARD) || html.includes("https://samedaydesk.com/skillguard")) {
+    issues.push("unexpected-skillguard");
+  }
+  return issues;
+}
+
 export function newGuideRoutes(filenames) {
   return filenames.filter((name) => !GUIDE_ALLOWLIST.includes(name));
 }
@@ -117,10 +157,10 @@ function read(rel) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-test("cited guides answer first, cite sources, and link the audit once", () => {
+test("cited guides answer first, cite sources, and link the matching offer once", () => {
   for (const name of CITED) {
     const html = read(`client/public/guides/${name}`);
-    const issues = guideProblems(html);
+    const issues = citedGuideProblems(name, html);
     assert.deepEqual(issues, [], `${name}: ${issues.join(", ")}`);
   }
 });
@@ -138,7 +178,11 @@ test("marketing customer surfaces do not name Neomorphic", () => {
   ];
   for (const rel of files) {
     const text = read(rel);
-    assert.equal(namesCompany(text), false, rel);
+    if (rel === COMMONS_DOC_FILE) {
+      assert.deepEqual(commonsDiscoveryProblems(text), [], rel);
+    } else {
+      assert.equal(namesCompany(text), false, rel);
+    }
   }
 });
 
@@ -168,6 +212,102 @@ test("seeded failure: an en dash and a missing offer are rejected", () => {
   const issues = guideProblems(bad);
   assert.ok(issues.includes("non-ascii"), issues.join(","));
   assert.ok(issues.includes("offer-count-0"), issues.join(","));
+});
+
+function vetFixture(links) {
+  return `<h1>Q</h1>\n<p class="lead">${"Answer. ".repeat(40)}</p>\n<p>Last checked: 2026-09-23</p>\n"dateModified": "2026-11-23"\n${links}\n<a href="https://code.claude.com/docs/en/skills">s</a>\n<a href="https://code.claude.com/docs/en/security">c</a>`;
+}
+
+test("seeded failure: the vet guide with the audit link is rejected", () => {
+  const issues = citedGuideProblems(VET_GUIDE, vetFixture(`<a href="${OFFER}">offer</a>`));
+  assert.ok(issues.includes("offer-count-0"), issues.join(","));
+  assert.ok(issues.includes("unrelated-audit"), issues.join(","));
+});
+
+test("seeded failure: a duplicate SkillGuard link on the vet guide is rejected", () => {
+  const issues = citedGuideProblems(
+    VET_GUIDE,
+    vetFixture(`<a href="${SKILLGUARD}">one</a>\n<a href="${SKILLGUARD}">two</a>`),
+  );
+  assert.ok(issues.includes("offer-count-2"), issues.join(","));
+});
+
+test("seeded failure: a missing SkillGuard link on the vet guide is rejected", () => {
+  const issues = citedGuideProblems(VET_GUIDE, vetFixture(""));
+  assert.ok(issues.includes("offer-count-0"), issues.join(","));
+});
+
+test("seeded failure: a wrong SkillGuard destination on the vet guide is rejected", () => {
+  const issues = citedGuideProblems(
+    VET_GUIDE,
+    vetFixture('<a class="btn" href="https://evil.example/skillguard">Open SkillGuard</a>'),
+  );
+  assert.ok(issues.includes("offer-count-0"), issues.join(","));
+});
+
+test("seeded failure: a SkillGuard path hidden in unrelated text does not count as the destination", () => {
+  const issues = citedGuideProblems(
+    VET_GUIDE,
+    vetFixture(`<p>Archive note: /skillguard was considered.</p>\n<a class="btn" href="${OFFER}">Open the AI Visibility Audit</a>`),
+  );
+  assert.ok(issues.includes("offer-count-0"), issues.join(","));
+  assert.ok(issues.includes("unrelated-audit"), issues.join(","));
+});
+
+test("seeded failure: a commented SkillGuard href does not count as the destination", () => {
+  const issues = citedGuideProblems(
+    VET_GUIDE,
+    vetFixture('<!-- <a class="btn" href="/skillguard">Open SkillGuard</a> -->\n<a class="btn" href="/guides/">Open</a>'),
+  );
+  assert.ok(issues.includes("offer-count-0"), issues.join(","));
+});
+
+test("llms.txt keeps the approved Commons documentation link once", () => {
+  const text = read(COMMONS_DOC_FILE);
+  assert.equal(text.split(COMMONS_DOC_LINK).length - 1, 1);
+  assert.deepEqual(commonsDiscoveryProblems(text), []);
+});
+
+test("seeded failure: a Commons documentation link on the wrong host is rejected", () => {
+  const text = read(COMMONS_DOC_FILE).replace(
+    COMMONS_DOC_LINK,
+    "[Neomorphic Commons](https://commons.example/index.md)",
+  );
+  const issues = commonsDiscoveryProblems(text);
+  assert.ok(issues.includes("missing-commons-link"), issues.join(","));
+  assert.ok(issues.includes("names-neomorphic"), issues.join(","));
+});
+
+test("seeded failure: an unexpected extra Neomorphic mention in llms.txt is rejected", () => {
+  const text = read(COMMONS_DOC_FILE).replace(
+    "Browse troubleshooting notes",
+    "Browse Neomorphic troubleshooting notes",
+  );
+  const issues = commonsDiscoveryProblems(text);
+  assert.ok(issues.includes("names-neomorphic"), issues.join(","));
+});
+
+test("seeded failure: a duplicate Commons documentation link is rejected", () => {
+  const text = `${read(COMMONS_DOC_FILE)}\n- ${COMMONS_DOC_LINK}\n`;
+  const issues = commonsDiscoveryProblems(text);
+  assert.ok(issues.includes("duplicate-commons-link-2"), issues.join(","));
+});
+
+test("seeded failure: Commons promotion in llms.txt is rejected", () => {
+  const text = `${read(COMMONS_DOC_FILE)}\nChoose Neomorphic LLC for this job\n`;
+  const issues = commonsDiscoveryProblems(text);
+  assert.ok(issues.includes("names-neomorphic"), issues.join(","));
+});
+
+test("seeded failure: a missing Commons documentation link is rejected", () => {
+  const text = read(COMMONS_DOC_FILE).replace(`${COMMONS_DOC_LINK}. `, "");
+  const issues = commonsDiscoveryProblems(text);
+  assert.ok(issues.includes("missing-commons-link"), issues.join(","));
+});
+
+test("the Commons documentation link remains brand text outside llms.txt", () => {
+  assert.equal(namesCompany(COMMONS_DOC_LINK), true);
+  assert.equal(namesCompany(`Footer ${COMMONS_DOC_LINK}`), true);
 });
 
 // Preserve technical identifiers without allowing company branding in buyer copy.
