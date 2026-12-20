@@ -1,8 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
+import TaskForm from "../components/TaskForm";
 import { FIRST_USE_SAMPLE as sample } from "../data/firstUseSample";
-import { FIRST_USE_SHELL } from "../data/firstUsePage.mjs";
+import {
+  canOrderFirstUse,
+  FIRST_USE_SHELL,
+  REQUEST_ANCHOR,
+} from "../data/firstUsePage.mjs";
 import { FIRST_USE_REPORT, PAYMENT_LINKS } from "../lib/services";
 import { track } from "../lib/posthog";
 import base from "./SellerConformance.module.css";
@@ -11,15 +16,61 @@ import styles from "./FirstUseReport.module.css";
 const BUY = PAYMENT_LINKS[FIRST_USE_REPORT.slug];
 const PRICE = `${FIRST_USE_REPORT.price} USD`;
 
-function BuyButton({ place }: { place: string }) {
+function useReportCheckout() {
+  const [available, setAvailable] = useState(false);
+  useEffect(() => {
+    let request: AbortController | undefined;
+    async function check() {
+      request = new AbortController();
+      const { signal } = request;
+      try {
+        const response = await fetch(`/api/checkout/offers/${FIRST_USE_REPORT.slug}`, {
+          cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", signal,
+        });
+        const data = response.status === 200 ? await response.json() : null;
+        if (!signal.aborted) setAvailable(canOrderFirstUse(response.status, data, FIRST_USE_REPORT));
+      } catch {
+        if (!signal.aborted) setAvailable(false);
+      }
+    }
+    function hide() {
+      request?.abort();
+      setAvailable(false);
+    }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) void check();
+    }
+    void check();
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      request?.abort();
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
+  return available;
+}
+
+function ReportActions({ available, place }: { available: boolean; place: "hero" | "order" }) {
   return (
-    <a className={base.primary} href={BUY} onClick={() => track("first_use_report_clicked", { place })}>
-      Order the report · {PRICE}
-    </a>
+    <div className={base.actions}>
+      {available ? (
+        <a className={`${base.primary} ${styles.action}`} href={BUY} onClick={() => track("first_use_report_clicked", { place })}>
+          Order the report · {PRICE}
+        </a>
+      ) : (
+        <a className={`${base.primary} ${styles.action}`} href={`#${REQUEST_ANCHOR}`}>
+          Request the 49 USD report
+        </a>
+      )}
+      <a className={base.secondary} href="#sample">Read the free sample</a>
+    </div>
   );
 }
 
 export default function FirstUseReport() {
+  const available = useReportCheckout();
   useEffect(() => {
     const previous = document.title;
     // eslint-disable-next-line react-hooks/immutability -- the page sets its own document title and restores it on unmount
@@ -41,12 +92,20 @@ export default function FirstUseReport() {
             choose. You get the recording, the exact step where it stuck, the fix and a short
             report. {PRICE}.
           </p>
-          <div className={base.actions}>
-            <BuyButton place="hero" />
-            <a className={base.secondary} href="#sample">Read a sample report</a>
-          </div>
-          <p className={styles.atButton}>Your tool needs a public https:// address. Send no password or key.</p>
+          <ReportActions available={available} place="hero" />
         </header>
+
+        <section id={REQUEST_ANCHOR} className={`${base.section} ${styles.request}`} aria-labelledby="request-title">
+          <div className={base.sectionHead}>
+            <p className="eyebrow">Request the report</p>
+            <h2 id="request-title">One URL, one task, {PRICE}</h2>
+          </div>
+          <p className={styles.requestLead}>
+            Send the public address, the task and the result you expect. The sample below is the
+            written report from one real run.
+          </p>
+          <TaskForm report />
+        </section>
 
         <section className={base.section} aria-labelledby="get-title">
           <div className={base.sectionHead}>
@@ -138,16 +197,14 @@ export default function FirstUseReport() {
 
         <section className={base.sellerOffer} aria-labelledby="order-title">
           <div>
-            <p className="eyebrow">Order</p>
+            <p className="eyebrow">{available ? "Pay by card" : "First-use report"}</p>
             <h2 id="order-title">One run, one report, {PRICE}</h2>
             <p>
-              Pay by card from your account. Your report, recording and any fix are delivered to
-              that account only.
+              {available
+                ? "Your report, recording and any fix are delivered to your account only."
+                : "Send the public URL, the task and the expected result. Nothing is charged on this page."}
             </p>
-            <div className={base.actions}>
-              <BuyButton place="order" />
-            </div>
-            <p className={styles.atButton}>Your tool needs a public https:// address. Send no password or key.</p>
+            <ReportActions available={available} place="order" />
           </div>
           <div className={base.offerCard}>
             <span>Technical details</span>

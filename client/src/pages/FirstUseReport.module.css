@@ -1,6 +1,23 @@
 /* The first-use report page reuses the seller page frame (SellerConformance.module.css) and adds
    the report sheet: the sample reads as a printed plate on the drafting grid. */
 
+.action {
+  width: min(100%, 18em);
+}
+
+.request {
+  scroll-margin-top: 6rem;
+  display: grid;
+  gap: 0.85rem;
+  max-width: 40rem;
+}
+
+.requestLead {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ink-dim);
+}
+
 .atButton {
   margin-top: 0.75rem;
   color: var(--ink-dim);

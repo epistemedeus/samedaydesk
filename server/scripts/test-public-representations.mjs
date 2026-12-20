@@ -67,8 +67,10 @@ test("mounted canonical guide and offer pages retain HTML bytes and negotiate Ma
       assert.match(expectedMarkdown, /https:\/\/samedaydesk\.com\/\)/);
     }
     if (route === report) {
-      assert.match(expectedMarkdown, /Report checkout is unavailable/);
+      assert.match(expectedMarkdown, /\/first-use-report#request|\/#task/);
+      assert.match(expectedMarkdown, /Request the 49 USD report|49 USD/);
       assert.doesNotMatch(expectedMarkdown, /\/checkout\?offer=agent_first_use_report/);
+      assert.doesNotMatch(expectedMarkdown, /Report checkout is unavailable/);
       assert.match(expectedMarkdown, /49 USD/);
     }
   }

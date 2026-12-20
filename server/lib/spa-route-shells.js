@@ -120,14 +120,14 @@ export const SPA_ROUTE_SHELLS = Object.freeze([
     path: "/x402/seller-conformance",
     title: "Seller audit: get paid by AI agents | SameDayDesk",
     description:
-      "We call your paid endpoint the way a buying AI agent does and send you exactly what to fix. Live audit 0.01 USDC; fixed repair of one route 490 USD. Agent402 bought one audit and repaired 557 routes.",
+      "We call your paid endpoint the way a buying AI agent does and send you exactly what to fix. Live audit 0.01 USDC. A written report on one public GET with recommended fixes is 490 USD. Agent402 bought one audit and repaired 557 routes.",
     canonical: `${SITE_ORIGIN}/x402/seller-conformance`,
     crawlerHtml: `
-      <h1>Find out why AI agents can't pay you, and fix it</h1>
+      <h1>Find out why AI agents can't pay you, and what to change</h1>
       <p>
         We call your paid endpoint the way a buying agent does, read the payment terms it gets back,
-        and send you exactly what to change. A live audit is 0.01 USDC a call. A fixed repair of one
-        route is 490 USD, and it works or we keep fixing it.
+        and send you exactly what to change. A live audit is 0.01 USDC a call. A written report on one
+        public GET with recommended fixes is 490 USD.
       </p>
       <p>
         Agent402 bought one audit, then repaired the seller contract and deployed a catalog repair
