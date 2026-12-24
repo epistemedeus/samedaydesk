@@ -60,13 +60,13 @@ test("machine offer projection follows enabled checkout and keeps both report pr
     STRIPE_SECRET_KEY: "fixture", SUPABASE_URL: "https://example.invalid",
     SUPABASE_SERVICE_ROLE_KEY: "fixture", SDS_CARE_CHECKOUT: "1",
   };
+  const off = discoveryOffers({ ...configured, SDS_AGENT_FIRST_USE_REPORT: "0" });
+  assert.equal(off.some(offer => offer.id === "agent_first_use_report"), false);
   const offers = discoveryOffers(configured);
   assert.equal(offers.find(offer => offer.id === "agent_workflow").cents, 14900);
   assert.equal(offers.find(offer => offer.id === "keep_it_working").interval, "month");
   assert.equal(offers.find(offer => offer.id === "seller_conformance_report").cents, 49000);
-  assert.equal(offers.some(offer => offer.id === "agent_first_use_report"), false);
-  const firstUse = discoveryOffers({ ...configured, SDS_AGENT_FIRST_USE_REPORT: "1" });
-  assert.equal(firstUse.find(offer => offer.id === "agent_first_use_report").cents, 4900);
+  assert.equal(offers.find(offer => offer.id === "agent_first_use_report").cents, 4900);
   assert.deepEqual(discoveryOffers({ SDS_PRIVATE_PREVIEW: "1" }), []);
 });
 

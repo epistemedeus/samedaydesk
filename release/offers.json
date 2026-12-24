@@ -98,8 +98,8 @@
       "cents": 4900,
       "currency": "usd",
       "mode": "payment",
-      "switchedOn": false,
-      "status": "unavailable"
+      "switchedOn": true,
+      "status": "available"
     },
     {
       "id": "task_quote",
