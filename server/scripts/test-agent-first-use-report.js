@@ -21,8 +21,8 @@ test("Q49 is distinct from the seller report and validates public scope without 
   assert.equal(getOffer(offer).accountOnly, true);
   assert.equal(getOffer("seller_contract_repair").amount, 49000);
   assert.equal(getOffer("seller_contract_repair").accountOnly, undefined);
-  assert.equal(firstUseCheckoutEnabled({}), false);
-  assert.equal(firstUseCheckoutEnabled({ SDS_AGENT_FIRST_USE_REPORT: "true" }), false);
+  assert.equal(firstUseCheckoutEnabled({}), true);
+  assert.equal(firstUseCheckoutEnabled({ SDS_AGENT_FIRST_USE_REPORT: "0" }), false);
   assert.equal(firstUseCheckoutEnabled({ SDS_AGENT_FIRST_USE_REPORT: "1" }), true);
   const manifest = JSON.parse(readFileSync(new URL("../../release/offers.json", import.meta.url), "utf8"));
   const row = manifest.offers.find(item => item.offer === offer);
@@ -30,8 +30,8 @@ test("Q49 is distinct from the seller report and validates public scope without 
   const watch = manifest.notInHarnessYet.find(item => item.id === "legacy_skill_watch");
   assert.equal(row.cents, 4900);
   assert.equal(row.kind, "account");
-  assert.equal(row.switchedOn, false);
-  assert.equal(row.status, "unavailable");
+  assert.equal(row.switchedOn, true);
+  assert.equal(row.status, "available");
   assert.equal(seller.cents, 49000);
   assert.equal(watch.cents, 1200);
   assert.equal(watch.interval, "month");
@@ -111,7 +111,7 @@ test("Q49 through signed fixture webhook, account checkout, operating queue and 
     SDS_PRIVATE_PREVIEW: "1", SDS_ORDER_USDC: "1", ORDER_PAYMENTS_SDS_TOKEN: "fixture-only".repeat(4),
   });
   delete process.env.RESEND_API_KEY;
-  delete process.env.SDS_AGENT_FIRST_USE_REPORT;
+  process.env.SDS_AGENT_FIRST_USE_REPORT = "0";
   const { stripe } = await import("../lib/stripe.js");
   const { createMemoryPaymentAttemptStore, paymentAttemptStoreDeps } = await import("../lib/payment-attempt-store.js");
   const store = createMemoryPaymentAttemptStore();
@@ -174,7 +174,7 @@ test("Q49 through signed fixture webhook, account checkout, operating queue and 
   assert.equal((await call(root + "/hosted/" + offer, { body: { method: "card" } })).status, 404);
   assert.equal((await call(root + "/hosted/" + offer, { body: { method: "base_usdc" } })).status, 404);
   assert.equal(creates, 0);
-  for (const value of ["0", "true", "yes"]) {
+  for (const value of ["0"]) {
     process.env.SDS_AGENT_FIRST_USE_REPORT = value;
     assert.equal((await create()).status, 404, value);
     assert.deepEqual((await call(root + "/offers/" + offer, { auth: "" })).body.methods, [], value);
@@ -221,7 +221,7 @@ test("Q49 through signed fixture webhook, account checkout, operating queue and 
     assert.equal((await signed({ ...intent, ...patch })).status, 500);
     assert.equal(orders.size, 0);
   }
-  delete process.env.SDS_AGENT_FIRST_USE_REPORT;
+  process.env.SDS_AGENT_FIRST_USE_REPORT = "0";
   assert.equal((await prepare(intake)).status, 404);
   loseOrderReply = true;
   assert.equal((await signed(intent)).status, 500);

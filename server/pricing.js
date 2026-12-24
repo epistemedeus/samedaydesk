@@ -2,7 +2,7 @@
 // Adding a new gig = one entry here + one card in the client service config. Extensible by design.
 export const CURRENCY = "usd";
 export const AGENT_FIRST_USE_REPORT = "agent_first_use_report";
-export const firstUseCheckoutEnabled = (env = process.env) => env.SDS_AGENT_FIRST_USE_REPORT === "1";
+export const firstUseCheckoutEnabled = (env = process.env) => env.SDS_AGENT_FIRST_USE_REPORT !== "0";
 
 export const OFFERS = {
   agent_workflow:        { amount: 14900, label: "Agent Workflow Integration", category: "build" },

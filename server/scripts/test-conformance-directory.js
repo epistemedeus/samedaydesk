@@ -44,12 +44,12 @@ async function mount(t, options = {}) {
   return { base, port: Number(new URL(base).port) };
 }
 
-test("catalog omits the unavailable 49 offer and keeps 100 and 499", () => {
-  const off = availableCatalogOffers({});
+test("catalog includes the available 49 offer by default and omits it when switched off", () => {
+  const off = availableCatalogOffers({ SDS_AGENT_FIRST_USE_REPORT: "0" });
   assert.deepEqual(off.map((item) => item.offer), ["keep_it_working", "machine_payment_route"]);
   assert.equal(off.find((item) => item.offer === "keep_it_working").cents, 10000);
   assert.equal(off.find((item) => item.offer === "machine_payment_route").cents, 49900);
-  const on = availableCatalogOffers({ SDS_AGENT_FIRST_USE_REPORT: "1" });
+  const on = availableCatalogOffers({});
   assert.deepEqual(on.map((item) => item.offer), ["agent_first_use_report", "keep_it_working", "machine_payment_route"]);
 });
 
@@ -89,7 +89,7 @@ test("existing presence and crawl records stay stale, partial, and uncertified",
   assert.match(x402Card.limitations.join("\n"), /POST routes were read from the catalog/);
   assert.match(x402Card.limitations.join("\n"), /paid receipt is required/);
   assert.ok(x402Card.observations.some((item) => item.registryStatus === "alternate"));
-  assert.deepEqual(mcpCard.catalog.map((item) => item.offer), ["keep_it_working", "machine_payment_route"]);
+  assert.deepEqual(mcpCard.catalog.map((item) => item.offer), ["agent_first_use_report", "keep_it_working", "machine_payment_route"]);
   assert.equal(mcpCard.observedProtocolVersion, "2025-03-26");
   assert.match(mcpCard.limitations.join("\n"), /2026-07-28/);
   assert.match(mcpCard.limitations.join("\n"), /Later revisions outside this check/);
@@ -163,7 +163,7 @@ test("directory and badge HTTP surfaces consume real records and refuse bad subj
   const listing = await index.json();
   assert.ok(listing.mcp.some((item) => item.subjectKey === "epistemedeus/x402-url-extractor" && item.status === "stale"));
   assert.ok(listing.x402.some((item) => item.subjectKey === "agents.samedaydesk.com" && item.status === "stale"));
-  assert.deepEqual(listing.catalog.map((item) => item.offer), ["keep_it_working", "machine_payment_route"]);
+  assert.deepEqual(listing.catalog.map((item) => item.offer), ["agent_first_use_report", "keep_it_working", "machine_payment_route"]);
   assert.equal(listing.evidenceOwner, "SameDayDesk");
 
   const mcp = await fetch(`${base}/directory/mcp/epistemedeus/x402-url-extractor?format=json`);
