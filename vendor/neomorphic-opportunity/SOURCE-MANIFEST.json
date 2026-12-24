@@ -456,9 +456,9 @@
     },
     {
       "path": "packs/funded-task-terms/src/schema.ts",
-      "sha256": "1b3bf44f60b498db8b903ffc282ee12c869f58da6250de839e1c5bc311ecec38",
-      "bytes": 7513,
-      "matchesReceived": true
+      "sha256": "8201838b1681b8a341eb221ed4eaba1a732191ff5c39eefe2d9c87c509c3b9b8",
+      "bytes": 7608,
+      "matchesReceived": false
     },
     {
       "path": "packs/funded-task-terms/src/types.ts",
@@ -468,9 +468,9 @@
     },
     {
       "path": "packs/funded-task-terms/src/validate.ts",
-      "sha256": "ce395c5de79caf1c216432a5e1d0d8e95005370e8cdbd7f3f6c05203440d3472",
-      "bytes": 4409,
-      "matchesReceived": true
+      "sha256": "b23d5ad2bb3d9fc7d4773465d33d4f475245fcc6221a00a99e4f4b5df656d223",
+      "bytes": 4699,
+      "matchesReceived": false
     },
     {
       "path": "packs/funded-task-terms/tests/cli.test.ts",
@@ -513,6 +513,12 @@
       "sha256": "9405e8c885e8922a8fea29769683d5309f86abd604dc05238f7f68951f550b5f",
       "bytes": 6775,
       "matchesReceived": true
+    },
+    {
+      "path": "packs/funded-task-terms/tests/zod4-corrections.test.ts",
+      "sha256": "96594764324dc5b8e751c934918aa01d5cf1ffec9d5c3348fde6641753ec02ee",
+      "bytes": 3108,
+      "matchesReceived": false
     },
     {
       "path": "packs/funded-task-terms/tsconfig.json",
@@ -755,6 +761,13 @@
       "matchesReceived": true
     },
     {
+      "path": "services/earned-work/src/opportunity/continuation.ts",
+      "matchesReceived": false,
+      "bytes": 8281,
+      "sha256": "95e953f4a193e9cf096ec21d442695ce408aac0247ae3f1372de964cb16d469c",
+      "continuationSourceCommit": "0cebdb9a77c5bda9b2fb811f6efd1dfe35e75556"
+    },
+    {
       "path": "services/earned-work/src/opportunity/hosted.ts",
       "sha256": "4277bb538dfacda64c5a887efba13693155ecdf4eff9254f4ea52155cbf5901e",
       "bytes": 2270,
@@ -788,9 +801,9 @@
     },
     {
       "path": "services/earned-work/src/opportunity/validate.ts",
-      "sha256": "5e76e80cb9b364fc7b4d4479c0bb28703239faebe2307d75a983a277517cf673",
-      "bytes": 7402,
-      "matchesReceived": true
+      "sha256": "7d2bc359753e74a754b04e0dea8744f9ce83258dfbd2b26deddeae894359241f",
+      "bytes": 7426,
+      "matchesReceived": false
     },
     {
       "path": "services/earned-work/src/payout.ts",
@@ -1045,6 +1058,12 @@
       "matchesReceived": true
     },
     {
+      "path": "services/earned-work/tests/opportunity-validate-record.test.ts",
+      "sha256": "2514bdfc954565b61ab3714593e7547ea328c2dddc9198e65cf8be4a8642bf8d",
+      "bytes": 2085,
+      "matchesReceived": false
+    },
+    {
       "path": "services/earned-work/tests/oversubscribed-funding.test.ts",
       "sha256": "d901e438edd0631a993b83dffc6c105c40e6f8d13202191394fbd7e44886a9c0",
       "bytes": 3297,
@@ -1121,16 +1140,9 @@
       "sha256": "4c2928d371fa19546ccc4b1dcef7b5109429bb493d1efc3c4a81c05fe2d70b26",
       "bytes": 384,
       "matchesReceived": true
-    },
-    {
-      "path": "services/earned-work/src/opportunity/continuation.ts",
-      "matchesReceived": false,
-      "bytes": 8281,
-      "sha256": "95e953f4a193e9cf096ec21d442695ce408aac0247ae3f1372de964cb16d469c",
-      "continuationSourceCommit": "0cebdb9a77c5bda9b2fb811f6efd1dfe35e75556"
     }
   ],
-  "sourceCount": 187,
+  "sourceCount": 189,
   "sourceMismatches": 3,
   "distFiles": [
     {
@@ -1470,18 +1482,18 @@
     },
     {
       "path": "services/earned-work/dist/opportunity/validate.d.ts",
-      "sha256": "dcc118f42c5e0dd93be7d37ff1b951b710ed52bacfba70a595205cf8e26c8862",
-      "bytes": 24735
+      "sha256": "fe8b41b89bdd032137f00859ede785147dd751952dc6e08556d99ff1ea9709e4",
+      "bytes": 10027
     },
     {
       "path": "services/earned-work/dist/opportunity/validate.js",
-      "sha256": "50b319f3dba57f4d54b49588264ac5c8c0ac5ba2669c8fbb551412b519283826",
-      "bytes": 7494
+      "sha256": "53d8f14937541943ea15e2f8499009e87cbdcb6da5c3be897eaa040907bb6a6d",
+      "bytes": 7518
     },
     {
       "path": "services/earned-work/dist/opportunity/validate.js.map",
-      "sha256": "a76725b18a8cd533de551ee7a52634a56784e791c6e04721ac8dc50b718e3fe1",
-      "bytes": 10367
+      "sha256": "95c5f50e9a400bc05606b0826bd841ca26ac5f79eccc3fecea33f6f464a22e43",
+      "bytes": 10417
     },
     {
       "path": "services/earned-work/dist/payout.d.ts",
@@ -1605,8 +1617,8 @@
     },
     {
       "path": "services/earned-work/dist/validation.d.ts",
-      "sha256": "0138ccfcffb83210177fca613361582afbd40ebfa40e62546cec803584b86c83",
-      "bytes": 8594
+      "sha256": "c65311de47cad5eef950f89872916d403d41a0d583a09b68c079ad55df712208",
+      "bytes": 3773
     },
     {
       "path": "services/earned-work/dist/validation.js",
@@ -1690,15 +1702,24 @@
     "releaseAccepted": false
   },
   "localAdaptations": {
-    "kind": "sds-host-dependency-upgrade",
+    "kind": "sds-host-zod4-compatibility",
     "upstreamReceivedHead": "7d97fed8f7009b61e7b7d9ebd99f78782c554a2b",
     "changedMembers": [
       "packs/funded-task-terms/package-lock.json",
       "packs/funded-task-terms/package.json",
       "services/earned-work/package-lock.json",
-      "services/earned-work/package.json"
+      "services/earned-work/package.json",
+      "packs/funded-task-terms/src/schema.ts",
+      "packs/funded-task-terms/src/validate.ts",
+      "packs/funded-task-terms/tests/zod4-corrections.test.ts",
+      "services/earned-work/src/opportunity/validate.ts",
+      "services/earned-work/tests/opportunity-validate-record.test.ts",
+      "services/earned-work/dist/opportunity/validate.d.ts",
+      "services/earned-work/dist/opportunity/validate.js",
+      "services/earned-work/dist/opportunity/validate.js.map",
+      "services/earned-work/dist/validation.d.ts"
     ],
     "selectedOfficialZod": "4.6.7",
-    "note": "SDS updated nested package pins and lockfiles so opportunity production installs realize genuine official zod 4.6.7. Compiled producer bytes are otherwise unchanged."
+    "note": "SDS updated nested package pins and lockfiles so opportunity production installs realize genuine official zod 4.6.7. SDS then applied a local Zod 4 compatibility amendment: funded-task-terms restores the original maxCorrections messages and string/number issue paths, and earned-work uses two-argument z.record. These changed bytes are consumer-owned SDS adaptations, not upstream receivedHead 7d97fed8f7009b61e7b7d9ebd99f78782c554a2b."
   }
 }

@@ -1,6 +1,6 @@
 {
   "schema": "sds.foundry.private-control-source.v1",
-  "base": "f3b303827f74682ebfffb53c0d9b834ae9973ee6",
+  "base": "0caf2a0e1ae9077ff886a15554ded0ce04a22d1e",
   "files": {
     "client/package-lock.json": "c36b4c5fdba2179b9d948c75d3fa86e30657525e026271e3ce83c922198b0e7c",
     "client/public/discovery/original-task-correspondence.json": "4c4f85571c4370d4668e1a8ba876f137806363786157768b6db08184904ee119",
@@ -15,8 +15,8 @@
     "fixtures/presence/listings/mcp-registry.json": "b64c051c3ea47a6b0d0ce4cdeaf1051e7546234b112f65374f313f6120b611e0",
     "fixtures/presence/listings/mcp-initialize.json": "423e47c07ade9b09be3c57980162736b4552c925a6333671d0ff192e3b2f2e10",
     "fixtures/presence/catalog/x402.json": "ca5d55d2b0fb5a35ec158cdcd2c49db53a618b428ca7a5f2090b75091b60071d",
-    "package-lock.json": "48f08e8b3828854a60d4a011e6e8672bbba1a328d98ff8a1543506a6e13fc5b9",
-    "package.json": "af162c3a9e12b6c68600c7897532bf306f5dcadcbc1b179a35c0b8750fd975f8",
+    "package-lock.json": "af7736467690a67130f4f7c067d7f724d5f399a1faa8dc141c0c84159b4eb58c",
+    "package.json": "2b29bdeb2feafc99f2304b167ed60eec4cb044c42ba054c4049a8dffda38d20e",
     "release/offers.json": "7c2e06c89c86d51b7a28b69822c2c72a5a9778a94f6b05db070b80f4deced062",
     "server/app.js": "83221bad2da4630cf08938b724b28fafa726cb846381deb6328b3afb85aab7b5",
     "server/conformance/badge.js": "3dbbabd3cb9b80e14eddf242fd28646996e53506d9a4ceca2ef037743b4940a7",
@@ -221,7 +221,7 @@
     "server/lib/machine-services/test/evidence/receiving/validation.json": "13ea1c4d9a71c510ba4e336caa16ac5f7767c550754449635f570b45d3f436d7",
     "server/lib/machine-services/test/evidence/validation.json": "61cdced8dbea269abc2c2d21b067df8f6632ec13a875d63124beb883e6834fb7",
     "server/lib/machine-services/test/fixtures/caller-predecessor.json": "7d271f4c44a1576da96aacc5bdbdab18436a3156a44abe617690fb44df54135e",
-    "server/lib/machine-services/test/inputs-contract.test.mjs": "34a205c185a76753684154eed74f38ad5b974dd5157d704211cf7f96e48e8276",
+    "server/lib/machine-services/test/inputs-contract.test.mjs": "aad664c0f683a00b2684b3456917b132ab53905d0f55fbcedae1ae6ef85586d1",
     "server/lib/machine-services/test/integration.test.mjs": "ec98096d67a7abd78856ec6109781cc81125ceaaaf53c0efde7c3b66796a94ff",
     "server/lib/machine-services/test/lifecycle.test.mjs": "05578edcf75634dae9185d125130ba14ab8973cb59154d5e5e0cd9a59ca3411e",
     "server/lib/machine-services/test/monitor-manifest-journey.test.mjs": "a8d83efe9cd3ec319831a8ded6b942605b4ada66418edc355cdde7f612df0875",
@@ -619,7 +619,7 @@
     "vendor/neomorphic-contributor-desk/styles/main.css": "868a2b68d0058aba45ce8ee266ebe6eaa9183cd01936ceff26ed7a7e281bd808",
     "vendor/neomorphic-contributor-desk/styles/office.css": "48124f502e7bc21108528ed250c0637f6b688dced95f74d1c0810bf98203c137",
     "vendor/neomorphic-contributor-journey/README.md": "6c11b9a32057550984ef2beb306ef4a9d04a7147391e74c7ee6ef252d6e88437",
-    "vendor/neomorphic-contributor-journey/SOURCE.json": "74e14abe7ea28b0f1745630866c7c0d2f36c45e99201b672b6a2ee15f6543124",
+    "vendor/neomorphic-contributor-journey/SOURCE.json": "42d912244a310397473d087ce02c7e52135c532be1927ffb82d24ce3b52d6b94",
     "vendor/neomorphic-contributor-journey/package.json": "fdb42531ebff9c9fd96435fc334e6addd84485173ad9429d5d8fa96b2d9e97ca",
     "vendor/neomorphic-contributor-journey/services/contributor-journey/dist/index.d.ts": "af11961b8729a5a86611f529120d80d2639d7eabd26be1c6468ed1e6a4f57e40",
     "vendor/neomorphic-contributor-journey/services/contributor-journey/dist/index.js": "af11961b8729a5a86611f529120d80d2639d7eabd26be1c6468ed1e6a4f57e40",
@@ -1063,8 +1063,8 @@
     "vendor/neomorphic-contributor-journey/services/contributor-journey/dist/runtime/src/lib/reward-receiving/settlement.mjs": "28658be92f163cb743753961970e936aff77f851fe125c9289208c91dcb58513",
     "vendor/neomorphic-contributor-journey/services/contributor-journey/dist/runtime/src/lib/reward-receiving/settlement.mjs.map": "e3bb5c743e092a37b09d15ae50ed98d2e9240637303ab7d2b2a6291d1466a7ae",
     "vendor/neomorphic-opportunity/CONTINUATION-SOURCE.json": "7438c45dabd39c4918ae619f17bbb6823b2bd39ded2b1cb1ab4037681607a1a6",
-    "vendor/neomorphic-opportunity/SOURCE-MANIFEST.json": "6564ac5bfd4bde16441bcfd12dd80de886db7976994a83f58e4e2efd4a980388",
-    "vendor/neomorphic-opportunity/SOURCE-PIN.json": "3b1689c061796e125bd5bdc61f505bdbd8979cd616aabb4c3c44f2805b34617d",
+    "vendor/neomorphic-opportunity/SOURCE-MANIFEST.json": "7bcfb1c86fd36563c4597cb923b3cecbf4ee7c211bc38cf96677ed4dfa95a411",
+    "vendor/neomorphic-opportunity/SOURCE-PIN.json": "d9ac968d54b165a9f0b18eec63a2ded1debc4c3dcd731ae6812adb6959cb8d66",
     "vendor/neomorphic-opportunity/SOURCE-USE.md": "9e80ca6690c750e5c9aa7ee5eda4d7a02ac228ca5036f666ed9a1b05c9612180",
     "vendor/neomorphic-opportunity/experiments/arena/workability-dimensions/FEATURE-MAP.md": "422a90bd390c4ad28a56093fc6a23d13c443bf50f645cbdc4338d196b4742890",
     "vendor/neomorphic-opportunity/experiments/arena/workability-dimensions/LICENSE": "cce4bf027d60b1bbe7ddb3b2ce6059fde17e4a0aaa083c8de69a8067eecbd7db",
@@ -1154,9 +1154,9 @@
     "vendor/neomorphic-opportunity/packs/funded-task-terms/src/index.ts": "ba66a63175d63468f470578fdb22749119d96b976d17d7f78771021910cc175d",
     "vendor/neomorphic-opportunity/packs/funded-task-terms/src/money.ts": "c5a3bbf899f0b05e0d82e40a963297262c1ecb8a4497e6dcdec8a56a975cdb71",
     "vendor/neomorphic-opportunity/packs/funded-task-terms/src/schema-mapping.ts": "b6070377c7832c23a5613df808b181bdb98c9931aaef3a03fadacf6d727d4479",
-    "vendor/neomorphic-opportunity/packs/funded-task-terms/src/schema.ts": "1b3bf44f60b498db8b903ffc282ee12c869f58da6250de839e1c5bc311ecec38",
+    "vendor/neomorphic-opportunity/packs/funded-task-terms/src/schema.ts": "8201838b1681b8a341eb221ed4eaba1a732191ff5c39eefe2d9c87c509c3b9b8",
     "vendor/neomorphic-opportunity/packs/funded-task-terms/src/types.ts": "f6e2487202ca7ae5451788260dbd959b2bf7b6471a05c4fec5a9ea40c1aeb212",
-    "vendor/neomorphic-opportunity/packs/funded-task-terms/src/validate.ts": "ce395c5de79caf1c216432a5e1d0d8e95005370e8cdbd7f3f6c05203440d3472",
+    "vendor/neomorphic-opportunity/packs/funded-task-terms/src/validate.ts": "b23d5ad2bb3d9fc7d4773465d33d4f475245fcc6221a00a99e4f4b5df656d223",
     "vendor/neomorphic-opportunity/packs/funded-task-terms/tests/cli.test.ts": "080ddcbb0aef8aa9f3b1b90f94e5fd838731069cb625ecd4de79dc9c9dce666a",
     "vendor/neomorphic-opportunity/packs/funded-task-terms/tests/dist-closure-probe.ts": "0880f613b79cd856cef3df9012ad696acda47f1fb294abf3f38c87b95144169f",
     "vendor/neomorphic-opportunity/packs/funded-task-terms/tests/json-schema.test.ts": "7a70bcca91a16af2e284a17200ea928c011a6493ab57db23879e72305a8f4aaf",
@@ -1230,9 +1230,9 @@
     "vendor/neomorphic-opportunity/services/earned-work/dist/opportunity/terms.d.ts": "d4473f48c7267c5d63b6839b55e21269e3c9a12a22bc51712e40850fcbfdd61d",
     "vendor/neomorphic-opportunity/services/earned-work/dist/opportunity/terms.js": "caa7c69b85f040196cb584ee4fe3a3d5320cc7d8d030a42694bbad1f1bfbb1a4",
     "vendor/neomorphic-opportunity/services/earned-work/dist/opportunity/terms.js.map": "856dfd4df5f90739fb83b35c4018050c718fb5cfe6e1bf8d37bb4f9368a9f6f0",
-    "vendor/neomorphic-opportunity/services/earned-work/dist/opportunity/validate.d.ts": "dcc118f42c5e0dd93be7d37ff1b951b710ed52bacfba70a595205cf8e26c8862",
-    "vendor/neomorphic-opportunity/services/earned-work/dist/opportunity/validate.js": "50b319f3dba57f4d54b49588264ac5c8c0ac5ba2669c8fbb551412b519283826",
-    "vendor/neomorphic-opportunity/services/earned-work/dist/opportunity/validate.js.map": "a76725b18a8cd533de551ee7a52634a56784e791c6e04721ac8dc50b718e3fe1",
+    "vendor/neomorphic-opportunity/services/earned-work/dist/opportunity/validate.d.ts": "fe8b41b89bdd032137f00859ede785147dd751952dc6e08556d99ff1ea9709e4",
+    "vendor/neomorphic-opportunity/services/earned-work/dist/opportunity/validate.js": "53d8f14937541943ea15e2f8499009e87cbdcb6da5c3be897eaa040907bb6a6d",
+    "vendor/neomorphic-opportunity/services/earned-work/dist/opportunity/validate.js.map": "95c5f50e9a400bc05606b0826bd841ca26ac5f79eccc3fecea33f6f464a22e43",
     "vendor/neomorphic-opportunity/services/earned-work/dist/payout.d.ts": "74da3f5cede2502deefd84f54d53f900aa838b63f746b6c8ec18231099feb251",
     "vendor/neomorphic-opportunity/services/earned-work/dist/payout.js": "1afcea44237b10df7e489fcbcd734ba3c7bc0252fc81aca49049c91f0c76ca44",
     "vendor/neomorphic-opportunity/services/earned-work/dist/payout.js.map": "26b7d2d23d31a87391a4d6b13b47136ff809c4d0ce550048fa439d35aecf656a",
@@ -1257,7 +1257,7 @@
     "vendor/neomorphic-opportunity/services/earned-work/dist/types.d.ts": "2f4d4cd240f4e826d1a50bb788ab92ad30f0461cf6cfe38a7376d6c20a1e6ee9",
     "vendor/neomorphic-opportunity/services/earned-work/dist/types.js": "bcdb612bd654384ed0c9b628bdf6c02a361bb7fc45e36e06ddf05b8ff07be3f6",
     "vendor/neomorphic-opportunity/services/earned-work/dist/types.js.map": "6161ea1d922e358998214ebf521e995fe802815d2f73c875aa7fcf098023fc6d",
-    "vendor/neomorphic-opportunity/services/earned-work/dist/validation.d.ts": "0138ccfcffb83210177fca613361582afbd40ebfa40e62546cec803584b86c83",
+    "vendor/neomorphic-opportunity/services/earned-work/dist/validation.d.ts": "c65311de47cad5eef950f89872916d403d41a0d583a09b68c079ad55df712208",
     "vendor/neomorphic-opportunity/services/earned-work/dist/validation.js": "ef4b370cf9b6266df4689a7831bae2be0a5713aa79c487a20c839e02ac919a93",
     "vendor/neomorphic-opportunity/services/earned-work/dist/validation.js.map": "2b6614a590931cc67660cee8ab683dd64116eaab0a2d62e640d7aba9eed53237",
     "vendor/neomorphic-opportunity/services/earned-work/dist/verifier.d.ts": "389a80eeb81018958bdfea5eb7b5c06c7a9ffc316f925abf2b9d56d7d713660c",
@@ -1303,7 +1303,7 @@
     "vendor/neomorphic-opportunity/services/earned-work/src/opportunity/routes.ts": "38b7c98db9451e15a005d02e72500dee3aac00ee827007cd363f885b43d774ea",
     "vendor/neomorphic-opportunity/services/earned-work/src/opportunity/service.ts": "f2ff1289604fb963a43bbfb277c04aa8d6629cc8a15eb386240693149b858d88",
     "vendor/neomorphic-opportunity/services/earned-work/src/opportunity/terms.ts": "c749ee1a84d9315523b7b546ede369d267c821ab2776e4529bb8d89fad691c4c",
-    "vendor/neomorphic-opportunity/services/earned-work/src/opportunity/validate.ts": "5e76e80cb9b364fc7b4d4479c0bb28703239faebe2307d75a983a277517cf673",
+    "vendor/neomorphic-opportunity/services/earned-work/src/opportunity/validate.ts": "7d2bc359753e74a754b04e0dea8744f9ce83258dfbd2b26deddeae894359241f",
     "vendor/neomorphic-opportunity/services/earned-work/src/payout.ts": "46228f0bb3c428fd9aeb0c6a6053728b31debbcf51c700165b9dad90e7ea134a",
     "vendor/neomorphic-opportunity/services/earned-work/src/redaction.ts": "fa6616ff8ece0dd04f2404cf992a3b446c80936712bb49109f98ae44f68aa2d2",
     "vendor/neomorphic-opportunity/services/earned-work/src/reproduction-verifier.ts": "26ddbc731cd341d6eeb01c353e94ff8ecd37ef8b1e0caa2beccd34570fe8bf52",
@@ -1602,7 +1602,9 @@
     "server/vendor/agentic-attribution-kit/LICENSE": "c9e2795d29bf1008cbd36ac045bd3c77d537438a51d8dda34e158f4e82a6a27c",
     "server/vendor/agentic-attribution-kit/SOURCE.json": "a8b33258f8a428f17010c24187e094ec7b54f224172f3f3bf483ccda92d75e25",
     "server/vendor/agentic-attribution-kit/agentic-attribution.mjs": "0343f7caf146f304f15a3240f360f5dab6366f1e6fd90054262776f9a4b5bd40",
-    "server/vendor/agentic-attribution-kit/schema/agentic-attribution-journey.schema.json": "d9fd5c602bb609255605912c412619ed33fac4c2966c0d8b7164fbd561a7d0f2"
+    "server/vendor/agentic-attribution-kit/schema/agentic-attribution-journey.schema.json": "d9fd5c602bb609255605912c412619ed33fac4c2966c0d8b7164fbd561a7d0f2",
+    "vendor/neomorphic-opportunity/packs/funded-task-terms/tests/zod4-corrections.test.ts": "96594764324dc5b8e751c934918aa01d5cf1ffec9d5c3348fde6641753ec02ee",
+    "vendor/neomorphic-opportunity/services/earned-work/tests/opportunity-validate-record.test.ts": "2514bdfc954565b61ab3714593e7547ea328c2dddc9198e65cf8be4a8642bf8d"
   },
   "receivedCallerClosures": [
     {
@@ -2069,6 +2071,11 @@
       "base": "fba21d6996d360f53762b72350e1c4bee2116e05",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:d40733c882746bfd5d7f88b656e44293b622bb374656f9db90e753c176b8abfb"
+    },
+    {
+      "base": "f3b303827f74682ebfffb53c0d9b834ae9973ee6",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:dd777d6158e67fbf4609fa6681623f587fed094a143e6203cb83e85c5738e9d0"
     }
   ]
 }
