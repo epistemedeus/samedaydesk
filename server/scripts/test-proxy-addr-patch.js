@@ -202,7 +202,7 @@ test("altered host lock or required dependency is refused", async () => {
     const manifest = await verifyContributorRuntime(${JSON.stringify(artifact)});
     if (manifest.sourceCommit !== ${JSON.stringify(contributorSource.sourceCommit)}) throw new Error('product');
     const required = manifest.requiredDependencies;
-    if (required.express !== '5.2.1' || required.pg !== '8.23.0' || required.zod !== '3.25.76') throw new Error('deps');
+    if (required.express !== '5.2.1' || required.pg !== '8.23.0' || required.zod !== '4.6.7') throw new Error('deps');
   `;
   const accepted = await run(process.execPath, ["--input-type=module", "-e", check], coldDir);
   assert.equal(accepted.code, 0, accepted.stderr || accepted.stdout);
@@ -490,6 +490,7 @@ test("installed predecessor callers survive the source export", () => {
     ["baf93f0b54245ae7328268bcc1fda910aa75ef63", "sha256:b6fd5506c092eb15647735cbf1a2890c5a647112bf21cbabf6d99ee09e654230"],
     ["de597fe4a9f0cafe03b44824750369a801697356", "sha256:c5fb4a46976957cd2253d97ec3a2c3ccb7b4e0c495e87c00243809cd5a65cec8"],
     ["fba21d6996d360f53762b72350e1c4bee2116e05", "sha256:701bf8b61589b0612dfb346d53c5760879154d6958a2e242e8737fac3d16a746"],
+    ["f3b303827f74682ebfffb53c0d9b834ae9973ee6", "sha256:d40733c882746bfd5d7f88b656e44293b622bb374656f9db90e753c176b8abfb"],
   ];
   for (const [commit, expectedDigest] of predecessors) {
     const prior = JSON.parse(execFileSync("git", ["show", `${commit}:server/foundry/activation/private-control-pin.json`], {cwd:root, encoding:"utf8", maxBuffer:4*1024*1024}));

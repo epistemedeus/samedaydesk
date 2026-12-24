@@ -19,7 +19,7 @@ test("local-runtime: SDS package-lock.json is lockfileVersion 3 with packages ma
   assert.ok(parsed.pins.length > 10, `expected real pin count, got ${parsed.pins.length}`);
   const zod = parsed.pins.find((p) => p.id === "node_modules/zod");
   assert.ok(zod, "zod pin present in SDS lock");
-  assert.equal(zod.version, "3.25.76");
+  assert.equal(zod.version, "4.6.7");
   assert.match(zod.integrity, /^sha512-/);
   const link = parsed.pins.find((p) => p.id === "node_modules/@neomorphic/correspondence");
   assert.equal(link, undefined, "link stubs are not pins");
@@ -105,7 +105,7 @@ test("CLI: SDS zod resolved-only change is detected with version and integrity u
   const oldResolved = zod.resolved;
   const oldVersion = zod.version;
   const oldIntegrity = zod.integrity;
-  zod.resolved = String(oldResolved).replace("zod-3.25.76.tgz", "zod-3.25.76-rehosted.tgz");
+  zod.resolved = String(oldResolved).replace("zod-4.6.7.tgz", "zod-4.6.7-rehosted.tgz");
   assert.notEqual(zod.resolved, oldResolved);
   fs.writeFileSync(afterPath, `${JSON.stringify(after)}\n`);
   const bin = path.join(ROOT, "bin/lockfile-delta.mjs");

@@ -46,9 +46,12 @@ test("vendored source hashes and shipped SDK lock match their exact pins", () =>
     const bytes = readFileSync(new URL(`../${file.path}`, import.meta.url));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), file.sha256, file.path);
   }
-  assert.equal(pkg.dependencies["@x402/core"], "2.16.0");
-  assert.equal(lock.packages["node_modules/@x402/core"].version, "2.16.0");
+  assert.equal(pkg.dependencies["@x402/core"], "2.29.0");
+  assert.equal(lock.packages["node_modules/@x402/core"].version, "2.29.0");
   assert.equal(lock.packages["node_modules/@x402/core"].integrity, source.paymentSdk.integrity);
+  assert.equal(source.paymentSdk.version, "2.29.0");
+  assert.equal(source.paymentSdk.localAdaptation.upstreamHistoricalVersion, "2.16.0");
+  assert.equal(lock.packages["node_modules/zod"].version, "4.6.7");
   assert.ok(pkg.files.includes("npm-shrinkwrap.json"));
 });
 
