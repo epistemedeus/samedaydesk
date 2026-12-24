@@ -354,15 +354,15 @@
     },
     {
       "path": "packs/funded-task-terms/package-lock.json",
-      "sha256": "f260877c706bed3c0483494626494ec664f100a3cb43d5b36bb4f33d484a1513",
-      "bytes": 20048,
-      "matchesReceived": true
+      "sha256": "b373c1455750077ff1a803227453f439ad407d5f1ee366758cf6a20a0edaebc0",
+      "bytes": 20042,
+      "matchesReceived": false
     },
     {
       "path": "packs/funded-task-terms/package.json",
-      "sha256": "a94a99203c05600e09b3ee8e91e5d572d386607c15e34aea7d7a9d4535ade825",
-      "bytes": 1186,
-      "matchesReceived": true
+      "sha256": "6a7b0ca01b5a6fbfdeaba86cacc55daf7518fba5f84b00fb69078d7bb0cc852d",
+      "bytes": 1184,
+      "matchesReceived": false
     },
     {
       "path": "packs/funded-task-terms/schema/funded-task-terms.v1.json",
@@ -636,15 +636,15 @@
     },
     {
       "path": "services/earned-work/package-lock.json",
-      "sha256": "72224565cc6b8a87e18d7fd413c1f7159fb69d7dcc34db0125acc40685df2f5d",
-      "bytes": 58566,
-      "matchesReceived": true
+      "sha256": "ccd7386d58eb692e561d9023d5a8d419518c75f459954dc41fa307d65ca2cfe3",
+      "bytes": 58557,
+      "matchesReceived": false
     },
     {
       "path": "services/earned-work/package.json",
-      "sha256": "055618ba5b62545c899da60ff8e7a99b39e38d34b51629ecbaa18d38a4d23f90",
-      "bytes": 1369,
-      "matchesReceived": true
+      "sha256": "5e76c772a95dcd7b65f2b34dc2db3ed1584c6d0ee66283b479c7cb8ee28a4f81",
+      "bytes": 1366,
+      "matchesReceived": false
     },
     {
       "path": "services/earned-work/scripts/curl-journey.sh",
@@ -1688,5 +1688,17 @@
     "buildCommand": "node services/contributor-journey/export-original-continuation.mjs /absolute/isolated/samedaydesk",
     "sourceModel": "Exact original producer plus two narrow additive patches and one exact producer helper. No wholesale future-round vendor replacement.",
     "releaseAccepted": false
+  },
+  "localAdaptations": {
+    "kind": "sds-host-dependency-upgrade",
+    "upstreamReceivedHead": "7d97fed8f7009b61e7b7d9ebd99f78782c554a2b",
+    "changedMembers": [
+      "packs/funded-task-terms/package-lock.json",
+      "packs/funded-task-terms/package.json",
+      "services/earned-work/package-lock.json",
+      "services/earned-work/package.json"
+    ],
+    "selectedOfficialZod": "4.6.7",
+    "note": "SDS updated nested package pins and lockfiles so opportunity production installs realize genuine official zod 4.6.7. Compiled producer bytes are otherwise unchanged."
   }
 }

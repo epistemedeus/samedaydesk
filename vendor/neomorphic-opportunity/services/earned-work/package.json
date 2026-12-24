@@ -26,7 +26,7 @@
     "@neomorphic/funded-task-terms": "file:../../packs/funded-task-terms",
     "express": "^5.2.1",
     "pg": "^8.23.0",
-    "zod": "^3.25.76"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",

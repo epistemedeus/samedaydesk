@@ -91,13 +91,20 @@
   },
   "paymentSdk": {
     "package": "@x402/core",
-    "version": "2.16.0",
+    "version": "2.29.0",
     "sourcePin": "epistemedeus/x402-url-extractor@82a51274e7dc7a7600b90f1317a6be6b28442592:package.json",
-    "integrity": "sha512-7MjwOEiE6ICAYtOsK9vQl66Ho4jERDuuoRg/No2Nc2GQ7y/M/yu4DJ65LzeBycQE+Qrg2RqQG7KR51tyT+hzjQ==",
+    "integrity": "sha512-fkS0JqVwHgczteDlwItLRipOlIzm28U9HWLvYnYpnNbfmepoBT/4ux7LjrR0xGD51JHoC8/r+Qo7uCfoAQYeuw==",
     "inspected": [
-      "dist/esm/chunk-YEYZQZNL.mjs:HTTPFacilitatorClient",
-      "dist/esm/chunk-FPXAE3OS.mjs:PaymentPayloadV2Schema"
+      "dist/esm/chunk-4NCAR6KR.mjs:HTTPFacilitatorClient",
+      "dist/esm/chunk-Z7WXFCST.mjs:PaymentPayloadV2Schema"
     ],
-    "transport": "SDK invoked in bounded worker; worker-local fetch disallows redirects, caps replies and is terminated on abort. No host-global fetch patch."
+    "transport": "SDK invoked in bounded worker; worker-local fetch disallows redirects, caps replies and is terminated on abort. No host-global fetch patch.",
+    "localAdaptation": {
+      "kind": "sds-host-dependency-upgrade",
+      "upstreamHistoricalVersion": "2.16.0",
+      "upstreamHistoricalIntegrity": "sha512-7MjwOEiE6ICAYtOsK9vQl66Ho4jERDuuoRg/No2Nc2GQ7y/M/yu4DJ65LzeBycQE+Qrg2RqQG7KR51tyT+hzjQ==",
+      "selectedOfficialVersion": "2.29.0",
+      "reason": "Official @x402/core 2.29.0 requires zod ^4.6.6 and is already the installed extensions/checker pin. The 2.16.0 line requires zod ^3.24.2 and cannot realize genuine zod 4.6.7."
+    }
   }
 }

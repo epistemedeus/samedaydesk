@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "ajv": "8.20.0",
-    "@x402/core": "2.16.0"
+    "@x402/core": "2.29.0"
   },
   "devDependencies": {
     "express": "5.2.1"

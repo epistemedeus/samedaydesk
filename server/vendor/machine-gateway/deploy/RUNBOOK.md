@@ -147,7 +147,7 @@ transport or a deployment-owned allowlist with equivalent DNS pinning.
 For an already-enrolled exact-EVM x402 integration, pass its existing
 `HTTPFacilitatorClient` to `existingFacilitatorAdapter({ client, budgetUnit,
 network, asset, payTo })` and bind those same requirements to the route. The
-adapter reuses SDK 2.16.0 and the enrollment's operation-specific auth headers
+adapter reuses SDK 2.29.0 and the enrollment's operation-specific auth headers
 in a bounded worker. Worker-local transport forbids redirects, caps facilitator
 responses at 16 KiB and closes sockets on deadline/abort. It never changes the
 host-global fetch or signs a payment. SDK output is privately drained so

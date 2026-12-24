@@ -11,14 +11,14 @@
   "requiredDependencies": {
     "express": "5.2.1",
     "pg": "8.23.0",
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   },
-  "hostLockSha256": "c36b6fcc2a168d1e9a85d8f2cb92b850694a837a9328597c6e0ca76a4ac7d6ec",
+  "hostLockSha256": "48f08e8b3828854a60d4a011e6e8672bbba1a328d98ff8a1543506a6e13fc5b9",
   "files": [
     {
       "path": "package.json",
-      "bytes": 218,
-      "sha256": "ec84837afc6f91dde434e4bba98c2efd559080b5682e06d37a4fff234bb0052b"
+      "bytes": 216,
+      "sha256": "fdb42531ebff9c9fd96435fc334e6addd84485173ad9429d5d8fa96b2d9e97ca"
     },
     {
       "path": "README.md",
@@ -282,8 +282,8 @@
     },
     {
       "path": "services/contributor-journey/dist/runtime/node_modules/@neomorphic/funded-task-terms/package.json",
-      "bytes": 1186,
-      "sha256": "a94a99203c05600e09b3ee8e91e5d572d386607c15e34aea7d7a9d4535ade825"
+      "bytes": 1184,
+      "sha256": "6a7b0ca01b5a6fbfdeaba86cacc55daf7518fba5f84b00fb69078d7bb0cc852d"
     },
     {
       "path": "services/contributor-journey/dist/runtime/node_modules/@neomorphic/funded-task-terms/schema/funded-task-terms.v1.json",
@@ -2230,5 +2230,18 @@
       "bytes": 8575,
       "sha256": "e3bb5c743e092a37b09d15ae50ed98d2e9240637303ab7d2b2a6291d1466a7ae"
     }
-  ]
+  ],
+  "localAdaptations": {
+    "kind": "sds-host-dependency-upgrade",
+    "upstreamSourceCommit": "85a5863e346b9678f3c1c1422cdec52cb8ef7ec6",
+    "upstreamHistoricalZod": "3.25.76",
+    "selectedOfficialZod": "4.6.7",
+    "changedMembers": [
+      "package.json",
+      "services/contributor-journey/dist/runtime/node_modules/@neomorphic/funded-task-terms/package.json",
+      "SOURCE.json:requiredDependencies.zod",
+      "SOURCE.json:hostLockSha256"
+    ],
+    "note": "Compiled runtime bytes stay the received upstream build. SDS updated the installed artifact package pins and host-lock receipt so the contributor runtime requires genuine official zod 4.6.7. SOURCE-BUILD.json remains the upstream stamp."
+  }
 }
