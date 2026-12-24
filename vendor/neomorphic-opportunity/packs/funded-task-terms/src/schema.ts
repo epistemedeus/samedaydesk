@@ -213,12 +213,15 @@ const contributorLicenseSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
+function maxCorrectionsMessage(issue: { input?: unknown }): string {
+  return issue.input === undefined
+    ? "correctionPolicy.maxCorrections is required (bounded; not unlimited)"
+    : "correctionPolicy.maxCorrections must be an integer >= 0";
+}
+
 const correctionPolicySchema = rejectUnknownKeys({
   maxCorrections: z
-    .number({
-      required_error: "correctionPolicy.maxCorrections is required (bounded; not unlimited)",
-      invalid_type_error: "correctionPolicy.maxCorrections must be an integer >= 0",
-    })
+    .number({ error: maxCorrectionsMessage })
     .int()
     .min(0, "correctionPolicy.maxCorrections must be >= 0 (negative means unlimited, forbidden)")
     .max(MAX_CORRECTIONS, `correctionPolicy.maxCorrections must be <= ${MAX_CORRECTIONS}`),

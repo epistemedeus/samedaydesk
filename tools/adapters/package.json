@@ -21,6 +21,6 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@x402/core": "2.33.0",
     "ai": "7.0.187",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   }
 }

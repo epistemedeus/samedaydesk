@@ -158,7 +158,8 @@
   "overrides": {
     "viem": {
       "ws": "8.23.4"
-    }
+    },
+    "postal-mime": "4.3.0"
   },
   "devDependencies": {
     "concurrently": "^10.0.3"

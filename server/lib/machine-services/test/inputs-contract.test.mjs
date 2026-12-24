@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { digest } from '../../../foundry/private-pass-core.mjs';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -54,8 +56,23 @@ test('active deploy inputs match env.keys, install archives, and the extraction 
   assert.equal(inputs.environment.sqliteProduction, false);
   assert.equal(inputs.closure.replacesPriors, false);
   assert.equal(inputs.closure.preserved, true);
-  assert.equal(pin.receivedCallerClosures.length, pins.sourceQualification.priorCallerDescriptorsAccepted);
-  assert.ok(pin.receivedCallerClosures.length >= 1);
+  // The source qualification records the original 30 callers at 946ccd2f.
+  // The live list must retain that exact prefix and the complete prior release.
+  const callers = pin.receivedCallerClosures;
+  const original = callers.slice(0, pins.sourceQualification.priorCallerDescriptorsAccepted);
+  assert.equal(original.length, pins.sourceQualification.priorCallerDescriptorsAccepted);
+  assert.equal(digest(original), 'sha256:f1a1aa1858ecf967d5aa411667a0a8c1e63891a27e563bc0df21ff4481cc9419');
+  assert.match(pin.base, /^[a-f0-9]{40}$/);
+  const previous = JSON.parse(execFileSync('git', ['show', pin.base + ':' + inputs.closure.record], {
+    cwd: repo, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024,
+  }));
+  const inherited = {
+    base: previous.base,
+    sourcePinSha256: previous.files['vendor/visitor-foundry-receiver/SOURCE-PIN.json'],
+    closureDigest: digest(previous),
+  };
+  assert.deepEqual(callers, [...previous.receivedCallerClosures, inherited]);
+  assert.equal(new Set(callers.map(row => row.closureDigest)).size, callers.length);
 
   assert.equal(inputs.gateway.mountPrefix, '/api/machine-gateway');
   assert.equal(inputs.gateway.paymentsEnabled, '0');

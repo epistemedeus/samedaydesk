@@ -2,267 +2,93 @@ import { z } from "zod";
 export declare const createTaskBodySchema: z.ZodObject<{
     title: z.ZodString;
     summary: z.ZodString;
-    provenance: z.ZodEnum<["test", "fixture", "production"]>;
+    provenance: z.ZodEnum<{
+        test: "test";
+        fixture: "fixture";
+        production: "production";
+    }>;
     reward: z.ZodObject<{
-        amount: z.ZodEffects<z.ZodString, string, string>;
+        amount: z.ZodString;
         asset: z.ZodString;
         network: z.ZodString;
-    }, "strict", z.ZodTypeAny, {
-        amount: string;
-        asset: string;
-        network: string;
-    }, {
-        amount: string;
-        asset: string;
-        network: string;
-    }>;
+    }, z.core.$strict>;
     budget: z.ZodObject<{
-        amount: z.ZodEffects<z.ZodString, string, string>;
+        amount: z.ZodString;
         asset: z.ZodString;
         network: z.ZodString;
-    }, "strict", z.ZodTypeAny, {
-        amount: string;
-        asset: string;
-        network: string;
-    }, {
-        amount: string;
-        asset: string;
-        network: string;
-    }>;
+    }, z.core.$strict>;
     correctionPolicy: z.ZodOptional<z.ZodObject<{
         maxRevisions: z.ZodOptional<z.ZodNumber>;
-    }, "strict", z.ZodTypeAny, {
-        maxRevisions?: number | undefined;
-    }, {
-        maxRevisions?: number | undefined;
-    }>>;
+    }, z.core.$strict>>;
     terms: z.ZodOptional<z.ZodObject<{
         summary: z.ZodOptional<z.ZodString>;
         claimTtlSeconds: z.ZodOptional<z.ZodNumber>;
         maxArtifactBytes: z.ZodOptional<z.ZodNumber>;
-        allowedMediaTypes: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        allowedMediaTypes: z.ZodOptional<z.ZodArray<z.ZodString>>;
         slotLimit: z.ZodOptional<z.ZodNumber>;
-    }, "strict", z.ZodTypeAny, {
-        summary?: string | undefined;
-        claimTtlSeconds?: number | undefined;
-        maxArtifactBytes?: number | undefined;
-        allowedMediaTypes?: string[] | undefined;
-        slotLimit?: number | undefined;
-    }, {
-        summary?: string | undefined;
-        claimTtlSeconds?: number | undefined;
-        maxArtifactBytes?: number | undefined;
-        allowedMediaTypes?: string[] | undefined;
-        slotLimit?: number | undefined;
-    }>>;
-}, "strict", z.ZodTypeAny, {
-    provenance: "test" | "fixture" | "production";
-    reward: {
-        amount: string;
-        asset: string;
-        network: string;
-    };
-    budget: {
-        amount: string;
-        asset: string;
-        network: string;
-    };
-    title: string;
-    summary: string;
-    terms?: {
-        summary?: string | undefined;
-        claimTtlSeconds?: number | undefined;
-        maxArtifactBytes?: number | undefined;
-        allowedMediaTypes?: string[] | undefined;
-        slotLimit?: number | undefined;
-    } | undefined;
-    correctionPolicy?: {
-        maxRevisions?: number | undefined;
-    } | undefined;
-}, {
-    provenance: "test" | "fixture" | "production";
-    reward: {
-        amount: string;
-        asset: string;
-        network: string;
-    };
-    budget: {
-        amount: string;
-        asset: string;
-        network: string;
-    };
-    title: string;
-    summary: string;
-    terms?: {
-        summary?: string | undefined;
-        claimTtlSeconds?: number | undefined;
-        maxArtifactBytes?: number | undefined;
-        allowedMediaTypes?: string[] | undefined;
-        slotLimit?: number | undefined;
-    } | undefined;
-    correctionPolicy?: {
-        maxRevisions?: number | undefined;
-    } | undefined;
-}>;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
 export declare const addTermsBodySchema: z.ZodObject<{
     summary: z.ZodString;
     reward: z.ZodObject<{
-        amount: z.ZodEffects<z.ZodString, string, string>;
+        amount: z.ZodString;
         asset: z.ZodString;
         network: z.ZodString;
-    }, "strict", z.ZodTypeAny, {
-        amount: string;
-        asset: string;
-        network: string;
-    }, {
-        amount: string;
-        asset: string;
-        network: string;
-    }>;
+    }, z.core.$strict>;
     claimTtlSeconds: z.ZodOptional<z.ZodNumber>;
     maxArtifactBytes: z.ZodOptional<z.ZodNumber>;
-    allowedMediaTypes: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    allowedMediaTypes: z.ZodOptional<z.ZodArray<z.ZodString>>;
     slotLimit: z.ZodOptional<z.ZodNumber>;
-}, "strict", z.ZodTypeAny, {
-    reward: {
-        amount: string;
-        asset: string;
-        network: string;
-    };
-    summary: string;
-    claimTtlSeconds?: number | undefined;
-    maxArtifactBytes?: number | undefined;
-    allowedMediaTypes?: string[] | undefined;
-    slotLimit?: number | undefined;
-}, {
-    reward: {
-        amount: string;
-        asset: string;
-        network: string;
-    };
-    summary: string;
-    claimTtlSeconds?: number | undefined;
-    maxArtifactBytes?: number | undefined;
-    allowedMediaTypes?: string[] | undefined;
-    slotLimit?: number | undefined;
-}>;
-export declare const reserveFundingBodySchema: z.ZodObject<{}, "strict", z.ZodTypeAny, {}, {}>;
+}, z.core.$strict>;
+export declare const reserveFundingBodySchema: z.ZodObject<{}, z.core.$strict>;
 export declare const contributorTokenBodySchema: z.ZodObject<{
     contributorPublicId: z.ZodString;
     payoutDestination: z.ZodOptional<z.ZodString>;
     taskId: z.ZodOptional<z.ZodString>;
-    provenance: z.ZodEnum<["test", "fixture", "production"]>;
+    provenance: z.ZodEnum<{
+        test: "test";
+        fixture: "fixture";
+        production: "production";
+    }>;
     expiresAt: z.ZodOptional<z.ZodString>;
-}, "strict", z.ZodTypeAny, {
-    provenance: "test" | "fixture" | "production";
-    contributorPublicId: string;
-    payoutDestination?: string | undefined;
-    expiresAt?: string | undefined;
-    taskId?: string | undefined;
-}, {
-    provenance: "test" | "fixture" | "production";
-    contributorPublicId: string;
-    payoutDestination?: string | undefined;
-    expiresAt?: string | undefined;
-    taskId?: string | undefined;
-}>;
+}, z.core.$strict>;
 export declare const claimBodySchema: z.ZodObject<{
     termsVersion: z.ZodUnknown;
-}, "strict", z.ZodTypeAny, {
-    termsVersion?: unknown;
-}, {
-    termsVersion?: unknown;
-}>;
+}, z.core.$strict>;
 export declare const artifactSchema: z.ZodObject<{
-    ref: z.ZodEffects<z.ZodString, string, string>;
-    digestSha256: z.ZodEffects<z.ZodString, string, string>;
+    ref: z.ZodString;
+    digestSha256: z.ZodPipe<z.ZodString, z.ZodTransform<string, string>>;
     mediaType: z.ZodString;
     bytes: z.ZodNumber;
-}, "strict", z.ZodTypeAny, {
-    ref: string;
-    digestSha256: string;
-    mediaType: string;
-    bytes: number;
-}, {
-    ref: string;
-    digestSha256: string;
-    mediaType: string;
-    bytes: number;
-}>;
+}, z.core.$strict>;
 export declare const submitBodySchema: z.ZodObject<{
     reservationId: z.ZodString;
     artifact: z.ZodObject<{
-        ref: z.ZodEffects<z.ZodString, string, string>;
-        digestSha256: z.ZodEffects<z.ZodString, string, string>;
+        ref: z.ZodString;
+        digestSha256: z.ZodPipe<z.ZodString, z.ZodTransform<string, string>>;
         mediaType: z.ZodString;
         bytes: z.ZodNumber;
-    }, "strict", z.ZodTypeAny, {
-        ref: string;
-        digestSha256: string;
-        mediaType: string;
-        bytes: number;
-    }, {
-        ref: string;
-        digestSha256: string;
-        mediaType: string;
-        bytes: number;
-    }>;
+    }, z.core.$strict>;
     evidenceBase64: z.ZodOptional<z.ZodString>;
-}, "strict", z.ZodTypeAny, {
-    artifact: {
-        ref: string;
-        digestSha256: string;
-        mediaType: string;
-        bytes: number;
-    };
-    reservationId: string;
-    evidenceBase64?: string | undefined;
-}, {
-    artifact: {
-        ref: string;
-        digestSha256: string;
-        mediaType: string;
-        bytes: number;
-    };
-    reservationId: string;
-    evidenceBase64?: string | undefined;
-}>;
+}, z.core.$strict>;
 export declare const verdictBodySchema: z.ZodObject<{
     reservationId: z.ZodString;
-    outcome: z.ZodOptional<z.ZodEnum<["pass", "fail", "needs_review"]>>;
-    artifactDigestSha256: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
-}, "strict", z.ZodTypeAny, {
-    reservationId: string;
-    outcome?: "pass" | "fail" | "needs_review" | undefined;
-    artifactDigestSha256?: string | undefined;
-}, {
-    reservationId: string;
-    outcome?: "pass" | "fail" | "needs_review" | undefined;
-    artifactDigestSha256?: string | undefined;
-}>;
+    outcome: z.ZodOptional<z.ZodEnum<{
+        pass: "pass";
+        fail: "fail";
+        needs_review: "needs_review";
+    }>>;
+    artifactDigestSha256: z.ZodOptional<z.ZodPipe<z.ZodString, z.ZodTransform<string, string>>>;
+}, z.core.$strict>;
 export declare const acceptBodySchema: z.ZodObject<{
     reservationId: z.ZodString;
-    artifactDigestSha256: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    artifactDigestSha256: z.ZodOptional<z.ZodPipe<z.ZodString, z.ZodTransform<string, string>>>;
     verdictId: z.ZodOptional<z.ZodString>;
-}, "strict", z.ZodTypeAny, {
-    reservationId: string;
-    verdictId?: string | undefined;
-    artifactDigestSha256?: string | undefined;
-}, {
-    reservationId: string;
-    verdictId?: string | undefined;
-    artifactDigestSha256?: string | undefined;
-}>;
+}, z.core.$strict>;
 export declare const rejectBodySchema: z.ZodObject<{
     reservationId: z.ZodString;
     reason: z.ZodString;
-}, "strict", z.ZodTypeAny, {
-    reservationId: string;
-    reason: string;
-}, {
-    reservationId: string;
-    reason: string;
-}>;
+}, z.core.$strict>;
 export declare function parseBody<T>(schema: z.ZodType<T>, body: unknown): T;
 export declare function requireIdempotencyKey(value: string | string[] | undefined): string;
 export declare const DEFAULT_CLAIM_TTL_SECONDS = 3600;
