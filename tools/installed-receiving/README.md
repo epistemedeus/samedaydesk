@@ -62,7 +62,7 @@ The before phase records the ordinary HTML and existing Markdown selector. The
 installed phase checks Markdown, HTML, HTML, Markdown in that order at each
 canonical URL. It binds ordinary HTML to the hosted preimage and Markdown to the
 qualified projection. It also checks the three machine document types, the
-dormant $49 offer and the existing private checkout headers. HEAD confirms the
+available $49 card offer and the existing private checkout headers. HEAD confirms the
 Markdown canonical and an empty body for both the ordinary and identity encodings.
 When HEAD reports Content-Length for identity, the value must match the sealed
 Markdown bytes. The inventory can include the same strict directory contract.

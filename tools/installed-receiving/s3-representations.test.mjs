@@ -17,6 +17,7 @@ test("the configured S3 receiver refuses a missing or wrong deployment identity 
   t.after(() => rm(packet, { force: true, recursive: true }));
   const put = (file, value) => writeFile(join(packet, file), JSON.stringify(value));
   process.env.NODE_ENV = "production";
+  process.env.STRIPE_SECRET_KEY = "sk_test_fixture_not_a_real_key";
   const { createSdsApp } = await import("../../server/app.js");
   let requests = 0;
   const app = createSdsApp({ care: null });

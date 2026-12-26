@@ -17,7 +17,7 @@ import { firstUseUsdcEnabled, openFirstUseUsdc, readFirstUseUsdc } from "../lib/
 const router = Router();
 router.use(legacyCheckout);
 router.get("/offers/agent_first_use_report", (_req, res) => {
-  const enabled = firstUseCheckoutEnabled();
+  const enabled = firstUseCheckoutEnabled() && isStripeConfigured();
   return res.set("Cache-Control", "no-store").json({ offer: AGENT_FIRST_USE_REPORT,
     cents: getOffer(AGENT_FIRST_USE_REPORT).amount, currency: CURRENCY,
     status: enabled ? "available" : "unavailable", methods: enabled ? ["card", ...(firstUseUsdcEnabled() ? ["base_usdc"] : [])] : [] });

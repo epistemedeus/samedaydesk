@@ -69,9 +69,13 @@ const imageReadback = verifyPublicReportImage(imageContract, installed, Buffer.c
 assert.equal(offer.status, 200);
 assert.match(offer.headers.get("cache-control") || "", /\bno-store\b/);
 const q49 = await offer.json();
-assert.deepEqual(q49, {
-  offer: "agent_first_use_report", cents: 4900, currency: "usd", status: "unavailable", methods: [],
-});
+assert.equal(q49.offer, "agent_first_use_report");
+assert.equal(q49.cents, 4900);
+assert.equal(q49.currency, "usd");
+assert.equal(q49.status, "available");
+assert.ok(Array.isArray(q49.methods) && q49.methods[0] === "card");
+assert.ok(q49.methods.every(method => method === "card" || method === "base_usdc"));
+assert.equal(new Set(q49.methods).size, q49.methods.length);
 
 assert.equal(buy.status, 200);
 assert.match(buy.headers.get("x-robots-tag") || "", /\bnoindex\b/);

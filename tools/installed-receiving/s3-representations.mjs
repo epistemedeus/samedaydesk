@@ -159,8 +159,11 @@ if (phase === "before") {
   assert.equal(registry.sha256, manifest.registrySha256);
   assert.equal(alias.sha256, manifest.registrySha256);
   const status = JSON.parse(offer.body);
-  assert.deepEqual({ cents: status.cents, status: status.status, methods: status.methods },
-    { cents: 4900, status: "unavailable", methods: [] });
+  assert.equal(status.cents, 4900);
+  assert.equal(status.status, "available");
+  assert.ok(Array.isArray(status.methods) && status.methods[0] === "card");
+  assert.ok(status.methods.every(method => method === "card" || method === "base_usdc"));
+  assert.equal(new Set(status.methods).size, status.methods.length);
   const directory = manifest.directory ? await receiveDirectoryRepresentations(request, manifest.directory) : undefined;
   console.log(JSON.stringify({ ...baseResult, changedCanonicalUrls: hashes.filter(row => row.changed).map(row => site + row.path),
     cards: { agent: agent.sha256, server: server.sha256, registry: registry.sha256 },
