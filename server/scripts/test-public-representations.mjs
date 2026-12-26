@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -114,6 +116,91 @@ test("canonical selectors keep defaults, source parameters and transaction bound
   const offer = await (await get("/api/checkout/offers/agent_first_use_report", "application/json")).json();
   assert.deepEqual({ status: offer.status, cents: offer.cents, methods: offer.methods },
     { status: "unavailable", cents: 4900, methods: [] });
+});
+
+const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
+const unavailableOffer = { status: "unavailable", cents: 4900, methods: [] };
+const availableCardOffer = { status: "available", cents: 4900, methods: ["card"] };
+const availableMixedOffer = { status: "available", cents: 4900, methods: ["card", "base_usdc"] };
+
+async function mountedOffer(extraEnv = {}) {
+  const child = spawn(process.execPath, ["--input-type=module", "--eval", `
+    process.env.NODE_ENV = "production";
+    const { createSdsApp } = await import("./server/app.js");
+    const server = createSdsApp({ care: null }).listen(0, "127.0.0.1", async () => {
+      const response = await fetch("http://127.0.0.1:" + server.address().port + "/api/checkout/offers/agent_first_use_report", {
+        headers: { accept: "application/json" },
+      });
+      const body = await response.json();
+      process.stdout.write(JSON.stringify({
+        http: response.status,
+        cache: response.headers.get("cache-control"),
+        offer: { status: body.status, cents: body.cents, methods: body.methods },
+      }));
+      server.closeAllConnections();
+      server.close();
+    });
+  `], {
+    cwd: repoRoot,
+    env: { PATH: process.env.PATH, NODE_ENV: "production", ...extraEnv },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let stdout = "", stderr = "";
+  child.stdout.on("data", chunk => { stdout += chunk; });
+  child.stderr.on("data", chunk => { stderr = (stderr + chunk).slice(-2000); });
+  const [code] = await once(child, "exit");
+  assert.equal(code, 0, stderr);
+  return JSON.parse(stdout);
+}
+
+test("mounted first-use offer stays unavailable without payment capability and recovers with fixture keys", async () => {
+  const defaults = await mountedOffer();
+  assert.equal(defaults.http, 200);
+  assert.equal(defaults.cache, "no-store");
+  assert.deepEqual(defaults.offer, unavailableOffer);
+
+  const capabilityAbsent = await mountedOffer({ SDS_AGENT_FIRST_USE_REPORT: "1" });
+  assert.deepEqual(capabilityAbsent.offer, unavailableOffer);
+
+  const explicitOff = await mountedOffer({
+    SDS_AGENT_FIRST_USE_REPORT: "0",
+    STRIPE_SECRET_KEY: "sk_test_fixture_not_a_real_key",
+  });
+  assert.deepEqual(explicitOff.offer, unavailableOffer);
+
+  const recovered = await mountedOffer({
+    STRIPE_SECRET_KEY: "sk_test_fixture_not_a_real_key",
+  });
+  assert.equal(recovered.http, 200);
+  assert.equal(recovered.cache, "no-store");
+  assert.deepEqual(recovered.offer, availableCardOffer);
+
+  const recoveredExplicitOn = await mountedOffer({
+    SDS_AGENT_FIRST_USE_REPORT: "1",
+    STRIPE_SECRET_KEY: "sk_test_fixture_not_a_real_key",
+  });
+  assert.deepEqual(recoveredExplicitOn.offer, availableCardOffer);
+
+  const mixedRails = await mountedOffer({
+    STRIPE_SECRET_KEY: "sk_test_fixture_not_a_real_key",
+    SUPABASE_URL: "https://example.invalid",
+    SUPABASE_SERVICE_ROLE_KEY: "fixture-service-role",
+    SDS_ORDER_USDC: "1",
+    SDS_AGENT_FIRST_USE_REPORT_USDC: "1",
+    ORDER_PAYMENTS_SDS_TOKEN: "fixture-only".repeat(4),
+  });
+  assert.deepEqual(mixedRails.offer, availableMixedOffer);
+
+  const lostActivation = await mountedOffer({
+    SDS_AGENT_FIRST_USE_REPORT: "0",
+    STRIPE_SECRET_KEY: "sk_test_fixture_not_a_real_key",
+    SUPABASE_URL: "https://example.invalid",
+    SUPABASE_SERVICE_ROLE_KEY: "fixture-service-role",
+    SDS_ORDER_USDC: "1",
+    SDS_AGENT_FIRST_USE_REPORT_USDC: "1",
+    ORDER_PAYMENTS_SDS_TOKEN: "fixture-only".repeat(4),
+  });
+  assert.deepEqual(lostActivation.offer, unavailableOffer);
 });
 
 test("mounted cards separate the gateway's A2A v1 binding and the apex MCP contract", async t => {
