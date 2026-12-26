@@ -1,0 +1,9 @@
+{
+  "name": "samedaydesk-ci-and-dev",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "install": "bash -lc 'for d in . repos/* /agent/repos/*; do [ -f \"$d/package.json\" ] && cd \"$d\" && exec npm ci; done'",
+  "start": "bash -lc 'for d in . repos/* /agent/repos/*; do [ -f \"$d/scripts/cursor-bootstrap.sh\" ] && cd \"$d\" && exec bash scripts/cursor-bootstrap.sh; done'"
+}
