@@ -93,11 +93,11 @@
     "server/lib/discovery-log/prepare-host.mjs": "717180011bb61c489c4e6855c1c464709c109578bebd87a8241dfa41caa5965a",
     "server/lib/discovery-log/retain.mjs": "fb60d39928988d6e4e3ab2a7ee3457599f95345d1fce8c450550f2eb33ae9dcc",
     "server/lib/fixpack-artifact.js": "e0411da0382dfda6d93ca17442790c4fe36e1f4b2078a78a9122c35ceb80f94d",
-    "server/lib/free-check-v2/facts.js": "38ed98f2279f535578303d24ba6a0d5faa93001b38f0c9e589f4709696be3e61",
+    "server/lib/free-check-v2/facts.js": "0ed6a431ccc97c658637a8bdf8a42b51e26de78f9040f43b5fdbacf051f078ba",
     "server/lib/free-check-v2/http.js": "69b691e45ac26e1659b641c58b97f3650efdb2428efa145734789d063e85e12a",
     "server/lib/free-check-v2/probe.js": "69a2c033dfbf0c8fa6ea0f18be668381ff1e33957687106f761b0be3ddf118db",
     "server/lib/free-check-v2/render-client.js": "fceb750b0d7ca83e23e05fe909150f6e90dbb6023092a93f2f72ef791d980e20",
-    "server/lib/free-check-v2/rules.js": "ca47f92e15aa1d8e85da24daf4be6f465d73f0d413d82a1d9aacb055a4d344dd",
+    "server/lib/free-check-v2/rules.js": "6d23d8adcf74a6c9cec1691d6c51f9dd9cb77fd8130f4130c227a2f973536006",
     "server/lib/free-check-v2/store.js": "1a60a850dd00ca817e1c52746273357749970d5469415510fadd877d8c5ff62b",
     "server/lib/fulfill.js": "208666a03dbd09aee22c22ed23d8d451cf19717bc4057d393e1735a4306afefe",
     "server/lib/funded-round-activation.js": "01acf58234f8aa10dcd5f1dddafe44863fb77f6780a1c313fa3433700576f06f",
@@ -310,7 +310,7 @@
     "server/routes/x402-quote.js": "56494264a46719a86bbd46898f4a233c8221b23c467a1ca2b43f0587b736930c",
     "server/scripts/fixtures/hosted-synthetic-upload-100511.json": "b2956cd3f1c2f4bd2b551d216f7aa2b9a627280f8077b00d13756a26e448664a",
     "server/scripts/qualify-contributor-https-edge.mjs": "9068044c60b26037ab346468da68663ca4013bd49b76f47a5ca7ece194e3d16b",
-    "server/scripts/refresh-installed-receiving-source.mjs": "caf8209b750db6cedc043caa4bcdb9a3281816b4c70ecc6c723e199749122706",
+    "server/scripts/refresh-installed-receiving-source.mjs": "500bb08b731fb6d99b064def38341a3611f2f3805003a033146fca3301106744",
     "server/scripts/resolve-contributor-source.mjs": "303ccf41a660340836a8667ec0764797169ee06713fd51124f0e2be12ff0bd72",
     "server/scripts/test-neomorphic-opportunity-isolation.mjs": "b5e127fdc90906391d491f82681ff40a7d52ae0e027f96c9017163ea4e2fb546",
     "server/scripts/verify-contributor-install.mjs": "ef7926f8a1b00ad71ae374b2726c51a4f711a420bab12086674f9db9e84bd139",
@@ -2076,6 +2076,11 @@
       "base": "f3b303827f74682ebfffb53c0d9b834ae9973ee6",
       "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
       "closureDigest": "sha256:dd777d6158e67fbf4609fa6681623f587fed094a143e6203cb83e85c5738e9d0"
+    },
+    {
+      "base": "0caf2a0e1ae9077ff886a15554ded0ce04a22d1e",
+      "sourcePinSha256": "02d42a4d5777ae94082547dabc842c9ff035afc0354e1e7678ced72daef18e15",
+      "closureDigest": "sha256:eb1f516ae0e18f1e06176f0c094ea6062f357fa7f28f819f655d5da84799881d"
     }
   ]
 }

@@ -9,6 +9,84 @@ const html = `<!doctype html><html lang="en"><head><title>A useful service for t
 const response = (body = html, extra = {}) => ({ ok: true, status: 200, body, finalUrl: url, contentType: 'text/html', headers: {}, redirects: [], oversize: false, ...extra });
 function observation(body = html) { return { url, page: response(body), document: analyzeDocument(body, url), probes: {}, policies: [], bots: [], timingMs: 100 }; }
 
+const finding = (body, id) => evaluateReport(observation(body)).checks.find((item) => item.id === id);
+const history = '<table><tr><th>Ticker</th><th>Close</th></tr><tr><td>ABC</td><td>2024-01-15 $4.25</td></tr></table>';
+const reference = '<a href="https://data.example/archive">Daily quote history</a>';
+
+test('freshness reads labelled dates across inline tags and reports each calendar day once', () => {
+  const update = '<p>Page last <em>updated:</em> <strong>2024-02-29</strong> (UTC)</p>';
+  const markup = '<script type="application/ld+json">{"@type":"Article","dateModified":"2024-02-29","datePublished":"2024-02-29"}</script>';
+  for (const body of [update, markup, markup + update + '<time datetime="2024-02-29T08:00:00Z"></time>',
+    '<p>Published on <b>2024-02-29</b></p>', '<p>Last modified: <span>2024-</span>02-29</p>']) {
+    const check = finding(history + body, 'freshness');
+    assert.equal(check.status, 'pass');
+    assert.deepEqual(check.evidence, [{ kind: 'dates', value: '2024-02-29', url }]);
+  }
+  const time = '<time datetime="2023-07-01T23:30:00-04:00">July</time>';
+  assert.equal(finding(time, 'freshness').status, 'pass');
+  assert.deepEqual(observation(markup + time).document.dates, ['2024-02-29', '2023-07-01T23:30:00-04:00']);
+});
+
+test('freshness separates page labels from dates attributed to other sources', () => {
+  const citations = '<p>See the exchange, last updated 2024-04-17, for prices.</p>' +
+    '<p>Sources: <a href="/data">Rates, modified 2024-03-01</a>; survey published on 2023-11-10.</p>';
+  assert.deepEqual(observation(citations).document.dates, []);
+  const footer = '<footer>Research notes · Last updated 2024-05-02.</footer>';
+  assert.deepEqual(observation(citations + footer).document.dates, ['2024-05-02']);
+  const labels = '<p>Published 2024-01-10. This page was last updated on 2024-05-02.</p>';
+  assert.deepEqual(observation(labels + citations).document.dates, ['2024-01-10', '2024-05-02']);
+});
+
+test('freshness skips historical, unrelated, concealed and impossible dates', () => {
+  const date = 'Updated <time datetime="2024-05-01">2024-05-01</time>';
+  for (const body of [history, `<table><tr><td>${date}</td></tr></table>`, '<p>Updated</p><p>2024-05-01</p>', '<p>Event on 2024-05-01</p>',
+    `<nav>${date}</nav>`, `<div role="navigation">${date}</div>`, `<script>${date}</script>`,
+    `<div hidden>${date}</div>`, `<p aria-hidden="true">${date}</p>`, `<div style="display:none">${date}</div>`,
+    '<p>Last updated: 2023-02-29</p>', '<time datetime="2024-04-31"></time>',
+    '<script type="application/ld+json">{"@type":"Article","dateModified":"2024-02-30"}</script>']) {
+    const check = finding(body, 'freshness');
+    assert.equal(check.status, 'upgrade', body);
+    assert.match(check.fix, /Updated/i);
+    assert.doesNotMatch(check.detail, /nothing.*dated/i);
+  }
+});
+
+test('purchase leaves market quotes unmeasured and keeps the rest of the report', () => {
+  const report = evaluateReport(observation(history + reference));
+  const check = report.checks.find((item) => item.id === 'purchase');
+  assert.equal(check.status, 'unknown');
+  assert.equal(check.fix, null);
+  assert.equal(check.offer, null);
+  assert.ok(report.summary.notMeasured.some((item) => item.id === 'purchase' && item.points === 6));
+  assert.equal(report.summary.topFixes.some((item) => item.id === 'purchase'), false);
+  assert.equal(report.checks.find((item) => item.id === 'offers').status, 'problem');
+  assert.equal(finding('<table><tr><td>2024-01-15</td><td>$7</td></tr></table>' + reference, 'purchase').status, 'unknown');
+  assert.equal(finding('<p>The stock closed at $7</p>' + reference, 'purchase').status, 'unknown');
+  assert.notEqual(finding(history + '<a href="/buy">Buy now</a>', 'purchase').status, 'pass');
+  assert.equal(finding('<p>Field notes</p>', 'purchase').status, 'problem');
+});
+
+test('purchase requires a buyer action and can recover a real offer after market data', () => {
+  for (const label of ['Quote history', 'Get quote history', 'History', 'Country', 'Notebook', 'Workshop', 'Restart']) {
+    assert.equal(finding(`<p>Plan $18</p><a href="/info">${label}</a>`, 'purchase').status, 'problem', label);
+  }
+  for (const [price, label] of [['$18', 'Request a quote'], ['25 USD', 'Get a free quote'], ['Free trial', 'Try now']]) {
+    const check = finding(history + reference + `<p>${price}</p><a href="/order">${label}</a>`, 'purchase');
+    assert.equal(check.status, 'pass');
+    assert.deepEqual(check.evidence.map((item) => item.value), [price, `${label}: ${url}order`]);
+  }
+  assert.equal(finding('<table><tr><td>Kit</td><td>£12</td><td><a href="/cart">Buy now</a></td></tr></table>', 'purchase').status, 'pass');
+  const reprint = '<p>Buy a reprint for $39.</p><a href="/buy">Buy a reprint</a>';
+  assert.equal(finding(history + reference + reprint, 'purchase').evidence[0].value, '$39');
+  for (const [price, label] of [['€45', 'Book a class'], ['99 USD', 'Request a quote'], ['Free trial', 'Start free trial']]) {
+    const event = `<table><tr><td>2025-09-01</td><td>${price}</td><td><a href="/class">${label}</a></td></tr></table>`;
+    const check = finding(history + reference + event, 'purchase');
+    assert.equal(check.status, 'pass');
+    assert.equal(check.evidence[0].value, price);
+  }
+  assert.equal(finding('<nav><a href="/signup">Start free trial</a></nav>', 'purchase').status, 'pass');
+});
+
 test('the frozen forty checks total 60 reading, 15 answers and 25 actions', () => {
   assert.equal(RULES.length, 40); assert.equal(new Set(RULES.map((rule) => rule.id)).size, 40);
   const sum = (groups) => RULES.filter((rule) => groups.includes(rule.group)).reduce((total, rule) => total + rule.weight, 0);

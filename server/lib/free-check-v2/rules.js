@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
-import { excerpt } from './facts.js';
+import { excerpt, isPurchaseAction } from './facts.js';
 
 // Weights were frozen before calibration. A Problem loses points on reading, understanding or
 // answering and this business can fix it; an Upgrade is a new agent capability; what this run
 // could not measure is unknown, never an invented failure. Every deduction cites its evidence.
-export const RULE_VERSION = '2.1.2';
+export const RULE_VERSION = '2.1.3';
 export const RULES = [
   ['https', 'access', 2, 'HTTPS'], ['redirects', 'access', 1, 'Redirect chain'],
   ['latency', 'access', 2, 'Initial response time'], ['fetch', 'access', 3, 'Public page fetch'],
@@ -118,7 +118,10 @@ export function evaluateReport(observation) {
     else if (!probe.status) unknown(key, `${key} page`);
     else add(key, probe.ok && !probe.challenge ? 'pass' : 'problem', probe.ok && !probe.challenge ? `The ${key} page answered HTTP ${probe.status}.` : `The linked ${key} page returned HTTP ${probe.status}, so assistants following it find nothing.`, ev('http-status', probe.status, probe.finalUrl), { fix: `Repair the link to the ${key} page.` });
   }
-  gap('freshness', doc.dates.length > 0, 'The page carries a publication or update date.', 'Nothing on the page is dated, so an assistant cannot tell whether prices and facts are current.', 'Add dateModified to your structured data, or a visible "Updated" date by prices.', ev('dates', doc.dates.join('; ') || 'No parseable date.'));
+  gap('freshness', doc.dates.length > 0, `An assistant can read ${excerpt(doc.dates[0], 10)} from a date label or the page markup.`,
+    'This check could not identify when the page was published or updated.',
+    'Write "Last updated" or "Published" followed by the date in YYYY-MM-DD format.',
+    ev('dates', doc.dates.join('; ') || 'Checked for a labelled page date or a date in the markup.'));
   const missingAlt = doc.images.filter((image) => image.alt === null);
   gap('images', !missingAlt.length, `All ${plural(doc.images.length, 'image')} have alt text.`, `${missingAlt.length} of ${plural(doc.images.length, 'image')} have no alt text, so assistants cannot tell what they show.`, 'Describe product and diagram images in alt text; use alt="" for decoration.', ev('image-alt', missingAlt.map((image) => image.src || '(inline image)').join('; ') || 'All images have alt.'));
   const md = probes.markdown;
@@ -138,9 +141,16 @@ export function evaluateReport(observation) {
   const buyer = "(?:you|teams?|business(?:es)?|compan(?:y|ies)|developers?|engineers?|agents?|founders?|startups?|enterprises?|creators?|merchants?|sellers?|customers?|brands?|marketers?|designers?|people|organi[sz]ations?|anyone|everyone|famil(?:y|ies)|shoppers?|owners?|professionals?|stores?|shops?)";
   const audience = new RegExp(`\\b(?:(?:for|built for|designed for|made for|helps?|helping|trusted by|used by|lets?)\\s+(?:[\\w'-]+\\s+){0,3}?${buyer}|your\\s+${buyer}|(?:millions|thousands|hundreds) of\\s+(?:[\\w'-]+\\s+){0,2}?${buyer})\\b`, 'i');
   gap('who', audience.test(doc.opening), 'The opening names who it is for.', `The opening never says who ${name} is for, so an assistant cannot match it to a buyer who asks "what should a company like mine use".`, `Name your buyer in the first lines, for example "${name} for small online stores".`, ev('opening-copy', doc.opening));
-  const actionLink = doc.links.find((link) => /buy|book|order|start|quote|contact|try|shop|sign up|get started/i.test(link.label));
-  const priceDetail = !doc.priceText && !actionLink ? `The homepage shows no price and no buy or book link. When a buyer asks an AI what ${name} costs, it has nothing on this page to quote and nowhere to send them.` : !doc.priceText ? `The homepage shows no price. When a buyer asks an AI what ${name} costs, it has nothing on this page to quote.` : `The homepage shows a price but no buy, book or start link, so an assistant cannot send the buyer anywhere.`;
-  gap('purchase', Boolean(doc.priceText && actionLink), `Price "${doc.priceText}" with "${actionLink?.label}".`, priceDetail, !doc.priceText ? 'Put a starting price on the homepage next to the main button, for example "from X USD a month".' : 'Put a "Buy" or "Book" link next to the price.', [...ev('price-text', doc.priceText || 'No price in the page text.'), ...ev('action-link', actionLink ? `${actionLink.label}: ${actionLink.url}` : 'No buy, book, order or start link.')]);
+  const actionLink = doc.links.find(({ label }) => isPurchaseAction(label));
+  if (doc.marketPrice && !doc.priceText && !doc.offers.length && !actionLink) {
+    unknown('purchase', 'The page shows market prices. This check could not identify an offer to buy.');
+  } else {
+    const priceDetail = doc.priceText ? 'An assistant can read the price but could not find a link to take the next step.'
+      : `This check found no price for ${name}'s offer. Buyers need a starting price to compare options.`;
+    gap('purchase', Boolean(doc.priceText && actionLink), `Price "${doc.priceText}" with "${actionLink?.label}".`, priceDetail,
+      !doc.priceText ? 'Put a starting price next to the main button, for example "from X USD a month".' : 'Put a "Buy" or "Book" link next to the price.',
+      [...ev('price-text', doc.priceText || 'No offer price found.'), ...ev('action-link', actionLink ? `${actionLink.label}: ${actionLink.url}` : 'No purchase link found.')]);
+  }
   const questions = doc.faq.filter((item) => item.name).map((item) => String(item.name)).concat(doc.headings.filter((heading) => /[?？]/.test(heading.value)).map((heading) => heading.value));
   gap('faq', questions.length >= 2, `${plural(questions.length, 'buyer question')} answered on the page.`, questions.length ? `Only one buyer question is answered on the page ("${excerpt(questions[0], 60)}"), so assistants have little to quote when buyers ask about ${name}.` : `The page answers no buyer questions, so when someone asks an assistant how ${name} works, what it costs or how fast it delivers, the answer comes from somewhere else.`, 'Add five real questions with short answers (price, timing, delivery, support) and mark them up as FAQPage.', ev('buyer-questions', questions.join('; ') || 'No question headings or FAQPage questions.'));
   if (!doc.controls) unknown('forms', 'form labels (no form on the page)');
