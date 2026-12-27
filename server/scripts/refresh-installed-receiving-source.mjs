@@ -38,7 +38,7 @@ const measurementRuntime=['package.json','server/lib/pulse.js','server/lib/pulse
 const trafficRuntime=['server/lib/commerce-journey.js','server/routes/pulse.js','server/lib/traffic-context.mjs','server/lib/traffic-ingress.mjs','server/lib/crawler-ranges.json'];
 const contributorIngress=['server/lib/contributor-managed-mount.js','server/lib/contributor-native-ingress.js'];
 const careRuntime=['server/lib/care-database.js','server/lib/care-store.js','server/lib/commerce-journey.js','server/lib/mail-events.js','server/lib/task-quotes.js','server/lib/task-requests.js'];
-const readinessCallers=['server/app.js','server/lib/commerce-journey.js','server/lib/fixpack-artifact.js','server/lib/free-check-v2/http.js','server/lib/free-check-v2/probe.js','server/lib/free-check-v2/rules.js','server/routes/mcp.js','server/routes/scan.js','server/routes/tools.js'];
+const readinessCallers=['server/app.js','server/lib/commerce-journey.js','server/lib/fixpack-artifact.js','server/lib/free-check-v2/facts.js','server/lib/free-check-v2/http.js','server/lib/free-check-v2/probe.js','server/lib/free-check-v2/rules.js','server/routes/mcp.js','server/routes/scan.js','server/routes/tools.js'];
 const firstUseCallers=['client/src/data/firstUsePage.mjs','release/offers.json','server/app.js',
   'server/lib/account-charge-hold.js','server/lib/account-usdc.js','server/lib/apex-agent-card.js',
   'server/lib/apex-declarations.js','server/lib/first-use-usdc.js','server/lib/fulfill.js',
