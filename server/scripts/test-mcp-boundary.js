@@ -1,6 +1,7 @@
 import { networkInfo } from "./helpers/taskmarket-fixtures.js";
 import assert from "node:assert/strict";
 import { setTransportForTests } from "../lib/agent-readiness/bounded-fetch.js";
+import { RULE_VERSION, RULE_SHA256 } from "../lib/free-check-v2/rules.js";
 import http from "node:http";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -87,7 +88,7 @@ before(async () => {
     }
     if (url.pathname !== "/") return { status: 404, headers: {}, body: "" };
     return { status: siteStatus, headers: { "content-type": "text/html" },
-      body: '<title>Fixture</title><meta property="og:site_name" content="Fixture Commerce"><h1>Fixture Commerce</h1>' };
+      body: '<title>Fixture</title><meta property="og:site_name" content="Fixture Commerce"><h1>Fixture Commerce</h1><p>Page last updated: <strong>2026-12-24</strong></p>' };
   });
   fixPackLicenseDeps.isConfigured = () => true;
   fixPackLicenseDeps.getStripe = () => ({
@@ -297,7 +298,13 @@ test("mounted MCP, v1, v2 and Fix Pack use the approved public search policy", a
     assert.equal(v2.status, 200);
     assert.equal(v1.json.version, 1);
     assert.equal(v2.json.version, 2);
-    assert.equal(v1.json.scoreRuleVersion, "2.1.2");
+    assert.match(RULE_VERSION, /^2\.\d+\.\d+$/);
+    assert.equal(v2.json.ruleVersion, RULE_VERSION);
+    assert.equal(v2.json.ruleSha256, RULE_SHA256);
+    assert.equal(v1.json.scoreRuleVersion, v2.json.ruleVersion);
+    const updated = check(v2.json, "freshness");
+    assert.equal(updated.status, "pass");
+    assert.deepEqual(updated.evidence.map(item => item.value), ["2026-12-24"]);
     assert.equal(tool.score, v1.json.score);
     assert.equal(tool.name, "Fixture Commerce");
     assert.deepEqual(tool.checks, v1.json.checks);
